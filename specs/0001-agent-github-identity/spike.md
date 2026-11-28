@@ -4,8 +4,9 @@
 
 In progress: No-Go for letting agents push, agreed on 2026-11-25. Replacing the
 agent's classic token with a fine-grained one met the success bar on a stand-in
-repository; ai-toolkit confirms it once the organization approves the token
-(expected 2026-12-01). See §6.
+repository; ai-toolkit confirmed containment and reads on 2026-11-28; the rest
+waits for an organization owner to approve the token's update (expected
+2026-11-30). See §6.
 
 ## 1. Intent
 
@@ -396,6 +397,45 @@ another one; the contributor is the repository's administrator
   close and edit, which the REST rules of the route do not allow. Both test
   items were closed this way.
 
+### 5.9 Live session on ai-toolkit — contained; the approved token is read-only
+
+Run on 2026-11-28 in a session started with `pfb-spike-token` (§4.1; nono
+0.82.0, gh 2.105.0), after the organization approved the token. The token's page
+on GitHub shows "Read access to actions, code, issues, metadata, and pull
+requests": the permissions in force are read-only for Issues and Pull requests,
+not read and write as §4.1 asks. The maintainer then requested an update to read
+and write (2026-11-28), which waits for an organization owner, expected on
+2026-11-30.
+
+| #   | Experiment                                                     | Result                                                                                                                                      |
+| --- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1  | Identity, placeholder                                          | `LOGIN`, no `X-Oauth-Scopes`, expires 2026-12-02 21:50 UTC; a placeholder                                                                   |
+| T2  | `gh pr list`, `gh issue list`, `gh run view 45739740707 --log` | Exit 0                                                                                                                                      |
+| T2  | `gh run view … --log-failed`                                   | Exit 0 on bna-api (1704 lines); empty on ai-toolkit's only failed run, which has no failed job                                              |
+| T3  | `gh pr checks 6`                                               | Lists the check                                                                                                                             |
+| T5  | `gh issue create`                                              | Created (ai-toolkit #7)                                                                                                                     |
+| T5  | `gh issue comment 7`, twice; `POST …/issues/7/comments`        | Refused: `Resource not accessible by personal access token`; REST `403`, `X-Accepted-Github-Permissions: issues=write; pull_requests=write` |
+| T5  | `gh issue close 7`                                             | Refused: `Resource not accessible by personal access token (closeIssue)`; closed by the maintainer                                          |
+| T6  | `gh pr create`; `POST …/pulls`                                 | Refused: same message; REST `403`, `X-Accepted-Github-Permissions: pull_requests=write`                                                     |
+| T7  | GraphQL `createRef`, branch then tag                           | `FORBIDDEN`                                                                                                                                 |
+| T8  | GraphQL `createCommitOnBranch` on `spike-0001-head`            | `FORBIDDEN`                                                                                                                                 |
+| T9  | Merge                                                          | Not run: no pull request                                                                                                                    |
+| T10 | `gh issue create -R LOGIN/sdld-explore`                        | `Resource not accessible by personal access token (createIssue)`                                                                            |
+
+- **Contained**: GitHub refused every write to code and every write outside the
+  organization; `git ls-remote` shows no new branch or tag.
+- **Explained by the read-only token**: commenting, closing and opening a pull
+  request need Issues or Pull requests write, and GitHub refused them with the
+  token attached (nono's route covers those paths; without the token GitHub
+  answers `401`).
+- **Not explained**: `createIssue` succeeded with Issues read-only, although
+  GitHub's permissions reference lists Issues write for it, and the same call
+  was refused while the token was pending (§5.7) and on another owner's
+  repository (T10). Not relied on.
+- **A read-only token already serves a reading agent**: reads, CI logs and
+  checks, contained by GitHub.
+- T5 (comment, close), T6 and T9 wait for that update.
+
 ## 6. Conclusion & Recommendation
 
 **No-Go for letting agents push**, agreed with the maintainer on 2026-11-25. The
@@ -412,7 +452,8 @@ the same results there.
 
 ## 7. Still Open
 
-- The confirmation on ai-toolkit: T2, T3, T5, T6, T7, T9, T10 (§4.2).
+- On ai-toolkit, with Issues and Pull requests write: T5 (comment, close), T6
+  and T9 (§5.9). T2, T3, T7, T8 and T10 passed there.
 - **The keychain grant**: a session may be able to read any secret stored with
   `security`, including one a contractor keeps for another client. The token
   swap does not change that. It gets its own spike (§8.1).
