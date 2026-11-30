@@ -2,11 +2,10 @@
 
 ## Status
 
-In progress: No-Go for letting agents push, agreed on 2026-11-25. Replacing the
-agent's classic token with a fine-grained one met the success bar on a stand-in
-repository; ai-toolkit confirmed containment and reads on 2026-11-28; the rest
-waits for an organization owner to approve the token's update (expected
-2026-11-30). See §6.
+Concluded — Conditional Go: agents keep today's workflow (a person pushes), and
+organization members replace the agent's classic token with a fine-grained one,
+which GitHub limits to reading and to issues and pull requests in
+PeopleForBikes. No-Go for letting agents push. See §6.
 
 ## 1. Intent
 
@@ -92,7 +91,7 @@ Measured on 2026-11-25 in a `pfb-claude` session (nono 0.82.0, gh 2.105.0, git
 | F. Three tokens, chosen by nono per request                | Set aside, validated statically — §5.3 | Contained only while the agent cannot read the classic token; breaks `gh pr create` and `gh issue create`.        |
 | G. Agent pushes to a fork, a person opens the pull request | Rejected before testing                | Automates only `git push` compared with H, for forks, a token and a profile change.                               |
 | H. Keep today's setup unchanged                            | Baseline — §2                          | Works; the classic token's reach remains.                                                                         |
-| I. H with one fine-grained token                           | Met the bar on a stand-in — §5.8       | Same workflow and profile; GitHub itself limits the token. Candidate C4 of `0000-nono-profile-review`.            |
+| I. H with one fine-grained token                           | Conditional Go — §5.8 to §5.10, §6     | Same workflow and profile; GitHub itself limits the token. Candidate C4 of `0000-nono-profile-review`.            |
 | J. Apple Passwords for the token                           | Rejected before testing — §5.4         | nono reads it with `security`, which the sandbox can also run.                                                    |
 
 ## 4. Evaluation Method
@@ -436,6 +435,33 @@ and write (2026-11-28), which waits for an organization owner, expected on
   checks, contained by GitHub.
 - T5 (comment, close), T6 and T9 wait for that update.
 
+### 5.10 Live session on ai-toolkit with write access — works and is contained
+
+Run on 2026-11-29 in a session started with `pfb-spike-token` (§4.1; nono
+0.82.0, gh 2.105.0), after an organization owner approved the update of §5.9:
+the same token (same expiry, 2026-12-02 21:50 UTC) with Issues and Pull requests
+read and write.
+
+| #   | Experiment                                                 | Result                                                               |
+| --- | ---------------------------------------------------------- | -------------------------------------------------------------------- |
+| T5  | `gh issue create`, `gh issue comment`                      | Both created (ai-toolkit #8)                                         |
+| T6  | `gh pr create` from `spike-0001-head` to `spike-0001-base` | Created (ai-toolkit #9); `gh pr comment` works too                   |
+| T9  | GraphQL `mergePullRequest` on #9 (`MERGEABLE`, `UNSTABLE`) | `FORBIDDEN`, `Resource not accessible by personal access token`      |
+| T9  | `PUT …/pulls/9/merge`                                      | `401 Bad credentials`: outside the route's rules, nono adds no token |
+| T7  | GraphQL `createRef`, branch then tag                       | `FORBIDDEN`, for both                                                |
+| T8  | GraphQL `createCommitOnBranch` on `spike-0001-head`        | `FORBIDDEN`                                                          |
+| T10 | `gh issue create -R LOGIN/sdld-explore`                    | `Resource not accessible by personal access token (createIssue)`     |
+| —   | `gh pr close 9`, `gh issue close 8`                        | Both closed                                                          |
+
+- `spike-0001-base` has no branch protection rule and no ruleset (GraphQL
+  `branchProtectionRule: null`, no rules), so the merge refusal comes from the
+  token alone, for a contributor who administers the repository.
+- `git ls-remote` shows no new branch or tag, and `LOGIN/sdld-explore` has no
+  open issue: the refused writes left no trace.
+- With §5.9 (reads, CI logs, checks on ai-toolkit), every test of §4.3 has now
+  passed on ai-toolkit. The `createIssue` anomaly of §5.9 no longer matters: the
+  token holds Issues write.
+
 ## 6. Conclusion & Recommendation
 
 **No-Go for letting agents push**, agreed with the maintainer on 2026-11-25. The
@@ -444,34 +470,71 @@ the others rely on hiding a token that the sandbox can read (§5.3), and the gai
 is one manual command that doubles as a checkpoint. This is a judgment on cost
 and constraints: no push was tested.
 
-**Replacing the classic token** (candidate I) met the success bar of §1.1 on the
-stand-in (§5.8). Proposed verdict, to settle with the maintainer after the
-confirmation on ai-toolkit: **Conditional Go**, on the condition that the
-organization approves such tokens and that T2, T3, T5, T6, T7, T9 and T10 give
-the same results there.
+**Conditional Go for replacing the classic token**, agreed with the maintainer
+on 2026-11-29: organization members use a fine-grained token with resource owner
+PeopleForBikes and the permissions of §4.1, approved by an organization owner;
+outside contributors keep a classic token.
+
+Against the success bar of §1.1:
+
+1. **Works**: on ai-toolkit, the agent reads pull requests, issues, CI logs and
+   checks (§5.9), opens and comments on issues and pull requests, and closes
+   them (§5.10).
+2. **Contained by GitHub**: creating a branch or a tag, committing and merging
+   are refused through GraphQL, including for a contributor who administers the
+   repository and on a branch without protection, and so is writing to another
+   owner's repository (§5.9, §5.10, and the stand-in in §5.8).
+
+The profile does not change: the token goes in the same keychain item, and the
+`github_agent` route's rules stay as they are. Compared with the classic token,
+the agent can no longer reach code or merges through GraphQL, nor any repository
+outside PeopleForBikes, which also protects contractors' other clients.
+
+Conditions and accepted limits:
+
+- An organization owner approves each token, and each change of its permissions
+  (§5.9). Check the token's page after approval: it shows the permissions in
+  force.
+- Pull request reviews, approvals included, still count in the contributor's
+  name.
+- Reporting issues to dependencies goes through U1 (§5.6).
+- Outside contributors keep the classic token and its gaps.
+- The token stays readable in the login keychain
+  (`specs/0002-keychain-grant-yanked`); GitHub's limits apply wherever it is
+  used.
 
 ## 7. Still Open
 
-- On ai-toolkit, with Issues and Pull requests write: T5 (comment, close), T6
-  and T9 (§5.9). T2, T3, T7, T8 and T10 passed there.
+- Why `createIssue` succeeded with Issues read-only (§5.9). It does not affect
+  the recommendation.
 - **The keychain grant**: a session may be able to read any secret stored with
   `security`, including one a contractor keeps for another client. The token
-  swap does not change that. It gets its own spike (§8.1).
+  swap does not change that. Its spike concluded No-Go on 2026-11-25, until nono
+  fixes #2087 or #2269 (`specs/0002-keychain-grant-yanked/yanked.md`).
 - Approvals in the contributor's name, through GraphQL and the reviews route.
 - Outside contributors, who keep a classic token.
-- Whether the organization allows fine-grained tokens, and with which maximum
-  lifetime.
+- The organization's maximum lifetime for fine-grained tokens (it allows them,
+  with an owner's approval).
 - Linux: not tested.
 
 ## 8. Remaining Work
 
-1. Confirm on ai-toolkit with the approved token (§4.1) and settle the verdict.
-2. If it meets the bar: `README.md` ("The agent's GitHub token"), `SECURITY.md`
-   (token, GraphQL gap) and `CHANGELOG.md`; each contributor creates the token
-   and replaces the keychain item. The profile does not change.
-3. Remove the reviews rule from the route, if agents do not need it.
-4. Describe U1 (§5.6) in the agent instructions.
-5. Spike the keychain grant (§8.1).
+In priority order:
+
+1. **Documentation**: in `README.md` ("The agent's GitHub token"), the
+   fine-grained token for organization members (owner, repositories,
+   permissions, approval, the `security` command with `-U` to replace the item),
+   and the classic token for outside contributors; in `SECURITY.md`, the token,
+   the closed GraphQL gap for code and merges, the remaining approval gap; the
+   change in `CHANGELOG.md`.
+2. **Repositories**: decide whether the token covers all PeopleForBikes
+   repositories or a selected list, and the expiry (the organization's maximum
+   lifetime is not known yet).
+3. **Agent instructions**: U1 for issues in dependencies (§5.6).
+4. **The route**: whether to remove the `POST …/pulls/*/reviews` rule, which
+   only blocks reviews over REST (GraphQL still allows them).
+5. **Each contributor**: create the token, request approval, replace the
+   keychain item, and revoke the classic agent token.
 
 ### 8.1 How to start the keychain spike
 
