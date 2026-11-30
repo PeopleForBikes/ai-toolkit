@@ -134,8 +134,12 @@ with it.
 2. `SECURITY.md` SHALL state that GitHub refuses the Member_Token any write to
    code (branches, tags, commits), any merge and any write outside
    PeopleForBikes, through REST and GraphQL alike.
-3. `SECURITY.md` SHALL keep the GraphQL gap as a known gap of the Classic_Token
-   only.
+3. `SECURITY.md` SHALL keep the GraphQL gap as a known gap of the Classic_Token,
+   and SHALL state that, through GraphQL, the Member_Token can also act on
+   issues and pull requests beyond the `github_agent` route's REST rules, in the
+   selected repositories: close them (observed in the spike) and edit them, and
+   edit comments, including other people's where the contributor's role allows
+   it (Issues and Pull requests write; not tested).
 4. `SECURITY.md` SHALL keep the pull request approval gap for both tokens.
 5. `SECURITY.md` SHALL keep the keychain gap, and state that GitHub's limits on
    the Member_Token apply wherever the token is used.

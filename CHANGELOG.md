@@ -28,7 +28,8 @@ and this project adheres to
 - `pfb-claude` nono profile 2.0.0 (spike and specification in
   `specs/0000-nono-profile-review/`):
   - the agent uses a GitHub token of its own (classic, `public_repo` and
-    `read:org`), stored in the keychain and added by nono's proxy only to reads,
+    `read:org`; for organization members, superseded by the fine-grained token
+    below), stored in the keychain and added by nono's proxy only to reads,
     GraphQL, and the creation of issues, pull requests, comments and reviews;
     the developer's GitHub tokens and gh login stay out of the sandbox;
   - `github.com` accepts reads and Git fetches only, never a push;
@@ -45,6 +46,17 @@ and this project adheres to
   - `SECURITY.md` lists every grant, its reason, and the known gaps.
 - Contributors must create the agent's token (see "The agent's GitHub token" in
   `README.md`) and run `just install-nono-profiles force`.
+- The agent's GitHub token for organization members is now a fine-grained token
+  owned by PeopleForBikes (selected public repositories; Contents and Actions
+  read, Issues and Pull requests read and write; 90 days), approved by an
+  organization owner: GitHub refuses it any write to code, any merge and any
+  write outside the organization, through REST and GraphQL. Outside contributors
+  keep the classic token. Members switch by replacing the keychain item; the
+  profile does not change. Spike and specification in
+  `specs/0001-agent-github-identity/`.
+- Two new lines for projects' `CLAUDE.md` / `AGENTS.md`: stop when GitHub
+  refuses the agent's token, and prepare issues for dependencies without
+  submitting them.
 
 ### Removed
 

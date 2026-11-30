@@ -42,9 +42,10 @@ For outside contributors the same item holds a Classic_Token, as today.
 
 The heading stays, so the links `#the-agents-github-token` (`README.md:49`,
 `README.md:190`, `SECURITY.md:100`) keep working. The opening paragraph
-(`README.md:287-290`) and the closing paragraph on a missing token
-(`README.md:310-313`) stay. The numbered steps (`README.md:292-308`) are
-replaced by four subsections:
+(`README.md:287-290`) and the paragraph on a missing token (`README.md:310-313`)
+stay; the latter moves to just after the opening paragraph, since it applies to
+both tokens and would otherwise sit under "Rotating the token" (`findings.md`
+1.3). The numbered steps (`README.md:292-308`) are replaced by four subsections:
 
 **`#### Organization members: a fine-grained token`** (Requirement 1)
 
@@ -67,9 +68,10 @@ replaced by four subsections:
 4. Request the approval and wait for an organization owner. Until then the token
    only reads public resources.
 5. After approval, open the token's page: it shows the permissions in force, and
-   must read "Read and write access to issues and pull requests". Adding a
-   repository or changing a permission later needs a new approval; GitHub keeps
-   applying the approved permissions until then.
+   must show read and write access to issues and pull requests (GitHub's wording
+   for that case was never seen, so it is not quoted; `findings.md` 1.1). Adding
+   a repository or changing a permission later needs a new approval; GitHub
+   keeps applying the approved permissions until then.
 6. Store the token (the command prompts for it), install the profile, restart
    sessions: the existing commands.
 
@@ -89,8 +91,11 @@ command), and read its gaps in `SECURITY.md` (`SECURITY.md#known-gaps`).
 
 Create the Member_Token and wait for its approval; replace the item's value with
 `security add-generic-password -U -s nono -a github_agent -w`; start a new
-session; once `gh` works there, revoke the Classic_Token on GitHub. The profile
-and its installation do not change.
+session, and check both that `gh` works there and that the token's page shows
+read and write access to issues and pull requests (member step 5), since
+`gh issue list` also works with a pending or read-only token (`spike.md` §5.7,
+§5.9); then revoke the Classic_Token on GitHub. The profile and its installation
+do not change.
 
 **`#### Rotating the token`**
 
@@ -120,11 +125,16 @@ that a new Member_Token needs a new approval.
   repositories, the five permissions), outside contributors a Classic_Token;
   both in the Agent_Item (Requirement 4.1). The description of the route, its
   rules and the `401` for other requests stays as it is (Requirement 4.6). A new
-  sentence states what GitHub refuses the Member_Token (Requirement 4.2).
+  bullet after it, "What GitHub refuses the fine-grained token", states what
+  GitHub refuses the Member_Token, kept apart so that GitHub's limits are not
+  read as the proxy's (Requirement 4.2).
 - **"#### Known gaps"** (`SECURITY.md:145-168`):
   - **GraphQL**: becomes a gap of the Classic_Token: "with a classic token,
     GraphQL mutations … carry the agent token, within its scopes; GitHub refuses
-    them to a fine-grained token without Contents write" (Requirement 4.3).
+    them to a fine-grained token without Contents write"; and, for the
+    Member_Token, what GraphQL still allows beyond the route's REST rules on the
+    selected repositories: closing issues and pull requests (observed) and
+    editing them and comments (not tested) (Requirement 4.3).
   - **Pull request approvals**: stays, made explicit for both tokens and for
     GraphQL (Requirement 4.4).
   - **The keychain**: stays, with one sentence: the Member_Token's limits are
@@ -163,13 +173,13 @@ contributors keep the classic one, two new lines for projects' `CLAUDE.md` /
 
 What the documentation tells the contributor and the agent for each failure:
 
-| Situation                                      | What happens                                        | Documented in                             |
-| ---------------------------------------------- | --------------------------------------------------- | ----------------------------------------- |
-| Token pending approval                         | Writes refused, public reads work                   | README, member steps 4 and 5              |
-| Permissions changed, change not yet approved   | The approved permissions apply                      | README, member step 5                     |
-| An action the token's permissions do not allow | Refusal; the agent stops and says what was refused  | Recommended_Lines (new)                   |
-| No token in the item                           | `gh` not logged in, `503 credential_unavailable`    | README closing paragraph, line (existing) |
-| An issue in a dependency                       | Report prepared in the scratch directory, not filed | Recommended_Lines (new)                   |
+| Situation                                      | What happens                                        | Documented in                                            |
+| ---------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------- |
+| Token pending approval                         | Writes refused, public reads work                   | README, member steps 4 and 5                             |
+| Permissions changed, change not yet approved   | The approved permissions apply                      | README, member step 5                                    |
+| An action the token's permissions do not allow | Refusal; the agent stops and says what was refused  | Recommended_Lines (new)                                  |
+| No token in the item                           | `gh` not logged in, `503 credential_unavailable`    | README, paragraph after the opening one; line (existing) |
+| An issue in a dependency                       | Report prepared in the scratch directory, not filed | Recommended_Lines (new)                                  |
 
 ## Integration
 

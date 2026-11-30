@@ -94,9 +94,13 @@ session only, with `nono run` flags.
   `HEAD` and the `POST` of a Git fetch (`git-upload-pack`); a push
   (`git-receive-pack`) is refused. Pushing stays with the developer, over SSH,
   which the sandbox cannot use.
-- **A token for the agent**: each contributor creates a classic personal access
-  token with the `public_repo` and `read:org` scopes only, stored in the login
-  keychain under the service `nono` and the account `github_agent` (see
+- **A token for the agent**: organization members create a fine-grained personal
+  access token with resource owner PeopleForBikes, limited to selected
+  repositories, with read access to metadata, contents and Actions and read and
+  write access to issues and pull requests. Outside contributors, who cannot use
+  one, create a classic personal access token with the `public_repo` and
+  `read:org` scopes only. Either is stored in the login keychain under the
+  service `nono` and the account `github_agent` (see
   [README.md](README.md#the-agents-github-token)). The profile's `github_agent`
   credential route reads it outside the sandbox; the agent sees only a
   placeholder in `GITHUB_TOKEN`. nono adds the real token to requests to
@@ -106,6 +110,12 @@ session only, with `nono run` flags.
   request reaches GitHub without the token and is refused as unauthenticated
   (`401`): merging, deleting, writing files or branches and changing settings
   through the REST API do not work.
+- **What GitHub refuses the fine-grained token**: any write to code (creating a
+  branch or a tag, committing), any merge, and any write to a repository
+  PeopleForBikes does not own, through REST and GraphQL alike, even in a
+  repository the contributor administers
+  (`specs/0001-agent-github-identity/spike.md` §5.8 to §5.10). These limits are
+  GitHub's, not the proxy's.
 - **The developer's own tokens stay out**: the profile removes `GITHUB_TOKEN`,
   `GH_TOKEN`, `GH_ENTERPRISE_TOKEN` and `GITHUB_ENTERPRISE_TOKEN` from the
   sandbox's environment, and points `GH_CONFIG_DIR` at an empty directory
@@ -147,20 +157,30 @@ session only, with `nono run` flags.
 The team accepted these; report anything worse.
 
 - **GraphQL**: `gh` needs `POST /graphql`, and nono cannot tell a GraphQL query
-  from a mutation, so GraphQL mutations (merging, deleting a branch, committing)
-  carry the agent token, within its scopes.
-- **Pull request approvals**: the agent may create pull request reviews, and
-  GitHub accepts an approval through the same request, so the agent can approve
-  a pull request in the contributor's name. On a repository where one approval
-  allows a merge, an agent following an injected instruction could approve a
-  change that a human then merges, or that auto-merge merges. Check who approved
-  before merging, and do not count an approval made from an agent session as a
-  review.
+  from a mutation, so with a classic token GraphQL mutations (merging, deleting
+  a branch, committing) carry the agent token, within its scopes, in every
+  public repository the contributor can write, including outside PeopleForBikes.
+  GitHub refuses such mutations to the fine-grained token (merging, committing
+  and creating branches and tags were tested). GraphQL still lets the
+  fine-grained token do more than the route's REST rules on the selected
+  repositories: close issues and pull requests (observed), and edit them and
+  their comments, including other people's comments where the contributor's role
+  allows it (allowed by its Issues and Pull requests write permissions; not
+  tested).
+- **Pull request approvals**, with either token: the agent may create pull
+  request reviews, through the REST route or GraphQL, and GitHub accepts an
+  approval through the same request, so the agent can approve a pull request in
+  the contributor's name. On a repository where one approval allows a merge, an
+  agent following an injected instruction could approve a change that a human
+  then merges, or that auto-merge merges. Check who approved before merging, and
+  do not count an approval made from an agent session as a review.
 - **The keychain**: the `nolabs-ai/claude` base gives the sandbox the login
   keychain for Claude Code's credentials, so the agent can read the agent token
   there, and any other secret stored through macOS's `security` tool. Keep
   tokens with wider scopes, such as a `repo` token used by `gh`, out of the
-  login keychain.
+  login keychain. The fine-grained token's limits hold even if it is read and
+  used outside the sandbox, since GitHub enforces them; the route's REST limits
+  on a classic token do not, since only the proxy enforces them.
 - **Files read outside the sandbox**: `.git/config` and `~/.claude` stay
   writable (git and Claude Code need them), and settings in them can run
   commands outside the sandbox later. Review unexpected changes to them.
