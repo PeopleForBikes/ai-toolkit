@@ -11,6 +11,22 @@ and this project adheres to
 
 ### Added
 
+- `pfb-implement` skill (`/pfb-implement <issue or PR URL | description>`):
+  implements a small, clear change without a specification. It checks the
+  request against four readiness criteria, asks one round of questions about the
+  gaps, and waits for the user to confirm a short brief before changing code. It
+  redirects to `pfb-spike` when an experiment is needed, to `pfb-spec-new` when
+  the work is larger than a small change, and to `pfb-spec-implement` when a
+  spec already covers it.
+- `pfb-spike` and `pfb-spec-new` accept a GitHub issue or pull request URL as
+  their argument.
+- The three skills read issues and pull requests through one procedure,
+  `references/github-input.md`, against prompt injection: they check the
+  author's association with the repository before reading anything, read the
+  title, body and diff only when the author is an owner, member or collaborator
+  or the user agrees, and filter comments and reviews the same way with `--jq`,
+  so other text never reaches the agent. `SECURITY.md` describes the remaining
+  gaps. `scripts/test_skill_references.py` keeps the skills' copies identical.
 - `scripts/test_nono_profiles.py`, run by `just ci`: fails when a change to the
   `pfb-claude` profile adds a wildcard host, lets `github.com` accept a push,
   widens what the agent's GitHub token is used for, lets the developer's GitHub
