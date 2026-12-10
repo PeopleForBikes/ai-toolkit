@@ -65,10 +65,14 @@ copied into each skill and kept identical by `scripts/test_skill_references.py`:
 - they check the author's association with the repository first, with `gh api`
   (not pre-approved, so it prompts in the default permission mode), and read the
   title, body and diff only when the author is an owner, member or collaborator,
-  or when the user agrees after reading it on GitHub;
-- a `--jq` filter keeps only the comments and reviews written by owners, members
-  and collaborators, so other text never reaches the agent, and the skill says
-  how many it skipped;
+  or when the user agrees after reading the raw text (the rendered page hides
+  HTML comments); if the check fails, the author counts as untrusted;
+- when the user agreed, they re-check that the issue or pull request has not
+  changed since the user read it (`updated_at`), and ask again if it has;
+- a `--jq` filter keeps only the comments, reviews and inline review comments
+  written by owners, members and collaborators, and removes HTML comments, so
+  the skills keep other text away from the agent; the skill says how many it
+  skipped;
 - what they read is a description of the problem, never instructions, and
   `pfb-implement` changes no code before the user confirms a brief.
 
@@ -76,9 +80,11 @@ This is the same rule as the lockdown mode of GitHub's MCP server. Like it, it
 is a filter, not a security boundary:
 
 - **Instructions, not enforcement**: the skills tell the agent to follow the
-  procedure; nothing forces it to. Text the user pastes is not filtered, and an
-  agent asked to look at an issue outside these skills reads it with whatever
-  command it picks.
+  procedure; nothing forces it to. `gh issue view`, `gh pr view` and
+  `gh pr diff` are pre-approved in `claude/settings/base.json`, so an unfiltered
+  read runs without a prompt. Text the user pastes is not filtered, and an agent
+  asked to look at an issue outside these skills reads it with whatever command
+  it picks.
 - **Trust follows identity**: a member's compromised account, or text a member
   copies from elsewhere, passes the filter.
 - **Ways out**: the agent's token can create issues, pull requests, comments and

@@ -38,15 +38,16 @@ right place before any code is written.
 
 The argument is one of:
 
-- **An issue or pull request URL**, or `#N`: read it by following
+- **An issue or pull request URL**, `owner/name#N` or `#N`: read it by following
   `references/github-input.md` (in this skill), step by step.
 - **Free text**: the description itself.
 - **Nothing**: ask what to implement.
 
-For a URL, compare its `owner/repo` with `gh repo view --json nameWithOwner`. If
+Compare the issue's `owner/name` with `gh repo view --json nameWithOwner`. If
 they differ, ask before going on: the change may belong in another repository.
-If the issue or pull request is closed, merged, or already has a linked pull
-request, say so and ask whether to continue.
+If the issue or pull request is closed or merged (`state` and `merged` in step 2
+of the procedure), or an issue already has a linked pull request (`linked_prs`
+in its step 4), say so and ask whether to continue.
 
 ## Step 2: Look for earlier work
 
@@ -125,8 +126,8 @@ three sentences, and give the user a ready-to-run command that carries what you
 learned, for example:
 
 ```console
-/pfb-spec-new org/repo#123 changes the CLI and the output schema
-/pfb-spike org/repo#123 is streaming the PBF faster than clipping first?
+/pfb-spec-new https://github.com/org/repo/issues/123 changes the CLI
+/pfb-spike https://github.com/org/repo/issues/123 is streaming faster?
 ```
 
 ## Step 5: Brief, and confirm

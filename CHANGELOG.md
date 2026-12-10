@@ -25,8 +25,9 @@ and this project adheres to
   author's association with the repository before reading anything, read the
   title, body and diff only when the author is an owner, member or collaborator
   or the user agrees, and filter comments and reviews the same way with `--jq`,
-  so other text never reaches the agent. `SECURITY.md` describes the remaining
-  gaps. `scripts/test_skill_references.py` keeps the skills' copies identical.
+  so the skills keep other text away from the agent. The filter is guidance that
+  nothing enforces; `SECURITY.md` describes its limits.
+  `scripts/test_skill_references.py` keeps the skills' copies identical.
 - `scripts/test_nono_profiles.py`, run by `just ci`: fails when a change to the
   `pfb-claude` profile adds a wildcard host, lets `github.com` accept a push,
   widens what the agent's GitHub token is used for, lets the developer's GitHub
