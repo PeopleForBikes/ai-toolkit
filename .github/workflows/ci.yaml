@@ -16,14 +16,31 @@ permissions:
 
 jobs:
     ci:
-        # macOS, because the nono profiles target macOS paths and nono is
-        # installed from Homebrew.
-        runs-on: macos-latest
+        # Linux: none of the CI tasks needs macOS. `nono profile validate`
+        # checks a profile on any platform, and macOS runners are scarce enough
+        # that jobs were cancelled before getting one.
+        runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
             - name: Install nono
-              run: brew install nono
+              # A pinned release, checked against its published SHA-256. To
+              # update, change both values from the release's SHA256SUMS.txt.
+              # The tarball holds only the binary; the .deb recommends a
+              # keyring and its desktop dependencies, which CI does not need.
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  NONO_VERSION: 0.83.0
+                  NONO_SHA256: e3e659589a8cfc7676d228c7e0657288f86c8cee83dce3947c7debeccce45aab
+              run: |
+                  tarball="nono-v${NONO_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+                  gh release download "v${NONO_VERSION}" --repo nolabs-ai/nono \
+                      --pattern "${tarball}" --dir "${RUNNER_TEMP}"
+                  echo "${NONO_SHA256}  ${RUNNER_TEMP}/${tarball}" | sha256sum --check
+                  mkdir -p "${RUNNER_TEMP}/nono"
+                  tar -xzf "${RUNNER_TEMP}/${tarball}" -C "${RUNNER_TEMP}/nono"
+                  echo "${RUNNER_TEMP}/nono" >> "${GITHUB_PATH}"
+                  "${RUNNER_TEMP}/nono/nono" --version
             - name: Install the nono pack the profiles extend
               run: nono pull nolabs-ai/claude
             - name: Install Claude Code

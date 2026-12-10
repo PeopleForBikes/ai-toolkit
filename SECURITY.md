@@ -241,7 +241,8 @@ The team accepted these; report anything worse.
 - **Files read outside the sandbox**: `.git/config` and `~/.claude` stay
   writable (git and Claude Code need them), and settings in them can run
   commands outside the sandbox later. Review unexpected changes to them.
-- **Linux**: the profile is valid on Linux but only verified on macOS.
+- **Linux**: CI validates the profile on Linux (`nono profile validate`), but
+  the sandbox it describes is only verified on macOS.
 
 ## Supported versions
 

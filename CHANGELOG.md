@@ -45,6 +45,10 @@ and this project adheres to
 
 ### Changed
 
+- CI runs on `ubuntu-latest` instead of `macos-latest`: none of its tasks needs
+  macOS, and macOS runners were scarce enough that jobs were cancelled before
+  getting one. nono is installed from its pinned release tarball, checked
+  against the published SHA-256, instead of from Homebrew.
 - Each helper script in `scripts/` holds its own unit tests and doctests, and
   `just test` discovers every `*.py` file there; `test_sync_claude_settings.py`
   moved into `sync_claude_settings.py`, whose doctests now run too.
