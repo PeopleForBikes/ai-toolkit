@@ -32,7 +32,9 @@ right place before any code is written.
   that needs a written specification goes to `pfb-spec-new`.
 - Never write under `docs/` unless the change is to the published documentation
   itself, and never modify a `specs/README.md`.
-- Do not commit, push, or post on GitHub unless the user asks.
+- Do not commit, push, or post on GitHub unless the user asks. When the user
+  asks, follow `references/github-output.md` (in this skill): its own branch
+  from `main` (or stacked), a draft pull request, and `/code-review high` on it.
 
 ## Step 1: Read the request
 
@@ -144,5 +146,9 @@ rest of the work and makes a good pull request description.
 - If you learned something non-obvious (a trap, a deliberate behavior that looks
   like a bug, a technique that worked), suggest
   `/pfb-learning <one-line context>` so the next person finds it.
-- If the user asks for a commit or pull request, reference the issue (e.g.
-  `Closes #123`) and use the brief as the description.
+- If the user asks for a commit or pull request, follow
+  `references/github-output.md`: commit on the pull request's own branch, try
+  the push and hand the commands over if it is blocked, write the description to
+  a file, opening with the intent from the brief's goal, reference the issue
+  (e.g. `Closes #123`), create the pull request as a draft, then run
+  `/code-review high` on it and report the findings.

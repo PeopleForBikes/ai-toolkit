@@ -18,9 +18,11 @@ SHARED_REFERENCES = {
     "references/github-input.md": (
         "pfb-implement",
         "pfb-issue",
+        "pfb-review",
         "pfb-spike",
         "pfb-spec-new",
     ),
+    "references/github-output.md": ("pfb-implement", "pfb-issue", "pfb-review"),
     "references/readiness.md": ("pfb-implement", "pfb-issue"),
 }
 

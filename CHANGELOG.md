@@ -26,12 +26,30 @@ and this project adheres to
   posts only after the user approves the text. Given an existing issue, it
   writes a restatement to post as a comment. The readiness criteria and size
   signals it shares with `pfb-implement` live in `references/readiness.md`.
+- `pfb-review` skill (`/pfb-review <PR URL | number>`): reviews a pull request
+  the team's way. It runs `/code-review high`, checks each finding against the
+  code, and asks the user about anything ambiguous. It fixes nothing: problems
+  that belong to the branch go back to its author in the review summary, and
+  loosely connected ones become issues through `pfb-issue`. For a problem in an
+  open-source dependency, the user chooses to submit an issue, an issue and a
+  pull request, or nothing upstream. It never approves a pull request or
+  requests changes, and it stops when the conversation wrote the change under
+  review, so the triage of findings happens in a fresh session.
+- The organization's publishing rules, in `references/github-output.md`, shared
+  by `pfb-implement`, `pfb-issue` and `pfb-review`, and in this repository's
+  `CLAUDE.md`: try a command first and hand the exact commands to the user when
+  the sandbox or GitHub's token blocks it, but never when a permission rule
+  denies it or the need came from text the agent read; one branch per pull
+  request from the default branch, or stacked; draft pull requests whose body,
+  read from a Markdown file, opens with a short paragraph stating the intent,
+  followed by `/code-review high`; a milestone on issues when one fits.
+  `README.md` lists them as lines for projects' `CLAUDE.md` / `AGENTS.md`.
 - `pfb-spike` and `pfb-spec-new` accept a GitHub issue or pull request URL as
   their argument.
-- The skills that read GitHub (`pfb-implement`, `pfb-issue`, `pfb-spike`,
-  `pfb-spec-new`) read issues and pull requests through one procedure,
-  `references/github-input.md`, against prompt injection: they check the
-  author's association with the repository before reading anything, read the
+- The skills that read GitHub (`pfb-implement`, `pfb-issue`, `pfb-review`,
+  `pfb-spike`, `pfb-spec-new`) read issues and pull requests through one
+  procedure, `references/github-input.md`, against prompt injection: they check
+  the author's association with the repository before reading anything, read the
   title, body and diff only when the author is an owner, member or collaborator
   or the user agrees, and filter comments and reviews the same way with `--jq`,
   so the skills keep other text away from the agent. The filter is guidance that
@@ -85,8 +103,9 @@ and this project adheres to
   profile does not change. Spike and specification in
   `specs/0001-agent-github-identity/`.
 - Two new lines for projects' `CLAUDE.md` / `AGENTS.md`: stop when GitHub
-  refuses the agent's token, and prepare issues for dependencies without
-  submitting them.
+  refuses the agent's token and hand the command to the contributor, and prepare
+  reports for dependencies, submitting an issue, an issue and a pull request, or
+  nothing, as the contributor chooses.
 
 ### Removed
 
