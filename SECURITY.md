@@ -55,12 +55,13 @@ Before installing, review what you are opting into:
 
 ### Issues and pull requests read by the skills
 
-`pfb-implement`, `pfb-issue`, `pfb-spike` and `pfb-spec-new` take a GitHub issue
-or pull request as input. On a public repository anyone can write one, and text
-the agent reads can steer it (prompt injection): it could change code in ways
-nobody asked for, or leak what it can read through what it is allowed to write.
-The four skills read GitHub through one procedure, `references/github-input.md`,
-copied into each skill and kept identical by `scripts/test_skill_references.py`:
+`pfb-implement`, `pfb-issue`, `pfb-review`, `pfb-spike` and `pfb-spec-new` take
+a GitHub issue or pull request as input. On a public repository anyone can write
+one, and text the agent reads can steer it (prompt injection): it could change
+code in ways nobody asked for, or leak what it can read through what it is
+allowed to write. The five skills read GitHub through one procedure,
+`references/github-input.md`, copied into each skill and kept identical by
+`scripts/test_skill_references.py`:
 
 - they check the author's association with the repository first, with `gh api`
   (not pre-approved, so it prompts in the default permission mode), and read the
@@ -84,7 +85,23 @@ copied into each skill and kept identical by `scripts/test_skill_references.py`:
   approves it vouches for every line;
 - `pfb-issue`'s duplicate search lists issues by anyone, but hides the titles of
   those opened outside the team and keeps the search keywords to plain words in
-  single quotes.
+  single quotes;
+- `pfb-review` reviews pull requests by outside contributors only after warning
+  the user, since `/code-review` reads the diff without this filter. It never
+  approves a pull request or requests changes (see "Pull request approvals" in
+  the known gaps below), and submits nothing upstream for a problem in a
+  dependency unless the user chooses an issue, or an issue and a pull request.
+
+When the sandbox or GitHub's token blocks a command, the skills
+(`references/github-output.md`) and the recommended `CLAUDE.md` lines hand the
+user the exact commands to run outside the sandbox. Those commands run with the
+developer's own rights and credentials, so the rules limit what is handed over:
+a command a permission rule denies (`curl`, `wget`, `sudo`, reading `.env`) or
+the user declined is not handed over, nor one whose need came from an issue, a
+pull request, a comment or a diff, nor one that downloads and runs code, uses
+`sudo` or reads secrets. These limits are instructions too: read every command
+you are handed before running it, especially when the session read text written
+outside the team.
 
 This is the same rule as the lockdown mode of GitHub's MCP server. Like it, it
 is a filter, not a security boundary:
