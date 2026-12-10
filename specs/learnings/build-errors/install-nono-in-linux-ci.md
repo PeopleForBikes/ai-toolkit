@@ -21,24 +21,36 @@ needs the `nono` binary on Linux.
 
 ## Symptom
 
-The first attempt installed nono's `.deb` release with `apt`. The step failed
-with `404 Not Found` errors while fetching packages: apt was installing 39 extra
-packages, desktop libraries pulled in through the package's recommended
-dependency `1password-cli | gnome-keyring`.
+The first attempt (#14, run 48597971282) installed nono's `.deb` release with
+`sudo apt-get install --yes ./nono-cli_0.83.0_amd64.deb`. apt planned 40 new
+packages (nono plus GTK, GStreamer, Mesa and `gnome-keyring`), then failed with
+exit code 100 (paths shortened):
+
+```text
+E: Failed to fetch https://security.ubuntu.com/…/libegl-mesa0_….deb  404  Not Found
+E: Unable to fetch some archives, maybe run apt update or try with --fix-missing?
+```
 
 ## What Did Not Work
 
-- `apt install ./nono_<version>_amd64.deb`: apt installs Recommends by default,
-  and the keyring's desktop dependencies failed to download from the runner's
-  mirror. Even when they download, they are slow and useless in CI, which only
-  validates profiles and never stores a credential.
+- Installing the `.deb` as is: see the root cause. Running `apt-get update`
+  first would likely have fixed the 404s, but CI would still have downloaded and
+  installed 93 MB of desktop packages it never uses.
 
 ## Root Cause
 
-The `.deb` is packaged for desktops, where nono uses a keyring for credentials,
-so it recommends one. CI does not need it: the tarball's binary runs
-`nono --version`, `nono pull` and `nono profile validate` without a keyring (not
-checked for other commands).
+Two problems combined:
+
+- **A stale package index.** The step never ran `apt-get update`, so apt asked
+  the mirrors for package versions the runner image's index listed but the
+  mirrors no longer served.
+- **Recommends.** The `.deb`'s control file has `Depends: libc6 (>= 2.34)` and
+  `Recommends: 1password-cli | gnome-keyring`, checked on the 0.83.0 `.deb`.
+  `apt-get install` installs Recommends by default, and `gnome-keyring` brought
+  the desktop stack, which is what had to be downloaded. nono recommends a
+  keyring for storing credentials on a desktop. CI does not need it: the
+  tarball's binary runs `nono --version`, `nono pull` and
+  `nono profile validate` without a keyring (not checked for other commands).
 
 ## Solution
 
@@ -69,7 +81,8 @@ beyond `contents: read`.
 - To update nono, change `NONO_VERSION` and `NONO_SHA256` together, taking the
   hash from the release's `SHA256SUMS.txt`; `sha256sum --check` fails the job if
   they disagree.
-- If a `.deb` is ever needed elsewhere, install it with
-  `apt-get install --no-install-recommends`.
+- If a `.deb` is ever needed on a runner, run `sudo apt-get update` before any
+  `apt-get install`, and pass `--no-install-recommends` when the recommended
+  packages are not needed.
 - CI validates the profile on Linux but does not exercise the sandbox, which is
   only verified on macOS (see `SECURITY.md`).
