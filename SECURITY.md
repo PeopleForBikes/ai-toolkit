@@ -78,7 +78,13 @@ copied into each skill and kept identical by `scripts/test_skill_references.py`:
 - `pfb-issue` writes to GitHub only to create an issue or post a comment, after
   the user approves the exact text, and removes secrets, internal URLs and
   personal data from what it quotes. A member's restatement it posts is how an
-  issue opened outside the team becomes trusted input for the other skills.
+  issue opened outside the team becomes trusted input for the other skills, so
+  it is written from the member's own words and from the code, and carries
+  nothing from the original text the member did not confirm; the member who
+  approves it vouches for every line;
+- `pfb-issue`'s duplicate search lists issues by anyone, but hides the titles of
+  those opened outside the team and keeps the search keywords to plain words in
+  single quotes.
 
 This is the same rule as the lockdown mode of GitHub's MCP server. Like it, it
 is a filter, not a security boundary:
