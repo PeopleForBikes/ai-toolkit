@@ -26,17 +26,21 @@ jobs:
             - name: Install nono
               # A pinned release, checked against its published SHA-256. To
               # update, change both values from the release's SHA256SUMS.txt.
+              # The tarball holds only the binary; the .deb recommends a
+              # keyring and its desktop dependencies, which CI does not need.
               env:
                   GH_TOKEN: ${{ github.token }}
                   NONO_VERSION: 0.83.0
-                  NONO_DEB_SHA256: 7ac205b9ea0fcdfefb2b1bb551fbb032750c5587254ffa2994045384b664fadb
+                  NONO_SHA256: e3e659589a8cfc7676d228c7e0657288f86c8cee83dce3947c7debeccce45aab
               run: |
-                  deb="nono-cli_${NONO_VERSION}_amd64.deb"
+                  tarball="nono-v${NONO_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
                   gh release download "v${NONO_VERSION}" --repo nolabs-ai/nono \
-                      --pattern "${deb}" --dir "${RUNNER_TEMP}"
-                  echo "${NONO_DEB_SHA256}  ${RUNNER_TEMP}/${deb}" | sha256sum --check
-                  sudo apt-get install --yes "${RUNNER_TEMP}/${deb}"
-                  nono --version
+                      --pattern "${tarball}" --dir "${RUNNER_TEMP}"
+                  echo "${NONO_SHA256}  ${RUNNER_TEMP}/${tarball}" | sha256sum --check
+                  mkdir -p "${RUNNER_TEMP}/nono"
+                  tar -xzf "${RUNNER_TEMP}/${tarball}" -C "${RUNNER_TEMP}/nono"
+                  echo "${RUNNER_TEMP}/nono" >> "${GITHUB_PATH}"
+                  "${RUNNER_TEMP}/nono/nono" --version
             - name: Install the nono pack the profiles extend
               run: nono pull nolabs-ai/claude
             - name: Install Claude Code
