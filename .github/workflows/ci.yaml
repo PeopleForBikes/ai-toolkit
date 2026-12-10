@@ -16,14 +16,27 @@ permissions:
 
 jobs:
     ci:
-        # macOS, because the nono profiles target macOS paths and nono is
-        # installed from Homebrew.
-        runs-on: macos-latest
+        # Linux: none of the CI tasks needs macOS. `nono profile validate`
+        # checks a profile on any platform, and macOS runners are scarce enough
+        # that jobs were cancelled before getting one.
+        runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
             - name: Install nono
-              run: brew install nono
+              # A pinned release, checked against its published SHA-256. To
+              # update, change both values from the release's SHA256SUMS.txt.
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  NONO_VERSION: 0.83.0
+                  NONO_DEB_SHA256: 7ac205b9ea0fcdfefb2b1bb551fbb032750c5587254ffa2994045384b664fadb
+              run: |
+                  deb="nono-cli_${NONO_VERSION}_amd64.deb"
+                  gh release download "v${NONO_VERSION}" --repo nolabs-ai/nono \
+                      --pattern "${deb}" --dir "${RUNNER_TEMP}"
+                  echo "${NONO_DEB_SHA256}  ${RUNNER_TEMP}/${deb}" | sha256sum --check
+                  sudo apt-get install --yes "${RUNNER_TEMP}/${deb}"
+                  nono --version
             - name: Install the nono pack the profiles extend
               run: nono pull nolabs-ai/claude
             - name: Install Claude Code
