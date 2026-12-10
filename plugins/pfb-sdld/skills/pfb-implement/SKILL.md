@@ -81,49 +81,26 @@ the code answers.
 
 ## Step 4: Check readiness and size
 
-Rate each criterion as **Clear**, **Inferred** (the code answers it; state the
-assumption) or **Missing**:
+Rate the request against the readiness criteria and the size signals in
+`references/readiness.md` (in this skill). An issue written with `pfb-issue`
+already states its acceptance criteria, scope and decisions: check them against
+the current code rather than asking again.
 
-| Criterion            | Ready when…                                                                                                                                    |
-| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Outcome**          | One observable change is stated. Bug: actual and expected behavior and how to reproduce it. Feature: what someone can do afterwards.           |
-| **Done-ness**        | You can write 1 to 5 testable acceptance criteria without inventing behavior.                                                                  |
-| **Location**         | The change lives in a few files of one module or workspace member.                                                                             |
-| **No open decision** | No choice with user-visible consequences is left open: a CLI flag or option name, a default value, an output or file format, an error message. |
-
-Then check the redirect signals, in this order. Any one of them ends this skill:
-stop before writing code.
-
-- **Redirect to `pfb-spike`** when a question cannot be settled by reading the
-  code but could be settled by an experiment: whether it is feasible, which of
-  several approaches or libraries to use, performance, or how an external system
-  or data source behaves.
-- **Redirect to `pfb-spec-new`** when what to build is clear but it is not
-  small:
-  - more than one user story, or several distinct behaviors;
-  - changes across several modules or workspace members;
-  - a change to a public interface: CLI, API, configuration, file or database
-    schema, or the format of produced data;
-  - a data migration or a backward-compatibility concern;
-  - more than about five implementation steps;
-  - criteria still **Missing** after the question round in Step 4.1.
-
-The thresholds are guidelines. If the project's `CLAUDE.md` / `AGENTS.md` or a
-learning sets others, follow those.
+Any size signal ends this skill: stop before writing code and redirect (below).
 
 ### Step 4.1: Ask about the gaps
 
-When a criterion is **Missing** and no redirect signal applies, ask **one round
-of at most four questions**, using the agent's blocking question tool if it has
-one (`AskUserQuestion` in Claude Code), otherwise in chat. Offer concrete
-options for each, with a recommended default grounded in the code. Do not start
-a second round: gaps left after one round mean the work needs a specification.
+When a criterion is **Missing** and no size signal applies, ask **one round of
+at most four questions**, using the agent's blocking question tool if it has one
+(`AskUserQuestion` in Claude Code), otherwise in chat. Offer concrete options
+for each, with a recommended default grounded in the code. Do not start a second
+round: gaps left after one round mean the work needs a specification.
 
 ### How to redirect
 
-Do not invoke the other skill yourself. Explain which signal fired, in two or
-three sentences, and give the user a ready-to-run command that carries what you
-learned, for example:
+Do not invoke the other skill yourself. Explain which size signal fired, in two
+or three sentences, and give the user a ready-to-run command that carries what
+you learned, for example:
 
 ```console
 /pfb-spec-new https://github.com/org/repo/issues/123 changes the CLI
