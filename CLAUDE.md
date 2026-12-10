@@ -8,10 +8,11 @@ this file.
 The PeopleForBikes AI Toolkit: shared AI resources for PeopleForBikes projects,
 published publicly under the MIT license.
 
-- `plugins/pfb-sdld/`: a Claude Code plugin with six agent skills (`pfb-spike`,
-  `pfb-spec-new`, `pfb-spec-implement`, `pfb-spec-review`, `pfb-spec-update`,
-  `pfb-learning`), published through the marketplace
-  `.claude-plugin/marketplace.json` (marketplace name `pfb-plugins`).
+- `plugins/pfb-sdld/`: a Claude Code plugin with seven agent skills
+  (`pfb-spike`, `pfb-spec-new`, `pfb-spec-implement`, `pfb-implement`,
+  `pfb-spec-review`, `pfb-spec-update`, `pfb-learning`), published through the
+  marketplace `.claude-plugin/marketplace.json` (marketplace name
+  `pfb-plugins`).
 - `claude/settings/base.json`: shared Claude Code permission rules (plus the
   marketplace and plugin entries), merged into each project's committed
   `.claude/settings.json` by `scripts/sync_claude_settings.py`.

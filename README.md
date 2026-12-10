@@ -52,14 +52,15 @@ and create [the agent's GitHub token](#the-agents-github-token) first.
 
 `pfb-sdld` packages our Specification-Driven LLM Development (SDLD) workflow.
 
-| Skill                | Purpose                                                                                                    |
-| :------------------- | :--------------------------------------------------------------------------------------------------------- |
-| `pfb-spike`          | Research a possible feature with real experiments; records evidence and a Go / No-Go verdict in `spike.md` |
-| `pfb-spec-new`       | Interview-style conversation resulting in `requirements.md`, `design.md`, `tasks.md`                       |
-| `pfb-spec-implement` | Execute `tasks.md` in order, ticking tasks, running the project's checks, recording `findings.md`          |
-| `pfb-spec-review`    | Strict review of an implementation against its spec (report only)                                          |
-| `pfb-spec-update`    | Sync a spec with what was built, or yank a cancelled feature or No-Go spike                                |
-| `pfb-learning`       | Capture a lesson in `specs/learnings/`, or review an approved feature's `findings.md` before merging       |
+| Skill                | Purpose                                                                                                     |
+| :------------------- | :---------------------------------------------------------------------------------------------------------- |
+| `pfb-spike`          | Research a possible feature with real experiments; records evidence and a Go / No-Go verdict in `spike.md`  |
+| `pfb-spec-new`       | Interview-style conversation resulting in `requirements.md`, `design.md`, `tasks.md`                        |
+| `pfb-spec-implement` | Execute `tasks.md` in order, ticking tasks, running the project's checks, recording `findings.md`           |
+| `pfb-implement`      | Implement a small, clear change from an issue, a PR or a description; redirects bigger work to a spike/spec |
+| `pfb-spec-review`    | Strict review of an implementation against its spec (report only)                                           |
+| `pfb-spec-update`    | Sync a spec with what was built, or yank a cancelled feature or No-Go spike                                 |
+| `pfb-learning`       | Capture a lesson in `specs/learnings/`, or review an approved feature's `findings.md` before merging        |
 
 Examples:
 
@@ -67,6 +68,8 @@ Examples:
 /pfb-spike is downloading OSM data per city faster than clipping the region?
 /pfb-spec-new add a --version flag to the CLI
 /pfb-spec-implement specs/0006-version-flag
+/pfb-implement https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
+/pfb-implement make the --city option case-insensitive
 /pfb-spec-review specs/0006-version-flag
 /pfb-spec-update specs/0006-version-flag yank superseded by #1234
 /pfb-learning specs/0006-version-flag
@@ -76,8 +79,25 @@ Examples:
 The fully qualified names (`/pfb-sdld:pfb-spec-new`, …) also work and are what
 `/help` lists.
 
-`pfb-spec-implement` only runs when invoked explicitly. The other skills can
-also be picked up automatically when a request matches their description.
+`pfb-spec-implement` and `pfb-implement` only run when invoked explicitly. The
+other skills can also be picked up automatically when a request matches their
+description.
+
+`pfb-implement` is for changes that do not need a specification. Before writing
+code it reads the issue or pull request with `gh`, looks for related specs,
+spikes and learnings, and rates the request on four criteria: a stated outcome,
+testable acceptance criteria, a small location in the code, and no open
+decision. It asks one round of questions about the gaps, then shows a short
+brief (goal, acceptance criteria, files, out of scope) and waits for your
+confirmation. It stops and hands you a ready-to-run command instead when the
+work needs an experiment (`/pfb-spike`), is larger than a small change or still
+has gaps (`/pfb-spec-new`), or is already specified (`/pfb-spec-implement`).
+`pfb-spike` and `pfb-spec-new` also accept an issue or pull request URL. All
+three read GitHub the same way: they check who wrote the issue or pull request
+before reading it, and skip text from anyone who is not an owner, member or
+collaborator of the repository unless you agree. See
+[SECURITY.md](SECURITY.md#issues-and-pull-requests-read-by-the-skills) for why
+and for what this does not cover.
 
 `pfb-spec-review` always runs in a fresh context (`context: fork` with
 `agent: general-purpose` in its frontmatter): Claude Code starts a separate
@@ -127,6 +147,8 @@ new session before reviewing there.
 ```mermaid
 flowchart TD
     idea(["Feature idea"])
+    small{"Small and clear?"}
+    quick["/pfb-implement<br/>brief → code → tests"]
     sure{"Clear what to build<br/>and that it is worth it?"}
     spike["/pfb-spike<br/>experiments → spike.md"]
     verdict{"Reviewer feedback<br/>on the verdict"}
@@ -140,7 +162,12 @@ flowchart TD
     final{"Reviewer feedback<br/>on code and findings.md"}
     done(["Merge"])
 
-    idea --> sure
+    idea --> small
+    small -- yes --> quick
+    small -- no --> sure
+    quick -- needs a spec --> new
+    quick -- needs a spike --> spike
+    quick -- reviewed --> done
     sure -- yes --> new
     sure -- no --> spike
     spike --> verdict
@@ -407,6 +434,7 @@ ai-toolkit/
 │       ├── pfb-spike/                # SKILL.md + assets/spike-template.md
 │       ├── pfb-spec-new/             # SKILL.md + assets/ (spec templates)
 │       ├── pfb-spec-implement/       # SKILL.md + assets/findings-template.md
+│       ├── pfb-implement/            # small changes without a spec
 │       ├── pfb-spec-review/
 │       ├── pfb-spec-update/
 │       └── pfb-learning/             # SKILL.md + assets/learning-template.md

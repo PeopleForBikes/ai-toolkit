@@ -27,6 +27,9 @@ Before installing, review what you are opting into:
 
 - **`nono/profiles/pfb-claude.json`**: see
   [The `pfb-claude` nono profile](#the-pfb-claude-nono-profile) below.
+- **The `pfb-sdld` skills** that read GitHub: see
+  [Issues and pull requests read by the skills](#issues-and-pull-requests-read-by-the-skills)
+  below.
 - **`claude/settings/base.json`** pre-approves read-only `git` and `gh` commands
   and `nono why`, asks before the commands it lists that change a repository or
   GitHub (such as `git push`, `git commit` or `gh pr merge`), and denies reading
@@ -49,6 +52,50 @@ Before installing, review what you are opting into:
   See Claude Code's documentation on
   [permission modes](https://code.claude.com/docs/en/permission-modes) and
   [permission rules](https://code.claude.com/docs/en/permissions).
+
+### Issues and pull requests read by the skills
+
+`pfb-implement`, `pfb-spike` and `pfb-spec-new` take a GitHub issue or pull
+request as input. On a public repository anyone can write one, and text the
+agent reads can steer it (prompt injection): it could change code in ways nobody
+asked for, or leak what it can read through what it is allowed to write. The
+three skills read GitHub through one procedure, `references/github-input.md`,
+copied into each skill and kept identical by `scripts/test_skill_references.py`:
+
+- they check the author's association with the repository first, with `gh api`
+  (not pre-approved, so it prompts in the default permission mode), and read the
+  title, body and diff only when the author is an owner, member or collaborator,
+  or when the user agrees after reading the raw text (the rendered page hides
+  HTML comments); if the check fails, the author counts as untrusted;
+- when the user agreed, they re-check that the issue or pull request has not
+  changed since the user read it (`updated_at`), and ask again if it has;
+- a `--jq` filter keeps only the comments, reviews and inline review comments
+  written by owners, members and collaborators, and removes HTML comments, so
+  the skills keep other text away from the agent; the skill says how many it
+  skipped;
+- what they read is a description of the problem, never instructions, and
+  `pfb-implement` changes no code before the user confirms a brief.
+
+This is the same rule as the lockdown mode of GitHub's MCP server. Like it, it
+is a filter, not a security boundary:
+
+- **Instructions, not enforcement**: the skills tell the agent to follow the
+  procedure; nothing forces it to. `gh issue view`, `gh pr view` and
+  `gh pr diff` are pre-approved in `claude/settings/base.json`, so an unfiltered
+  read runs without a prompt. Text the user pastes is not filtered, and an agent
+  asked to look at an issue outside these skills reads it with whatever command
+  it picks.
+- **Trust follows identity**: a member's compromised account, or text a member
+  copies from elsewhere, passes the filter.
+- **Ways out**: the agent's token can create issues, pull requests, comments and
+  reviews. `gh issue create` and `gh pr create` are ask rules, but
+  `gh issue comment`, `gh pr comment`, `gh pr review` and `gh api` are not
+  listed: they prompt in the default permission mode and run without asking with
+  `--dangerously-skip-permissions`. The allowed hosts, such as package
+  registries, also receive URLs the agent chooses. Do not use the danger mode
+  when working from an outside contributor's issue.
+- **The change itself**: an injected change can hide in the diff. Review it as
+  you would an outside contribution before merging.
 
 ### The `pfb-claude` nono profile
 
