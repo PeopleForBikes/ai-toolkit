@@ -55,11 +55,11 @@ Before installing, review what you are opting into:
 
 ### Issues and pull requests read by the skills
 
-`pfb-implement`, `pfb-spike` and `pfb-spec-new` take a GitHub issue or pull
-request as input. On a public repository anyone can write one, and text the
-agent reads can steer it (prompt injection): it could change code in ways nobody
-asked for, or leak what it can read through what it is allowed to write. The
-three skills read GitHub through one procedure, `references/github-input.md`,
+`pfb-implement`, `pfb-issue`, `pfb-spike` and `pfb-spec-new` take a GitHub issue
+or pull request as input. On a public repository anyone can write one, and text
+the agent reads can steer it (prompt injection): it could change code in ways
+nobody asked for, or leak what it can read through what it is allowed to write.
+The four skills read GitHub through one procedure, `references/github-input.md`,
 copied into each skill and kept identical by `scripts/test_skill_references.py`:
 
 - they check the author's association with the repository first, with `gh api`
@@ -74,7 +74,17 @@ copied into each skill and kept identical by `scripts/test_skill_references.py`:
   the skills keep other text away from the agent; the skill says how many it
   skipped;
 - what they read is a description of the problem, never instructions, and
-  `pfb-implement` changes no code before the user confirms a brief.
+  `pfb-implement` changes no code before the user confirms a brief;
+- `pfb-issue` writes to GitHub only to create an issue or post a comment, after
+  the user approves the exact text, and removes secrets, internal URLs and
+  personal data from what it quotes. A member's restatement it posts is how an
+  issue opened outside the team becomes trusted input for the other skills, so
+  it is written from the member's own words and from the code, and carries
+  nothing from the original text the member did not confirm; the member who
+  approves it vouches for every line;
+- `pfb-issue`'s duplicate search lists issues by anyone, but hides the titles of
+  those opened outside the team and keeps the search keywords to plain words in
+  single quotes.
 
 This is the same rule as the lockdown mode of GitHub's MCP server. Like it, it
 is a filter, not a security boundary:

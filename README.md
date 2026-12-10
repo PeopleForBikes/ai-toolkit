@@ -58,6 +58,7 @@ and create [the agent's GitHub token](#the-agents-github-token) first.
 | `pfb-spec-new`       | Interview-style conversation resulting in `requirements.md`, `design.md`, `tasks.md`                        |
 | `pfb-spec-implement` | Execute `tasks.md` in order, ticking tasks, running the project's checks, recording `findings.md`           |
 | `pfb-implement`      | Implement a small, clear change from an issue, a PR or a description; redirects bigger work to a spike/spec |
+| `pfb-issue`          | Write a GitHub issue `pfb-implement` can act on, or one that hands larger work to a spike or a spec         |
 | `pfb-spec-review`    | Strict review of an implementation against its spec (report only)                                           |
 | `pfb-spec-update`    | Sync a spec with what was built, or yank a cancelled feature or No-Go spike                                 |
 | `pfb-learning`       | Capture a lesson in `specs/learnings/`, or review an approved feature's `findings.md` before merging        |
@@ -70,6 +71,8 @@ Examples:
 /pfb-spec-implement specs/0006-version-flag
 /pfb-implement https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
 /pfb-implement make the --city option case-insensitive
+/pfb-issue the export fails when a city name contains an apostrophe
+/pfb-issue https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
 /pfb-spec-review specs/0006-version-flag
 /pfb-spec-update specs/0006-version-flag yank superseded by #1234
 /pfb-learning specs/0006-version-flag
@@ -92,8 +95,17 @@ brief (goal, acceptance criteria, files, out of scope) and waits for your
 confirmation. It stops and hands you a ready-to-run command instead when the
 work needs an experiment (`/pfb-spike`), is larger than a small change or still
 has gaps (`/pfb-spec-new`), or is already specified (`/pfb-spec-implement`).
+`pfb-issue` writes the issues `pfb-implement` works from. It reads the code,
+looks for duplicates and related specs, applies the same four criteria, and
+follows the repository's issue forms. A small, clear request becomes an issue
+with acceptance criteria, code pointers, settled decisions and what is out of
+scope; a larger or uncertain one becomes an issue that lists the open questions
+and names `/pfb-spike` or `/pfb-spec-new` as the next step. Given an existing
+issue, it writes a restatement to post as a comment. It posts only after you
+approve the text.
+
 `pfb-spike` and `pfb-spec-new` also accept an issue or pull request URL. All
-three read GitHub the same way: they check who wrote the issue or pull request
+four read GitHub the same way: they check who wrote the issue or pull request
 before reading it, and skip text from anyone who is not an owner, member or
 collaborator of the repository unless you agree. See
 [SECURITY.md](SECURITY.md#issues-and-pull-requests-read-by-the-skills) for why
@@ -147,6 +159,7 @@ new session before reviewing there.
 ```mermaid
 flowchart TD
     idea(["Feature idea"])
+    issue["/pfb-issue<br/>issue with acceptance criteria"]
     small{"Small and clear?"}
     quick["/pfb-implement<br/>brief → code → tests"]
     sure{"Clear what to build<br/>and that it is worth it?"}
@@ -162,6 +175,8 @@ flowchart TD
     final{"Reviewer feedback<br/>on code and findings.md"}
     done(["Merge"])
 
+    idea -. optional .-> issue
+    issue --> small
     idea --> small
     small -- yes --> quick
     small -- no --> sure
@@ -435,6 +450,7 @@ ai-toolkit/
 │       ├── pfb-spec-new/             # SKILL.md + assets/ (spec templates)
 │       ├── pfb-spec-implement/       # SKILL.md + assets/findings-template.md
 │       ├── pfb-implement/            # small changes without a spec
+│       ├── pfb-issue/                # issues pfb-implement can act on
 │       ├── pfb-spec-review/
 │       ├── pfb-spec-update/
 │       └── pfb-learning/             # SKILL.md + assets/learning-template.md

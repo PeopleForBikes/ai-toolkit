@@ -18,9 +18,18 @@ and this project adheres to
   redirects to `pfb-spike` when an experiment is needed, to `pfb-spec-new` when
   the work is larger than a small change, and to `pfb-spec-implement` when a
   spec already covers it.
+- `pfb-issue` skill (`/pfb-issue <idea | issue URL>`): writes a GitHub issue
+  that `pfb-implement` can act on, with acceptance criteria, code pointers,
+  settled decisions and what is out of scope, or one that lists the open
+  questions and names `pfb-spike` or `pfb-spec-new` as the next step. It looks
+  for duplicates and related specs, follows the repository's issue forms, and
+  posts only after the user approves the text. Given an existing issue, it
+  writes a restatement to post as a comment. The readiness criteria and size
+  signals it shares with `pfb-implement` live in `references/readiness.md`.
 - `pfb-spike` and `pfb-spec-new` accept a GitHub issue or pull request URL as
   their argument.
-- The three skills read issues and pull requests through one procedure,
+- The skills that read GitHub (`pfb-implement`, `pfb-issue`, `pfb-spike`,
+  `pfb-spec-new`) read issues and pull requests through one procedure,
   `references/github-input.md`, against prompt injection: they check the
   author's association with the repository before reading anything, read the
   title, body and diff only when the author is an owner, member or collaborator

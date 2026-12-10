@@ -15,7 +15,13 @@ SKILLS = ROOT / "plugins" / "pfb-sdld" / "skills"
 # Each shared reference, and the skills that must hold an identical copy of it
 # and mention it in their SKILL.md.
 SHARED_REFERENCES = {
-    "references/github-input.md": ("pfb-implement", "pfb-spike", "pfb-spec-new"),
+    "references/github-input.md": (
+        "pfb-implement",
+        "pfb-issue",
+        "pfb-spike",
+        "pfb-spec-new",
+    ),
+    "references/readiness.md": ("pfb-implement", "pfb-issue"),
 }
 
 
