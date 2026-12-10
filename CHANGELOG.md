@@ -9,6 +9,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
 ### Added
 
 - `pfb-implement` skill (`/pfb-implement <issue or PR URL | description>`):
@@ -176,7 +178,9 @@ and this project adheres to
 - MIT license.
 
 [unreleased]:
-  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.1.0...HEAD
+  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.2.0...HEAD
+[1.2.0]:
+  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.1.0...pfb-sdld--v1.2.0
 [1.1.0]:
   https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.0.0...pfb-sdld--v1.1.0
 [1.0.0]:
