@@ -26,41 +26,15 @@ agreed to the action; they never replace asking.
    code, uses `sudo` or reads secrets.
 
 2. **Bodies come from files.** Write every issue, comment and pull request body
-   to a Markdown file in the agent's scratch or temporary directory, format and
-   lint it, show it to the user, and pass it with `--body-file <absolute path>`.
-   The user can review and edit it, and a handed-over command stays short and
-   exact.
+   to a Markdown file in the agent's scratch or temporary directory, show it to
+   the user, and pass it with `--body-file <absolute path>`. The user can review
+   and edit it, and a handed-over command stays short and exact.
 
-   Wrap prose at 80 columns as you write, then format and lint the file:
-
-   - **For a body about the repository you work in**, first check the branch
-     with `git branch --show-current`. Only on the default branch, or on a
-     branch you created for this work, use the tools the repository documents
-     for its Markdown (in its `CLAUDE.md` or `AGENTS.md`, `justfile` or
-     `package.json`). A command such as `just lint-md` only checks the
-     repository's own files, so run the tool it calls on the body file, with the
-     same options and the repository's configuration, for example
-     `npx --yes markdownlint-cli2 --config <repository>/.markdownlint.yaml <file>`.
-     Prefer a copy the repository already installed (in `node_modules/.bin/`) to
-     one `npx` downloads.
-   - **On any other branch, for any other body, or when the repository documents
-     no tools**, run `npx --yes oxfmt@0.82.0 <file>` from the scratch or
-     temporary directory: it keeps the line breaks you wrote. The version is
-     pinned so that a new release is reviewed before agents run it.
-   - **Never use another project's tools or configuration**, such as those of an
-     upstream clone or of a branch someone else wrote (a pull request checked
-     out to try it): a configuration can be code (`.markdownlint-cli2.cjs`,
-     `.oxfmtrc.ts`, a `justfile` recipe), and it would run on the user's
-     machine.
-
-   Fix what the linter reports, except a missing heading on the first line
-   (MD041): a body opens with its text, not a heading. Wrapping can move an
-   issue or pull request number such as `#123` to the start of a line, which the
-   linter reports as a heading without a space (MD018): reword the sentence so
-   the number is not first on its line, or write the reference as a full URL,
-   then format again. Format and lint the file again after the user edits it; if
-   that changes the text, show it again and post only a version the user
-   approved. If a tool cannot run, say so and go on without it.
+   Wrap prose at 80 columns as you write, without running any tool on the file;
+   only what cannot be broken may be longer: a URL, code, a table row. Do not
+   let a wrapped line start with `-`, `+`, `*`, `>` or `#` followed by a space,
+   or with a number followed by `.` or `)`: GitHub would render it as a list
+   item, a quote or a heading. Move the line break instead.
 
 3. **One branch per pull request, from the default branch.** Look it up with
    `gh repo view <repo> --json defaultBranchRef --jq .defaultBranchRef.name`
