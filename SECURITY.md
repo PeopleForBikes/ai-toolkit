@@ -29,7 +29,8 @@ Before installing, review what you are opting into:
   [The `pfb-claude` nono profile](#the-pfb-claude-nono-profile) below.
 - **The `pfb-sdld` skills** that read GitHub: see
   [Issues and pull requests read by the skills](#issues-and-pull-requests-read-by-the-skills)
-  below.
+  below, and those that post to GitHub: see
+  [Bodies the skills format before posting](#bodies-the-skills-format-before-posting).
 - **`claude/settings/base.json`** pre-approves read-only `git` and `gh` commands
   and `nono why`, asks before the commands it lists that change a repository or
   GitHub (such as `git push`, `git commit` or `gh pr merge`), and denies reading
@@ -123,6 +124,27 @@ is a filter, not a security boundary:
   when working from an outside contributor's issue.
 - **The change itself**: an injected change can hide in the diff. Review it as
   you would an outside contribution before merging.
+
+### Bodies the skills format before posting
+
+`pfb-implement`, `pfb-issue` and `pfb-review` format and lint every issue,
+comment and pull request body before showing it to you
+(`references/github-output.md`, rule 2). To do so the agent runs commands on its
+own:
+
+- the Markdown formatter and linter the repository documents, run on the body
+  file with the repository's configuration, preferring a copy the repository
+  already installed; otherwise
+- `npx --yes oxfmt`, run from the agent's scratch directory, which downloads the
+  latest release from the npm registry and runs it without asking.
+
+A compromised release of one of these tools would run on your machine with what
+the agent can reach. The skills limit where the tools and their configuration
+come from: never another project, such as an upstream clone or someone else's
+pull request branch, because a configuration can be code
+(`.markdownlint-cli2.cjs`, `.oxfmtrc.ts`, a `justfile` recipe). As with the
+other rules here, these are instructions, not enforcement. If formatting changes
+a body you already approved, the agent shows it again before posting.
 
 ### The `pfb-claude` nono profile
 
