@@ -26,35 +26,15 @@ agreed to the action; they never replace asking.
    code, uses `sudo` or reads secrets.
 
 2. **Bodies come from files.** Write every issue, comment and pull request body
-   to a Markdown file in the agent's scratch or temporary directory, format and
-   lint it, show it to the user, and pass it with `--body-file <absolute path>`.
-   The user can review and edit it, and a handed-over command stays short and
-   exact.
+   to a Markdown file in the agent's scratch or temporary directory, show it to
+   the user, and pass it with `--body-file <absolute path>`. The user can review
+   and edit it, and a handed-over command stays short and exact.
 
-   Wrap prose at 80 columns as you write, then format and lint the file:
-
-   - **For a body about the repository you work in**, use the tools it documents
-     for its Markdown on its default branch or your own branch (in its
-     `CLAUDE.md` or `AGENTS.md`, `justfile` or `package.json`). A command such
-     as `just lint-md` only checks the repository's own files, so run the tool
-     it calls on the body file, with the same options and the repository's
-     configuration, for example
-     `npx --yes markdownlint-cli2 --config <repository>/.markdownlint.yaml <file>`.
-     Prefer a copy the repository already installed (in `node_modules/.bin/`) to
-     one `npx` downloads.
-   - **For any other body**, or when the repository documents no tools, run
-     `npx --yes oxfmt <file>` from the scratch or temporary directory: it keeps
-     the line breaks you wrote.
-   - **Never use another project's tools or configuration**, such as those of an
-     upstream clone or of someone else's pull request branch: a configuration
-     can be code (`.markdownlint-cli2.cjs`, `.oxfmtrc.ts`, a `justfile` recipe),
-     and it would run on the user's machine.
-
-   Fix what the linter reports, except a missing heading on the first line
-   (MD041): a body opens with its text, not a heading. Format and lint the file
-   again after the user edits it; if that changes the text, show it again and
-   post only a version the user approved. If a tool cannot run, say so and go on
-   without it.
+   Wrap prose at 80 columns as you write, without running any tool on the file;
+   only what cannot be broken may be longer: a URL, code, a table row. Do not
+   let a wrapped line start with `-`, `+`, `*`, `>` or `#` followed by a space,
+   or with a number followed by `.` or `)`: GitHub would render it as a list
+   item, a quote or a heading. Move the line break instead.
 
 3. **One branch per pull request, from the default branch.** Look it up with
    `gh repo view <repo> --json defaultBranchRef --jq .defaultBranchRef.name`

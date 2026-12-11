@@ -58,7 +58,8 @@ See `README.md` for the full layout and user-facing documentation, and
   `plugins/pfb-sdld/.claude-plugin/plugin.json` and keep `metadata.version` in
   `.claude-plugin/marketplace.json` consistent.
 - Record notable changes under `Unreleased` in `CHANGELOG.md`
-  ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
+  ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)), one short line per
+  entry, like a title: the details belong in the pull request.
 - Contributors use their own Claude plans: there are no managed settings, so
   shared rules only travel through `claude/settings/base.json`.
 - Personal preferences (model, theme, …) do not belong in the base settings.
