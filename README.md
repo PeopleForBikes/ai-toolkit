@@ -130,8 +130,9 @@ following the organization's rules in `references/github-output.md`: try the
 command, and hand you the exact commands when the sandbox or GitHub blocks it;
 one branch per pull request from the default branch, or stacked; draft pull
 requests whose body, read from a Markdown file, opens with a short paragraph
-stating the intent, followed by `/code-review high`; a milestone on each issue
-when one fits; prose in each body wrapped at 80 columns.
+stating the intent and that close the issues they resolve with a closing keyword
+(`Closes #N`), followed by `/code-review high`; a milestone on each issue when
+one fits; prose in each body wrapped at 80 columns.
 
 `pfb-spike` and `pfb-spec-new` also accept an issue or pull request URL. All
 five read GitHub the same way: they check who wrote the issue or pull request
