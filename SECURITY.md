@@ -132,19 +132,23 @@ comment and pull request body before showing it to you
 (`references/github-output.md`, rule 2). To do so the agent runs commands on its
 own:
 
-- the Markdown formatter and linter the repository documents, run on the body
-  file with the repository's configuration, preferring a copy the repository
-  already installed; otherwise
-- `npx --yes oxfmt`, run from the agent's scratch directory, which downloads the
-  latest release from the npm registry and runs it without asking.
+- on the default branch or a branch the agent created for the work, the Markdown
+  formatter and linter the repository documents, run on the body file with the
+  repository's configuration, preferring a copy the repository already
+  installed; otherwise
+- `npx --yes oxfmt@<version>`, run from the agent's scratch directory, which
+  downloads that release from the npm registry and runs it without asking. The
+  version is pinned in the skills, so a new release runs only once a change to
+  this repository has been reviewed.
 
 A compromised release of one of these tools would run on your machine with what
 the agent can reach. The skills limit where the tools and their configuration
-come from: never another project, such as an upstream clone or someone else's
-pull request branch, because a configuration can be code
-(`.markdownlint-cli2.cjs`, `.oxfmtrc.ts`, a `justfile` recipe). As with the
-other rules here, these are instructions, not enforcement. If formatting changes
-a body you already approved, the agent shows it again before posting.
+come from: never another project, such as an upstream clone, nor a branch
+someone else wrote, such as a pull request checked out to try it, because a
+configuration can be code (`.markdownlint-cli2.cjs`, `.oxfmtrc.ts`, a `justfile`
+recipe). As with the other rules here, these are instructions, not enforcement.
+If formatting changes a body you already approved, the agent shows it again
+before posting.
 
 ### The `pfb-claude` nono profile
 

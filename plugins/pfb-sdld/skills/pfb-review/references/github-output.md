@@ -33,22 +33,25 @@ agreed to the action; they never replace asking.
 
    Wrap prose at 80 columns as you write, then format and lint the file:
 
-   - **For a body about the repository you work in**, use the tools it documents
-     for its Markdown on its default branch or your own branch (in its
-     `CLAUDE.md` or `AGENTS.md`, `justfile` or `package.json`). A command such
-     as `just lint-md` only checks the repository's own files, so run the tool
-     it calls on the body file, with the same options and the repository's
-     configuration, for example
+   - **For a body about the repository you work in**, first check the branch
+     with `git branch --show-current`. Only on the default branch, or on a
+     branch you created for this work, use the tools the repository documents
+     for its Markdown (in its `CLAUDE.md` or `AGENTS.md`, `justfile` or
+     `package.json`). A command such as `just lint-md` only checks the
+     repository's own files, so run the tool it calls on the body file, with the
+     same options and the repository's configuration, for example
      `npx --yes markdownlint-cli2 --config <repository>/.markdownlint.yaml <file>`.
      Prefer a copy the repository already installed (in `node_modules/.bin/`) to
      one `npx` downloads.
-   - **For any other body**, or when the repository documents no tools, run
-     `npx --yes oxfmt <file>` from the scratch or temporary directory: it keeps
-     the line breaks you wrote.
+   - **On any other branch, for any other body, or when the repository documents
+     no tools**, run `npx --yes oxfmt@0.82.0 <file>` from the scratch or
+     temporary directory: it keeps the line breaks you wrote. The version is
+     pinned so that a new release is reviewed before agents run it.
    - **Never use another project's tools or configuration**, such as those of an
-     upstream clone or of someone else's pull request branch: a configuration
-     can be code (`.markdownlint-cli2.cjs`, `.oxfmtrc.ts`, a `justfile` recipe),
-     and it would run on the user's machine.
+     upstream clone or of a branch someone else wrote (a pull request checked
+     out to try it): a configuration can be code (`.markdownlint-cli2.cjs`,
+     `.oxfmtrc.ts`, a `justfile` recipe), and it would run on the user's
+     machine.
 
    Fix what the linter reports, except a missing heading on the first line
    (MD041): a body opens with its text, not a heading. Format and lint the file
