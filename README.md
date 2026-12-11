@@ -331,8 +331,9 @@ PeopleForBikes project starts from:
 - **allow**: read-only `git` and `gh` commands, `nono why`, and the
   `git fetch origin` and `git add` that `pfb-implement` runs on every change;
 - **ask**: anything that changes a repository or GitHub (`git switch`,
-  `git commit`, `git push`, `gh api`, `gh pr create`, …), and `git` commands
-  that run a program or write a file (`git difftool`, `--output`);
+  `git commit`, `git push`, `gh pr create`, …), and `git` commands that run a
+  program, write a file or reach ignored files (`git difftool`, `--output`,
+  `--no-index`, `git add -f`);
 - **deny**: reading `.env` files and `secrets/`, `curl`, `wget`, `sudo`.
 
 It also registers this repository as the `pfb-plugins` marketplace and enables

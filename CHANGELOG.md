@@ -15,8 +15,8 @@ and this project adheres to
 - Pull requests close the issues they resolve with closing keywords.
 - `pfb-implement` commits its change on a new branch, never on the default
   branch.
-- Shared settings ask before `git difftool`, `--output`, `git switch` and
-  `gh api`, and allow `git fetch origin` and `git add`.
+- Shared settings ask before `git difftool`, `--output`, `--no-index`,
+  `git switch` and `git add -f`, and allow `git fetch origin` and `git add`.
 
 ## [1.2.0] - 2026-12-10
 
