@@ -63,8 +63,12 @@ agreed to the action; they never replace asking.
    - the issues are those the work started from and any the user names; when the
      work did not start from an issue, ask the user whether it closes one;
    - GitHub acts on the keywords only when the pull request merges into the
-     default branch: a stacked pull request keeps them, and they take effect
-     once its base is merged and it targets the default branch.
+     default branch. A stacked pull request keeps them, but they close nothing
+     if it merges into its base branch: then put them in the base pull request's
+     description too. When the base merges first, check that the stacked pull
+     request now targets the default branch (GitHub retargets it only when the
+     base branch is deleted), and retarget it with
+     `gh pr edit <number> --base <default branch>` if not.
 
 5. **Pull requests are drafts.** Create them like this:
 
