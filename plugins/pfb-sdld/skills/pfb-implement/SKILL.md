@@ -149,6 +149,7 @@ rest of the work and makes a good pull request description.
 - If the user asks for a commit or pull request, follow
   `references/github-output.md`: commit on the pull request's own branch, try
   the push and hand the commands over if it is blocked, write the description to
-  a file, opening with the intent from the brief's goal, reference the issue
-  (e.g. `Closes #123`), create the pull request as a draft, then run
+  a file, opening with the intent from the brief's goal, close each issue the
+  change resolves with a closing keyword (`Closes #123`; `Part of #123` for an
+  issue it only partly resolves), create the pull request as a draft, then run
   `/code-review high` on it and report the findings.

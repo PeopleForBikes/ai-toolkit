@@ -167,13 +167,14 @@ For each dependency finding:
    asks for a contributor license agreement, which is theirs to sign), make the
    fix on its own branch from the upstream default branch, with a regression
    test, and run the upstream tests. Show the diff and a pull request
-   description that opens with its intent and references the upstream issue.
-   With the user's approval, follow `references/github-output.md`: try to fork
-   (`gh repo fork <upstream>`), push the branch to the fork, and open the draft
-   pull request with the form for another repository (`--repo <upstream>`,
-   `--head <fork owner>:<branch>`), and hand the commands over where it is
-   blocked (the sandbox refuses pushes). `/code-review` cannot review it, so the
-   diff the user saw is the review. The user marks it ready for review.
+   description that opens with its intent and closes the upstream issue with a
+   closing keyword (`Fixes #N`). With the user's approval, follow
+   `references/github-output.md`: try to fork (`gh repo fork <upstream>`), push
+   the branch to the fork, and open the draft pull request with the form for
+   another repository (`--repo <upstream>`, `--head <fork owner>:<branch>`), and
+   hand the commands over where it is blocked (the sandbox refuses pushes).
+   `/code-review` cannot review it, so the diff the user saw is the review. The
+   user marks it ready for review.
 6. **Nothing**: record the decision and why in the report (Step 7).
 7. In every case, offer an issue in this repository (Step 5) that tracks the
    upstream report or the decision, with a workaround if there is one.

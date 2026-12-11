@@ -82,6 +82,9 @@ The organization's rules for agents (the skills follow the same ones, in
   intent (what the change is for and why), before any heading: reviewers rely on
   the agent, `/code-review` and `/pfb-spec-review` for the code and read this
   paragraph most closely.
+- Name each issue a pull request resolves with its own closing keyword
+  (`Closes #12, closes #14`), so it closes at merge; write `Part of #N` for an
+  issue it only partly resolves.
 - Create pull requests as drafts, with the body read from a Markdown file in the
   scratch directory (`--body-file`), then run `/code-review high <number>` on
   them.

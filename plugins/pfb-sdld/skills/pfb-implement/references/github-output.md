@@ -51,7 +51,25 @@ agreed to the action; they never replace asking.
    `/pfb-spec-review` for the code itself, so this paragraph is what they read
    most closely: write it so they can tell whether the change does the right
    thing. The details follow it: the changes, the evidence, what reviewers
-   should check, and the issues it resolves (`Closes #N`).
+   should check, and the issues it resolves.
+
+   Name each issue the pull request resolves with a closing keyword, so GitHub
+   closes it when the pull request merges:
+   - one keyword per issue: `Closes #12, closes #14` (in `Closes #12, #14` only
+     #12 is closed);
+   - an issue in another repository: `Closes <owner>/<repo>#N`;
+   - an issue the change only partly resolves gets no keyword, which would close
+     it at merge: write `Part of #N`;
+   - the issues are those the work started from and any the user names; when the
+     work did not start from an issue, ask the user whether it closes one;
+   - GitHub acts on the keywords only when the pull request merges into the
+     default branch. A stacked pull request keeps them, but they close nothing
+     if it merges into its base branch: then put them in the base pull request's
+     description too. When the base merges first, check that the stacked pull
+     request now targets the default branch (GitHub retargets it only when the
+     base branch is deleted), and retarget it with
+     `gh pr edit <number> --base <default branch>` if not.
+
 5. **Pull requests are drafts.** Create them like this:
 
    ```sh

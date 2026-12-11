@@ -12,6 +12,7 @@ and this project adheres to
 ### Changed
 
 - Issue, comment and pull request bodies are wrapped at 80 columns.
+- Pull requests close the issues they resolve with closing keywords.
 
 ## [1.2.0] - 2026-12-10
 
