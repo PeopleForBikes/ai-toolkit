@@ -30,19 +30,26 @@ Before installing, review what you are opting into:
 - **The `pfb-sdld` skills** that read GitHub: see
   [Issues and pull requests read by the skills](#issues-and-pull-requests-read-by-the-skills)
   below.
-- **`claude/settings/base.json`** pre-approves read-only `git` and `gh` commands
-  and `nono why`, asks before the commands it lists that change a repository or
-  GitHub (such as `git push`, `git commit` or `gh pr merge`), and denies reading
-  `.env` files and `secrets/` and running `curl`, `wget` and `sudo`. It also
-  registers this repository as the `pfb-plugins` marketplace and enables the
-  `pfb-sdld` plugin, so syncing a project offers its skills to everyone who
-  opens it.
+- **`claude/settings/base.json`** pre-approves read-only `git` and `gh`
+  commands, `nono why`, and the two local steps `pfb-implement` runs on every
+  change: `git fetch origin` (the exact command: options such as `--upload-pack`
+  can run a program, so they still prompt) and `git add`. It asks before the
+  commands it lists that change a repository or GitHub (such as `git switch`,
+  `git commit`, `git push`, `gh api`, `gh pr comment` or `gh pr merge`), and
+  before `git difftool` and `git diff`, `git log` or `git show` with `--output`,
+  which run a program or write a file. It denies reading `.env` files and
+  `secrets/` and running `curl`, `wget` and `sudo`. An ask rule prompts even
+  when another settings file allows the same command, which also covers the
+  broader `Bash(git diff*)` rule (it matched `git difftool`) that projects
+  synced before keep, since syncing never removes a rule. It also registers this
+  repository as the `pfb-plugins` marketplace and enables the `pfb-sdld` plugin,
+  so syncing a project offers its skills to everyone who opens it.
   - **With `--dangerously-skip-permissions`** (`just nono-claude-danger`), the
     deny rules still block and the ask rules still prompt (a run that cannot
     prompt, such as `claude -p`, refuses the command). Apart from a few built-in
     safeguards, such as removing the home directory, everything else runs
     without asking, including commands no rule lists, such as `git tag` or
-    `gh api`.
+    `git mv`.
   - **These rules are not a security boundary.** They match the command as the
     agent writes it: the same program started another way (`/usr/bin/curl`,
     `sh -c '…'`, a script) is not matched, and the `.env` rules do not cover a
@@ -115,12 +122,12 @@ is a filter, not a security boundary:
 - **Trust follows identity**: a member's compromised account, or text a member
   copies from elsewhere, passes the filter.
 - **Ways out**: the agent's token can create issues, pull requests, comments and
-  reviews. `gh issue create` and `gh pr create` are ask rules, but
-  `gh issue comment`, `gh pr comment`, `gh pr review` and `gh api` are not
-  listed: they prompt in the default permission mode and run without asking with
-  `--dangerously-skip-permissions`. The allowed hosts, such as package
-  registries, also receive URLs the agent chooses. Do not use the danger mode
-  when working from an outside contributor's issue.
+  reviews. `gh issue create`, `gh issue comment`, `gh pr create`,
+  `gh pr comment`, `gh pr review` and `gh api` are ask rules, so they prompt
+  even with `--dangerously-skip-permissions`; the same program started another
+  way is not matched. The allowed hosts, such as package registries, also
+  receive URLs the agent chooses. Do not use the danger mode when working from
+  an outside contributor's issue.
 - **The change itself**: an injected change can hide in the diff. Review it as
   you would an outside contribution before merging.
 

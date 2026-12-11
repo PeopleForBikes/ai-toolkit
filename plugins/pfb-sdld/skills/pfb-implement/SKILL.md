@@ -32,9 +32,12 @@ right place before any code is written.
   that needs a written specification goes to `pfb-spec-new`.
 - Never write under `docs/` unless the change is to the published documentation
   itself, and never modify a `specs/README.md`.
-- Do not commit, push, or post on GitHub unless the user asks. When the user
-  asks, follow `references/github-output.md` (in this skill): its own branch
-  from `main` (or stacked), a draft pull request, and `/code-review high` on it.
+- **Never commit on the default branch** (`main` in PeopleForBikes
+  repositories). The change gets a new branch of its own (Step 6) and is
+  committed there (Step 7), following `references/github-output.md` (in this
+  skill).
+- Do not push or post on GitHub unless the user asks. When the user asks, follow
+  the same reference: a draft pull request, and `/code-review high` on it.
 
 ## Step 1: Read the request
 
@@ -125,6 +128,16 @@ rest of the work and makes a good pull request description.
 
 ## Step 6: Implement
 
+- **Create the change's branch first**, following rule 3 of
+  `references/github-output.md`: a new branch, named after the change, from the
+  up-to-date default branch (`git fetch origin`, then
+  `git switch -c <branch> origin/<default branch>`). When the fetch is blocked,
+  hand it over (rule 1) rather than branching from a stale local copy. Branch
+  from somewhere else only when that is not possible, because the change depends
+  on a pull request that is not merged yet: then stack it on that pull request's
+  branch. Remember the base you used, for Step 7. If `git status` shows changes
+  you did not make, ask the user what to do with them before switching: they
+  would follow you onto the new branch.
 - Write the tests with the code: a regression test that fails before the fix for
   a bug; tests for the main flow and the failure cases for a feature.
 - Write production-quality code: no placeholders, no TODOs, full typing where
@@ -141,13 +154,24 @@ rest of the work and makes a good pull request description.
 - Report the result of the quality command honestly, including failures.
 - Summarize what changed, mapped to the acceptance criteria, and any deviation
   from the brief.
-- Suggest a review of the diff (`/code-review` in Claude Code).
-  `pfb-spec-review` does not apply: there is no spec.
+- **Commit the change**, once the quality command passes; if it still fails, ask
+  the user whether to commit anyway. Check first that you are on the right
+  branch: `git branch --show-current` names the branch created in Step 6 (never
+  the default branch), and `git status` lists only files this change touched. If
+  either check fails, stop and tell the user. Stage those files by name, not
+  with `git add -A`, and write a message that states the change's intent. Report
+  the branch, its base and the commit.
+- Suggest a review of what the branch adds to its base, not of the working tree,
+  which is now clean. Name both ends as a range, with the base exactly as you
+  branched from it in Step 6: `/code-review high <base>...<branch>` in Claude
+  Code, for example `/code-review high origin/main...fix-city-case`; with
+  another agent, `git diff <base>...<branch>`. A bare branch name or no target
+  would let the review pick the base itself. `pfb-spec-review` does not apply:
+  there is no spec.
 - If you learned something non-obvious (a trap, a deliberate behavior that looks
   like a bug, a technique that worked), suggest
   `/pfb-learning <one-line context>` so the next person finds it.
-- If the user asks for a commit or pull request, follow
-  `references/github-output.md`: commit on the pull request's own branch, try
+- If the user asks for a pull request, follow `references/github-output.md`: try
   the push and hand the commands over if it is blocked, write the description to
   a file, opening with the intent from the brief's goal, close each issue the
   change resolves with a closing keyword (`Closes #123`; `Part of #123` for an

@@ -94,17 +94,19 @@ spikes and learnings, and rates the request on four criteria: a stated outcome,
 testable acceptance criteria, a small location in the code, and no open
 decision. It asks one round of questions about the gaps, then shows a short
 brief (goal, acceptance criteria, files, out of scope) and waits for your
-confirmation. It stops and hands you a ready-to-run command instead when the
-work needs an experiment (`/pfb-spike`), is larger than a small change or still
-has gaps (`/pfb-spec-new`), or is already specified (`/pfb-spec-implement`).
-`pfb-issue` writes the issues `pfb-implement` works from. It reads the code,
-looks for duplicates and related specs, applies the same four criteria, and
-follows the repository's issue forms. A small, clear request becomes an issue
-with acceptance criteria, code pointers, settled decisions and what is out of
-scope; a larger or uncertain one becomes an issue that lists the open questions
-and names `/pfb-spike` or `/pfb-spec-new` as the next step. Given an existing
-issue, it writes a restatement to post as a comment. It posts only after you
-approve the text.
+confirmation. It then works on a new branch, from the default branch unless the
+change depends on an unmerged pull request, and commits the change there, never
+on the default branch. It stops and hands you a ready-to-run command instead
+when the work needs an experiment (`/pfb-spike`), is larger than a small change
+or still has gaps (`/pfb-spec-new`), or is already specified
+(`/pfb-spec-implement`). `pfb-issue` writes the issues `pfb-implement` works
+from. It reads the code, looks for duplicates and related specs, applies the
+same four criteria, and follows the repository's issue forms. A small, clear
+request becomes an issue with acceptance criteria, code pointers, settled
+decisions and what is out of scope; a larger or uncertain one becomes an issue
+that lists the open questions and names `/pfb-spike` or `/pfb-spec-new` as the
+next step. Given an existing issue, it writes a restatement to post as a
+comment. It posts only after you approve the text.
 
 `pfb-review` is how we review a pull request with an agent. It runs
 `/code-review high` on the pull request, checks each finding against the code,
@@ -326,9 +328,11 @@ each project's committed `.claude/settings.json`, which applies to everyone who
 opens the project. `claude/settings/base.json` holds the rules every
 PeopleForBikes project starts from:
 
-- **allow**: read-only `git` and `gh` commands, and `nono why`;
-- **ask**: anything that changes a repository or GitHub (`git commit`,
-  `git push`, `gh pr create`, …);
+- **allow**: read-only `git` and `gh` commands, `nono why`, and the
+  `git fetch origin` and `git add` that `pfb-implement` runs on every change;
+- **ask**: anything that changes a repository or GitHub (`git switch`,
+  `git commit`, `git push`, `gh api`, `gh pr create`, …), and `git` commands
+  that run a program or write a file (`git difftool`, `--output`);
 - **deny**: reading `.env` files and `secrets/`, `curl`, `wget`, `sudo`.
 
 It also registers this repository as the `pfb-plugins` marketplace and enables
@@ -336,7 +340,8 @@ It also registers this repository as the `pfb-plugins` marketplace and enables
 trusts the project.
 
 A deny rule in a project's committed settings applies even if a contributor
-allows the same thing in their personal settings; allow rules only save prompts.
+allows the same thing in their personal settings, and an ask rule still prompts;
+allow rules only save prompts.
 
 Merge the base into a project with:
 
