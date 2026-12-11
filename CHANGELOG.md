@@ -17,8 +17,10 @@ and this project adheres to
   and linter run on the body file with the project's configuration, on the
   default branch or the agent's own branch, or a pinned `oxfmt` otherwise. The
   body is checked again after the user edits it, and shown again if that changed
-  it. The tools and their configuration never come from another project, such as
-  an upstream clone or someone else's pull request branch; `SECURITY.md`
+  it. The rules say which findings to skip (a body opens with text, not a
+  heading) and how to avoid an issue number that wrapping moves to the start of
+  a line. The tools and their configuration never come from another project,
+  such as an upstream clone or someone else's pull request branch; `SECURITY.md`
   describes what the agent now runs on its own.
 
 ## [1.2.0] - 2026-12-10

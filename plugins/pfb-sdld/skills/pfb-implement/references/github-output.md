@@ -54,10 +54,13 @@ agreed to the action; they never replace asking.
      machine.
 
    Fix what the linter reports, except a missing heading on the first line
-   (MD041): a body opens with its text, not a heading. Format and lint the file
-   again after the user edits it; if that changes the text, show it again and
-   post only a version the user approved. If a tool cannot run, say so and go on
-   without it.
+   (MD041): a body opens with its text, not a heading. Wrapping can move an
+   issue or pull request number such as `#123` to the start of a line, which the
+   linter reports as a heading without a space (MD018): reword the sentence so
+   the number is not first on its line, or write the reference as a full URL,
+   then format again. Format and lint the file again after the user edits it; if
+   that changes the text, show it again and post only a version the user
+   approved. If a tool cannot run, say so and go on without it.
 
 3. **One branch per pull request, from the default branch.** Look it up with
    `gh repo view <repo> --json defaultBranchRef --jq .defaultBranchRef.name`
