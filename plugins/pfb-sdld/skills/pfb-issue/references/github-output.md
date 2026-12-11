@@ -26,9 +26,25 @@ agreed to the action; they never replace asking.
    code, uses `sudo` or reads secrets.
 
 2. **Bodies come from files.** Write every issue, comment and pull request body
-   to a Markdown file in the agent's scratch or temporary directory, show it to
-   the user, and pass it with `--body-file <absolute path>`. The user can review
-   and edit it, and a handed-over command stays short and exact.
+   to a Markdown file in the agent's scratch or temporary directory, format and
+   lint it, show it to the user, and pass it with `--body-file <absolute path>`.
+   The user can review and edit it, and a handed-over command stays short and
+   exact.
+
+   Wrap prose at 80 columns as you write. Format and lint the file with the
+   tools the project documents for its Markdown (in its `CLAUDE.md` or
+   `AGENTS.md`, `justfile` or `package.json`). A project command such as
+   `just lint-md` only checks the project's own files, so run the tool it calls
+   on the body file, with the same options and the project's configuration, for
+   example
+   `npx --yes markdownlint-cli2 --config <project>/.markdownlint.yaml <file>`.
+   When the project documents none, format the file with
+   `npx --yes oxfmt <file>`, which keeps the line breaks you wrote. Fix what the
+   linter reports, except a missing heading on the first line (MD041): a body
+   opens with its text, not a heading. Format and lint the file again after the
+   user edits it, before posting it. If a tool cannot run, say so and go on
+   without it.
+
 3. **One branch per pull request, from the default branch.** Look it up with
    `gh repo view <repo> --json defaultBranchRef --jq .defaultBranchRef.name`
    (`main` in PeopleForBikes repositories), then `git fetch origin` and

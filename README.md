@@ -131,7 +131,8 @@ command, and hand you the exact commands when the sandbox or GitHub blocks it;
 one branch per pull request from the default branch, or stacked; draft pull
 requests whose body, read from a Markdown file, opens with a short paragraph
 stating the intent, followed by `/code-review high`; a milestone on each issue
-when one fits.
+when one fits. Every body is formatted and linted before you see it, with the
+project's own Markdown tools, or `oxfmt` when the project has none.
 
 `pfb-spike` and `pfb-spec-new` also accept an issue or pull request URL. All
 five read GitHub the same way: they check who wrote the issue or pull request

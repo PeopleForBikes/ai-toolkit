@@ -9,6 +9,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- The organization's publishing rules (`references/github-output.md`) now format
+  and lint every issue, comment and pull request body before showing it to the
+  user: prose wrapped at 80 columns, then the project's own Markdown formatter
+  and linter run on the body file with the project's configuration, or `oxfmt`
+  when the project documents none. The body is checked again after the user
+  edits it.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added
