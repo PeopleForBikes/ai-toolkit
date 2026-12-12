@@ -332,8 +332,8 @@ them, and external contributors are not bound by our choices. The rules are:
   (`git difftool`, `--output`, `--no-index`, `git diff` of a path outside the
   repository, `git add` with any option);
 - **deny**: reading `.env.*` files and `secrets/` folders anywhere, `curl`,
-  `wget`, `sudo`. Reading `.env` is allowed: PeopleForBikes projects keep it for
-  local development settings only, never for secrets.
+  `wget`, `sudo`. Reading `.env` is allowed, so keep only local development
+  settings in it, never secrets.
 
 The settings, the [`pfb-sdld` plugin](#agent-skills-the-pfb-sdld-plugin) and the
 nono profile are independent: use any of them without the others.

@@ -50,9 +50,9 @@ Before installing, review what you are opting into:
   files anywhere on the filesystem (`//**/.env.*`, such as `.env.local` or
   `.env.production`, also in a parent folder when Claude starts in a subfolder)
   and `secrets/` folders anywhere, and running `curl`, `wget` and `sudo`. It
-  allows reading `.env`: PeopleForBikes projects keep it for local development
-  settings only, never for secrets, and agents need it to find the development
-  database. An ask rule prompts even when another settings file allows the same
+  allows reading `.env`, which agents need to find the development database:
+  keep only local development settings in it, never secrets, if you use these
+  rules. An ask rule prompts even when another settings file allows the same
   command, which also covers the broader `Bash(git diff*)` rule (it matched
   `git difftool`) that settings synced before keep, since syncing never removes
   a rule. It does not register the `pfb-plugins` marketplace or enable the
