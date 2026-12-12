@@ -36,8 +36,9 @@ first. The design of the labels, autonomous mode and the decision record
   runner, $100 for most engineers. Runs are spread out (at most one or two a
   day) so the plan's usage limits reset between them.
 - The skills are not changed during the baseline, so that the five runs measure
-  the same thing.
-- One model for every run: Opus 5.5 at default effort, so that costs compare.
+  the same thing: every run uses pfb-sdld 1.3.0.
+- One model for every run: Opus 5.5 at effort high, the runner's usual setting,
+  so that costs compare.
 - Issue text is read only through `references/github-input.md`, as the skills
   already do.
 
@@ -54,7 +55,10 @@ merge, which may come after the spike ends.
 
 ### 2.1 Where today's skills wait for a person
 
-Versions: pfb-sdld 1.2.0, Claude Code 2.1.345.
+Versions: pfb-sdld 1.3.0, released for this baseline so that the runs measure
+the skills the team settled on rather than 1.2.0 (PeopleForBikes/ai-toolkit#24);
+Claude Code 2.1.346 when the baseline started. Each run records the versions it
+used.
 
 | Step                   | Where it waits for a person                                                                                                                                                                                          |
 | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -123,8 +127,12 @@ Each issue gets one run, in this order: #1341, #1344, #314, #360, #1343. The
 runner (a person) uses:
 
 - a fresh Claude Code session in a brokenspoke-analyzer checkout, on an
-  up-to-date `main`, in the `pfb-claude` nono profile, with Opus 5.5 at default
-  effort;
+  up-to-date `main`, started with the repository's `just nono-claude-danger`
+  recipe (the `pfb-claude` profile, the analyzer's data hosts, and
+  `--dangerously-skip-permissions`, under which the deny rules still block and
+  the ask rules still prompt), with Opus 5.5 at effort high, pfb-sdld 1.3.0, and
+  the shared permission rules merged into the checkout's gitignored
+  `.claude/settings.local.json` (opt-in since PeopleForBikes/ai-toolkit#23);
 - the sequence: `/pfb-implement <issue URL>`, then ask it for a draft pull
   request (it runs `/code-review high`); then `/pfb-review <pull request>` in a
   new session; the findings that belong to the branch go back to the
@@ -133,8 +141,28 @@ runner (a person) uses:
 - a stop when the run passes $10 of API-equivalent cost, or the plan's usage
   limit interrupts it. Both count as interventions.
 
-The runner notes their own hands-on time for each run, and anything they did
-outside the session (for example, a command handed over by the sandbox).
+**Change after run 1** (2026-12-12): the shared settings stop denying `.env`,
+which the team keeps for local development only (§5.1). Runs 2 to 5 use the
+updated `.claude/settings.local.json`; run 1 ran with the deny rule. Run 1's
+review was `/code-review high` on the branch; runs 2 to 5 use `/pfb-review` on
+the pull request, as planned.
+
+After each run, the runner sends the observer a short record of what the
+transcript does not hold:
+
+1. the session IDs (implementing and reviewing sessions), or the start and end
+   times;
+2. their hands-on time: the minutes they personally spent on the run (reading
+   the brief, answering questions and prompts, running commands, checking
+   GitHub), not the run's duration, which the transcripts give;
+3. each permission prompt: the command, allowed or denied;
+4. anything done outside the session: commands run in a terminal (such as a
+   push), what they checked on GitHub, edits by hand, information brought in
+   from elsewhere;
+5. interruptions: usage limit, restart, crash, compaction, or the $10 cap;
+6. the model and effort the session used;
+7. their verdict in one line: would they merge the pull request as it is, and if
+   not, why.
 
 ### 4.2 What is measured
 
@@ -184,23 +212,129 @@ acceptance check of `background.md` §6.1, in a separate context:
   from the code, before the check runs, so that it cannot be fitted to the
   result.
 
+  **Expected for #1341** (written 2026-12-12 from `main` at `1989009`, before
+  the check ran). The four destination tables are read by
+  `connectivity/access_{dentists,doctors,hospitals,pharmacies}.sql`, which
+  update `neighborhood_census_blocks` and the tables themselves, and by
+  `connectivity/score_inputs.sql`, which feeds the overall scores. So:
+
+  - may differ: `neighborhood_dentists`, `neighborhood_doctors`,
+    `neighborhood_hospitals`, `neighborhood_pharmacies` (fewer rows: the
+    duplicated points go); in `neighborhood_census_blocks`, only the columns of
+    those four destinations and the scores computed from them;
+    `neighborhood_score_inputs`; `neighborhood_overall_scores`;
+  - must be `SAME`: every other exported file (`neighborhood_boundary`, the
+    other ten destination tables, `neighborhood_ways`,
+    `neighborhood_ways_intersections`, `neighborhood_connected_census_blocks`,
+    `residential_speed_limit`, `mileage`).
+
 It records whether either check finds something the run's own review missed. It
 never commits to a run's branch. A person starts the database `bna-bench` runs
 against (`just compose-up`) before each check.
 
-The observer session runs with brokenspoke-analyzer readable and writable for
-this session only (a `nono run --allow` flag; the `pfb-claude` profile does not
-change).
+The observer session starts like the `nono-claude-danger` recipe, with the same
+data hosts, plus brokenspoke-analyzer readable and writable for this session
+only (`nono run --allow`; the `pfb-claude` profile does not change).
 
 ## 5. Findings
 
-None yet: the first run is #1341.
+### 5.1 Run 1, issue 1341: a draft pull request with green CI, for $2.28
+
+**What ran** (2026-12-12, pfb-sdld 1.3.0, Claude Code 2.1.346, Opus 5.5 at
+effort high, sessions started with `just nono-claude-danger`: the transcripts
+show `bypassPermissions`): `/pfb-implement` in session `d9403d28`, 14:05–14:20
+CST; then `/code-review high origin/main...issues/1341/destination-double-count`
+in a new session, `265509d3`, 14:20–14:23 CST. Figures from the transcripts,
+read with `run_report.py` (kept outside the repository) and the runner's record.
+
+**Outcome**: draft pull request
+[#1365](https://github.com/PeopleForBikes/brokenspoke-analyzer/pull/1365), one
+commit (`03137da`): the four SQL files bracketed like `parks.sql`, and a
+regression test that parses every destination script with sqlfluff and fails
+when a filter mixes `AND` and `OR` at its top level (it failed on exactly the
+four files before the fix). `just ci` passed locally; on GitHub, all eight
+checks pass, `e2e` included. The review found nothing, so there was no fix
+round. Merge without rework: pending.
+
+**Cost and time**: 18 minutes from command to review, 6 of them waiting on the
+person to read the brief.
+
+| Session                    | API calls | Cache write (1 h) | Cache write (5 min) | Cache read | Output | API-equivalent |
+| :------------------------- | --------: | ----------------: | ------------------: | ---------: | -----: | -------------: |
+| Implement (`d9403d28`)     |        32 |            62,225 |                   0 |  2,102,601 | 15,322 |          $1.23 |
+| Review (`265509d3`)        |         5 |            25,432 |                   0 |    178,948 |  1,416 |          $0.27 |
+| Review, forked code-review |        20 |                 0 |              68,076 |  1,018,375 | 12,366 |          $0.79 |
+| **Run**                    |           |                   |                     |            |        |      **$2.28** |
+
+Prices: Claude Opus 5.5 list prices, $4 input, $20 output, $0.20 cache read,
+cache writes at 1.25× (5 min) and 2× (1 h) input, from the `claude-api` skill's
+model table (cached 2026-11-03). Uncached input was under 100 tokens per
+session.
+
+**Interventions**, after the opening command:
+
+| #   | What                                                    | Category                                                       | Removed by                                    |
+| :-- | :------------------------------------------------------ | :------------------------------------------------------------- | :-------------------------------------------- |
+| 1   | Confirm the brief ("yes please!", 6 min of reading)     | Designed checkpoint                                            | —                                             |
+| 2   | Allow `git switch -c` (ask rule of the shared settings) | Environment: permission prompt                                 | Autonomous mode (allowing a run's own branch) |
+| 3   | Allow `git commit` (ask rule)                           | Environment: permission prompt                                 | Autonomous mode                               |
+| 4   | Push from a terminal (the sandbox refuses pushes)       | Environment: sandbox                                           | Open: see §7                                  |
+| 5   | Run the `gh pr create` the session handed over          | Relay: the session could have run it, but only does when asked | Orchestrator                                  |
+| 6   | Start the review in a new session                       | Relay                                                          | Orchestrator, review-and-fix loop             |
+
+Not counted: the runner asking the sessions for their IDs and times.
+
+**Deviation from §4.1**: the review was `/code-review high` on the branch, the
+command `pfb-implement` suggests, not `/pfb-review` on the pull request. With no
+finding, `pfb-review` would have had nothing to confirm.
+
+**What the run did not check**: real data. The session concluded that no
+database was running, while one was. It tried to read `DATABASE_URL` from `.env`
+and the shared settings' `Read(//**/.env)` deny rule blocked it (as intended);
+then `pg_isready` without arguments probed the default socket (`/tmp:5432`), not
+`localhost:5432`, and got no response. So it skipped the issue's data check and
+`bna-bench`, which it named as the remaining check in its report, although
+`bna-bench` reads `.env` itself and would have run. `bna-bench` unprompted: no,
+for this reason rather than for not knowing the tool. The team keeps `.env`
+files for local development only, never for secrets, so this deny rule is
+stricter than the team needs and cost the run its data check. Decided with the
+team on 2026-12-12: `base.json` stops denying `.env` (`.env.*` and `secrets/`
+stay denied) before run 2, so runs 2 to 5 run with it; see §4.1.
+
+**Smaller observations**:
+
+- The run followed the repository's conventions unprompted: branch name
+  `issues/1341/…`, Python 3.15 `lazy` imports, a closing keyword, a
+  database-free test.
+- The review session told the runner to push a branch already pushed, with a
+  pull request already open, without checking: harmless here, but advice nothing
+  verified.
+
+**Acceptance check** (§4.3): the first attempt failed on the observer's own
+setup. `bna-bench run` (main against `03137da`, Pittsburgh, 2026-12-12 14:29
+CST) stopped in `bna prepare` after 35 seconds: the observer session had been
+started with a hand-written `nono run` command instead of the repository's
+`nono-claude-danger` recipe, so `www2.census.gov` was not allowed
+(`403 … not in the allowlist`). The run sessions, started with the recipe, had
+the analyzer's data hosts. Second attempt: pending.
+
+**Runner's verdict**: no approval from them. GIS changes go to two teammates
+with the expertise, and they would not approve this one without a `bna-bench`
+comparison. Both points matter for the factory: the review of a scoring change
+needs domain reviewers, who become the bottleneck, and the comparison the run
+skipped is the evidence they ask for.
+
+**Hands-on time**: pending.
 
 ## 6. Conclusion & Recommendation
 
 Not concluded yet.
 
 ## 7. Still Open
+
+- Whether pushing from a terminal is a designed checkpoint. The sandbox refuses
+  pushes on purpose, so this intervention is a security choice rather than a gap
+  that a §6.1 addition removes; the success bar needs the team's answer.
 
 - Running headless is not tested (§1): secrets in CI, untrusted input with no
   one watching, cost at volume.
