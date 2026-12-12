@@ -46,6 +46,7 @@
       "Bash(git diff *$*)",
       "Bash(git add -*)",
       "Bash(git add * -*)",
+      "Bash(git add *$*)",
       "Bash(git fetch *--upload-pack*)",
       "Bash(git switch*)",
       "Bash(git checkout*)",
