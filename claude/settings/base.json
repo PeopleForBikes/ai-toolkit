@@ -33,6 +33,14 @@
       "Bash(git diff ~*)",
       "Bash(git diff * ~*)",
       "Bash(git diff *../*)",
+      "Bash(git diff ..)",
+      "Bash(git diff .. *)",
+      "Bash(git diff * ..)",
+      "Bash(git diff * .. *)",
+      "Bash(git diff *'/*)",
+      "Bash(git diff *\"/*)",
+      "Bash(git diff *'..'*)",
+      "Bash(git diff *\"..\"*)",
       "Bash(git diff *$*)",
       "Bash(git add -*)",
       "Bash(git add * -*)",
@@ -62,7 +70,7 @@
     "deny": [
       "Read(//**/.env)",
       "Read(//**/.env.*)",
-      "Read(secrets/**)",
+      "Read(//**/secrets/**)",
       "Bash(curl:*)",
       "Bash(wget:*)",
       "Bash(sudo:*)"

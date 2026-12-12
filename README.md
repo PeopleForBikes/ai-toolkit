@@ -335,8 +335,8 @@ PeopleForBikes project starts from:
   program, write a file or reach files outside the repository or ignored ones
   (`git difftool`, `--output`, `--no-index`, `git diff` of a path outside the
   repository, `git add` with any option);
-- **deny**: reading `.env` files anywhere and `secrets/` at any depth, `curl`,
-  `wget`, `sudo`.
+- **deny**: reading `.env` files anywhere and `secrets/` folders anywhere,
+  `curl`, `wget`, `sudo`.
 
 It also registers this repository as the `pfb-plugins` marketplace and enables
 `pfb-sdld`, so Claude Code offers to install the skills when a contributor

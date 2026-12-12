@@ -42,16 +42,16 @@ Before installing, review what you are opting into:
   `git show` with `--output`, which run a program or write a file, and
   `git diff --no-index`, which prints any file. Git also switches to that mode
   by itself when a path points outside the working tree, so `git diff` asks for
-  an absolute path, a path in the home directory, a parent path (`../`) or a
-  variable (`$HOME`). It denies reading `.env` files anywhere on the filesystem
-  (`//**/.env`, which also covers a parent folder's `.env` when Claude starts in
-  a subfolder) and `secrets/` folders at any depth, and running `curl`, `wget`
-  and `sudo`. An ask rule prompts even when another settings file allows the
-  same command, which also covers the broader `Bash(git diff*)` rule (it matched
-  `git difftool`) that projects synced before keep, since syncing never removes
-  a rule. It also registers this repository as the `pfb-plugins` marketplace and
-  enables the `pfb-sdld` plugin, so syncing a project offers its skills to
-  everyone who opens it.
+  an absolute path, a path in the home directory, a parent path (`..`) or a
+  variable (`$HOME`), quoted or not. It denies reading `.env` files anywhere on
+  the filesystem (`//**/.env`, which also covers a parent folder's `.env` when
+  Claude starts in a subfolder) and `secrets/` folders anywhere, and running
+  `curl`, `wget` and `sudo`. An ask rule prompts even when another settings file
+  allows the same command, which also covers the broader `Bash(git diff*)` rule
+  (it matched `git difftool`) that projects synced before keep, since syncing
+  never removes a rule. It also registers this repository as the `pfb-plugins`
+  marketplace and enables the `pfb-sdld` plugin, so syncing a project offers its
+  skills to everyone who opens it.
   - **With `--dangerously-skip-permissions`** (`just nono-claude-danger`), the
     deny rules still block and the ask rules still prompt (a run that cannot
     prompt, such as `claude -p`, refuses the command). Apart from a few built-in
@@ -63,7 +63,11 @@ Before installing, review what you are opting into:
     `sh -c '…'`, a script) is not matched, and the `.env` rules do not cover a
     script that opens the file itself, nor `git` printing it (`git show` of a
     committed copy, or `git diff` of a path outside the repository reached
-    another way, such as after a `cd`). The nono profile is what limits what the
+    another way: after a `cd`, or with options before the subcommand, such as
+    `git -C . diff .. .` or `git --no-pager diff`, which the `git diff` rules do
+    not match; `git stage -f` is `git add -f` under another name). No rule
+    allows these last forms, so they prompt in the default mode, but run with
+    `--dangerously-skip-permissions`. The nono profile is what limits what the
     agent can reach.
 
   See Claude Code's documentation on
