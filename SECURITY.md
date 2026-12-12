@@ -34,24 +34,24 @@ Before installing, review what you are opting into:
   commands, `nono why`, and the two local steps `pfb-implement` runs on every
   change: `git fetch origin` (the exact command; other forms prompt in the
   default mode, and `--upload-pack`, which can run a program, is an ask rule)
-  and `git add` of files by name (any option asks, so that `-f`, `--force` and
-  bundled forms such as `-Af`, which stage ignored files such as `.env`, never
-  pass unseen). It asks before the commands it lists that change a repository or
-  GitHub (such as `git switch`, `git commit`, `git push`, `gh pr comment` or
+  and `git add` of files by name (an option written plainly asks, so that `-f`,
+  `--force` and bundled forms such as `-Af`, which stage ignored files such as
+  `.env`, prompt). It asks before the commands it lists that change a repository
+  or GitHub (such as `git switch`, `git commit`, `git push`, `gh pr comment` or
   `gh pr merge`), and before `git difftool` and `git diff`, `git log` or
   `git show` with `--output`, which run a program or write a file, and
   `git diff --no-index`, which prints any file. Git also switches to that mode
   by itself when a path points outside the working tree, so `git diff` asks for
-  an absolute path, a path in the home directory, a parent path (`..`) or a
-  variable (`$HOME`), quoted or not. It denies reading `.env` files anywhere on
-  the filesystem (`//**/.env`, which also covers a parent folder's `.env` when
-  Claude starts in a subfolder) and `secrets/` folders anywhere, and running
-  `curl`, `wget` and `sudo`. An ask rule prompts even when another settings file
-  allows the same command, which also covers the broader `Bash(git diff*)` rule
-  (it matched `git difftool`) that projects synced before keep, since syncing
-  never removes a rule. It also registers this repository as the `pfb-plugins`
-  marketplace and enables the `pfb-sdld` plugin, so syncing a project offers its
-  skills to everyone who opens it.
+  an absolute path, a path in the home directory, a path with a `..` segment or
+  a variable (`$HOME`), written plainly or in quotes. It denies reading `.env`
+  files anywhere on the filesystem (`//**/.env`, which also covers a parent
+  folder's `.env` when Claude starts in a subfolder) and `secrets/` folders
+  anywhere, and running `curl`, `wget` and `sudo`. An ask rule prompts even when
+  another settings file allows the same command, which also covers the broader
+  `Bash(git diff*)` rule (it matched `git difftool`) that projects synced before
+  keep, since syncing never removes a rule. It also registers this repository as
+  the `pfb-plugins` marketplace and enables the `pfb-sdld` plugin, so syncing a
+  project offers its skills to everyone who opens it.
   - **With `--dangerously-skip-permissions`** (`just nono-claude-danger`), the
     deny rules still block and the ask rules still prompt (a run that cannot
     prompt, such as `claude -p`, refuses the command). Apart from a few built-in
@@ -62,13 +62,18 @@ Before installing, review what you are opting into:
     agent writes it: the same program started another way (`/usr/bin/curl`,
     `sh -c '…'`, a script) is not matched, and the `.env` rules do not cover a
     script that opens the file itself, nor `git` printing it (`git show` of a
-    committed copy, or `git diff` of a path outside the repository reached
-    another way: after a `cd`, or with options before the subcommand, such as
-    `git -C . diff .. .` or `git --no-pager diff`, which the `git diff` rules do
-    not match; `git stage -f` is `git add -f` under another name). No rule
-    allows these last forms, so they prompt in the default mode, but run with
-    `--dangerously-skip-permissions`. The nono profile is what limits what the
-    agent can reach.
+    committed copy, or `git diff` of a path outside the repository).
+    - These forms match the allow rules and run without a prompt: a path or an
+      option the shell rebuilds from escapes or split quotes (`\/etc/hosts`,
+      `.''.`, `'-f'`), a relative path after an allowed `cd` out of the
+      repository, and any `git diff` run outside a git repository, where git
+      always compares two paths directly.
+    - These forms match no rule, so they prompt in the default mode but run with
+      `--dangerously-skip-permissions`: options before the subcommand
+      (`git -C . diff .. .`, `git --no-pager diff`) and `git stage -f`, which is
+      `git add -f` under another name.
+
+    The nono profile is what limits what the agent can reach.
 
   See Claude Code's documentation on
   [permission modes](https://code.claude.com/docs/en/permission-modes) and
