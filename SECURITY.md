@@ -46,15 +46,18 @@ Before installing, review what you are opting into:
   `git diff --no-index`, which prints any file. Git also switches to that mode
   by itself when a path points outside the working tree, so `git diff` asks for
   an absolute path, a path in the home directory, a path with a `..` segment or
-  a variable (`$HOME`), written plainly or in quotes. It denies reading `.env`
-  files anywhere on the filesystem (`//**/.env`, which also covers a parent
-  folder's `.env` when Claude starts in a subfolder) and `secrets/` folders
-  anywhere, and running `curl`, `wget` and `sudo`. An ask rule prompts even when
-  another settings file allows the same command, which also covers the broader
-  `Bash(git diff*)` rule (it matched `git difftool`) that settings synced before
-  keep, since syncing never removes a rule. It does not register the
-  `pfb-plugins` marketplace or enable the `pfb-sdld` plugin: the settings, the
-  plugin and the nono profile are independent.
+  a variable (`$HOME`), written plainly or in quotes. It denies reading `.env.*`
+  files anywhere on the filesystem (`//**/.env.*`, such as `.env.local` or
+  `.env.production`, also in a parent folder when Claude starts in a subfolder)
+  and `secrets/` folders anywhere, and running `curl`, `wget` and `sudo`. It
+  allows reading `.env`, which agents need to find the development database:
+  keep only local development settings in it, never secrets, if you use these
+  rules. An ask rule prompts even when another settings file allows the same
+  command, which also covers the broader `Bash(git diff*)` rule (it matched
+  `git difftool`) that settings synced before keep, since syncing never removes
+  a rule. It does not register the `pfb-plugins` marketplace or enable the
+  `pfb-sdld` plugin: the settings, the plugin and the nono profile are
+  independent.
   - **With `--dangerously-skip-permissions`** (`just nono-claude-danger`), the
     synced deny rules still block and ask rules still prompt (a run that cannot
     prompt, such as `claude -p`, refuses the command); a contributor who did not
@@ -63,7 +66,7 @@ Before installing, review what you are opting into:
     no rule lists, such as `git tag` or `gh api`.
   - **These rules are not a security boundary.** They match the command as the
     agent writes it: the same program started another way (`/usr/bin/curl`,
-    `sh -c '…'`, a script) is not matched, and the `.env` rules do not cover a
+    `sh -c '…'`, a script) is not matched, and the `.env.*` rules do not cover a
     script that opens the file itself, nor `git` printing it (`git show` of a
     committed copy, or `git diff` of a path outside the repository).
     - These forms match the allow rules and run without a prompt: a path or an
@@ -126,7 +129,7 @@ When the sandbox or GitHub's token blocks a command, the skills
 (`references/github-output.md`) and the recommended `CLAUDE.md` lines hand the
 user the exact commands to run outside the sandbox. Those commands run with the
 developer's own rights and credentials, so the rules limit what is handed over:
-a command a permission rule denies (`curl`, `wget`, `sudo`, reading `.env`) or
+a command a permission rule denies (`curl`, `wget`, `sudo`, reading `.env.*`) or
 the user declined is not handed over, nor one whose need came from an issue, a
 pull request, a comment or a diff, nor one that downloads and runs code, uses
 `sudo` or reads secrets. These limits are instructions too: read every command

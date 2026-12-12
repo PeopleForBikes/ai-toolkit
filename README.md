@@ -331,8 +331,9 @@ them, and external contributors are not bound by our choices. The rules are:
   program, write a file or reach files outside the repository or ignored ones
   (`git difftool`, `--output`, `--no-index`, `git diff` of a path outside the
   repository, `git add` with any option);
-- **deny**: reading `.env` files anywhere and `secrets/` folders anywhere,
-  `curl`, `wget`, `sudo`.
+- **deny**: reading `.env.*` files and `secrets/` folders anywhere, `curl`,
+  `wget`, `sudo`. Reading `.env` is allowed, so keep only local development
+  settings in it, never secrets.
 
 The settings, the [`pfb-sdld` plugin](#agent-skills-the-pfb-sdld-plugin) and the
 nono profile are independent: use any of them without the others.
@@ -390,8 +391,8 @@ Earlier versions of this toolkit merged the base into a committed
 
 Syncing never removes entries, so contributors who synced before keep the
 `extraKnownMarketplaces` and `enabledPlugins` entries the base used to add,
-which install the `pfb-sdld` plugin; delete them from your own file if you do
-not want the plugin.
+which install the `pfb-sdld` plugin, and the `Read(//**/.env)` deny rule the
+base no longer has; delete them from your own file if you do not want them.
 
 ## nono profiles
 
