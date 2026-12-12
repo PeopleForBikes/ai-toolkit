@@ -9,6 +9,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Shared settings allow reading `.env`, which holds no secrets; `.env.*` stays
+  denied.
+
 ## [1.3.0] - 2026-12-12
 
 ### Changed

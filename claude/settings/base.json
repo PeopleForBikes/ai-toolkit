@@ -71,7 +71,6 @@
       "Bash(gh workflow run*)"
     ],
     "deny": [
-      "Read(//**/.env)",
       "Read(//**/.env.*)",
       "Read(//**/secrets/**)",
       "Bash(curl:*)",
