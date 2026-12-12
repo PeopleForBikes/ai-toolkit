@@ -9,6 +9,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-12
+
 ### Changed
 
 - Issue, comment and pull request bodies are wrapped at 80 columns.
@@ -197,7 +199,9 @@ and this project adheres to
 - MIT license.
 
 [unreleased]:
-  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.2.0...HEAD
+  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.3.0...HEAD
+[1.3.0]:
+  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.2.0...pfb-sdld--v1.3.0
 [1.2.0]:
   https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.1.0...pfb-sdld--v1.2.0
 [1.1.0]:
