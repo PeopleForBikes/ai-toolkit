@@ -185,7 +185,134 @@ Running headless: secrets in CI, untrusted input with no one watching, and cost
 at volume. The spike should say so explicitly, so that a Go verdict does not
 read as "ready for automatic triggers".
 
-## 7. Sources
+## 7. Answers to the team's questions
+
+### 7.1 Do the skills keep working as today?
+
+Yes. The default stays interactive, and an argument such as `--auto` switches a
+skill to autonomous mode. In that mode:
+
+- questions become recorded decisions (§7.4) instead of waiting for an answer;
+- confirming the brief is skipped, but only for an issue labeled `ai/ready`;
+- hard stops stay hard: security-sensitive files, an open decision in the issue,
+  or a change that is too large still stop the run and call a person.
+
+The rules of autonomous mode are written once, in a shared reference that each
+skill holds a copy of, like `github-output.md` today. The existing test that
+keeps the copies identical covers it.
+
+| Skill                                    | Autonomous mode?                                                          |
+| :--------------------------------------- | :------------------------------------------------------------------------ |
+| `pfb-implement`, `pfb-spec-implement`    | Yes: most of the value is here                                            |
+| `pfb-review`, `pfb-spec-review`          | Yes, but their findings feed the fix loop instead of being posted         |
+| `pfb-learning`                           | Yes: suggested learnings go on the branch, reviewed with the pull request |
+| `pfb-issue`, `pfb-spec-new`, `pfb-spike` | No: the conversation with a person is the point of these skills           |
+
+### 7.2 New skills first, the orchestrator last
+
+Each new piece is useful when started by hand, so we get value before the
+orchestrator exists, and the orchestrator ends up a thin layer. A sensible
+order:
+
+1. Autonomous mode and the decision record, in `pfb-implement`.
+2. The run report, so every later step is measured from the start.
+3. The acceptance check.
+4. The review-and-fix loop.
+5. The orchestrator.
+
+Agree early on what each step writes and what the next one reads (the decision
+record, the findings, the run report). Otherwise the orchestrator will force
+changes to the skills built before it.
+
+### 7.3 Labels
+
+GitHub already tracks some states: draft or ready for review, approved, changes
+requested. Labels carry only what GitHub does not, and follow the existing
+`family/value` names (`kind/`, `size/`, `exp/`, `status/`, `feedback/`).
+
+**`ai/`: the agent's work on issues and pull requests**
+
+| Label            | Used on   | Meaning                                                                |
+| :--------------- | :-------- | :--------------------------------------------------------------------- |
+| `ai/ready`       | Issue     | A member says it meets the readiness criteria; an agent may start      |
+| `ai/in-progress` | Issue     | A run has started, so two runs do not pick up the same issue           |
+| `ai/needs-human` | Issue, PR | The run stopped at a hard stop; the reason is in a comment             |
+| `ai/needs-spec`  | Issue     | Too large or unclear: send it to `/pfb-spike` or `/pfb-spec-new`       |
+| `ai/authored`    | PR        | Produced in autonomous mode; used by the metrics and to warn reviewers |
+| `ai/assumptions` | PR        | Carries decisions the agent made alone, which reviewers must check     |
+
+**`review/`: where a pull request stands in review**
+
+| Label          | Meaning                                                                          |
+| :------------- | :------------------------------------------------------------------------------- |
+| `review/self`  | The author reviewed their own change; replaces the "Self-review done ✅" comment |
+| `review/agent` | The independent agent review ran and its findings were handled                   |
+
+**Existing labels to reuse**: `status/needs-careful-review`, which the agent
+applies to any pull request touching permissions, sandbox grants or skill
+instructions, and `status/needs-info` for an issue that is not ready yet.
+
+Security points:
+
+- **A label is a trust gate, not proof.** Only people with triage access can add
+  labels, but an outside author can still edit the issue or comment after a
+  member applied `ai/ready`. The run ignores edits and comments made after the
+  label was applied, and keeps the existing check on who wrote each text.
+- **The token.** `specs/0000-nono-profile-review` shows the agent's token can
+  label issues; the spike must confirm it can label pull requests too.
+
+Labels exist per repository. The toolkit could hold the label list and a sync
+script, as `sync_claude_settings.py` does for settings.
+
+### 7.4 Recording the agent's assumptions
+
+Each decision the agent makes alone is recorded with the question, why it came
+up, the options considered, the choice and its reason, a confidence, the cost to
+reverse it, what would change it, and where it shows in the code:
+
+```markdown
+### D1: Match city names case-insensitively, or normalize them on input?
+
+- **Why it came up:** the issue says "case-insensitive" but does not say where.
+- **Options:** (a) compare case-insensitively at lookup, (b) lowercase on input,
+  (c) both.
+- **Chosen:** (a), because it changes one function and keeps stored names as
+  given.
+- **Confidence:** high. **Cost to reverse:** low.
+- **Would change if:** names are compared elsewhere too.
+- **Where:** `src/cities.py:42`
+```
+
+Rules that go with it:
+
+- **Never decided alone**: security, a public interface or behavior not covered
+  by the acceptance criteria, the meaning of data or scores, anything
+  destructive or irreversible, and any decision with low confidence but high
+  impact. These are hard stops and lead to `ai/needs-human`.
+- **Too many assumptions means the issue was not ready**: above a limit (say
+  three), the run stops. This is also a signal back to `pfb-issue`.
+- **Where the record lives**: for a small change, a "Decisions" section in the
+  pull request body plus the `ai/assumptions` label; for spec work,
+  `findings.md` or a new `decisions.md` in the spec folder. A new file changes
+  the spec-folder conventions, so the team decides.
+- **Reviewers rule on each decision.** The run report tracks how many were
+  overturned, and each overturned decision is a candidate for `pfb-learning`.
+
+### 7.5 Where the spike continues
+
+In `specs/0003-software-factory/`, on the `software-factory` branch, with
+`brokenspoke-analyzer` issues for the baseline runs:
+
+- Tell `/pfb-spike` to use `0003`: on its own it would pick `0004`. If another
+  `0003` lands on `main` first, this folder is renamed.
+- The spike's question now also covers the labels, autonomous mode and the
+  decision record. The spike settles the design; creating the labels and writing
+  the skills belong to the spec that follows.
+- The baseline runs create branches and pull requests in brokenspoke-analyzer,
+  which the spike agrees on before running them.
+- On a No-Go verdict, `background.md` is merged into `spike.md` or removed.
+
+## 8. Sources
 
 - [Simon Willison: StrongDM's software factory](https://simonwillison.net/2026/Feb/7/software-factory/)
 - [Simon Willison: The five levels (Dan Shapiro)](https://simonwillison.net/2026/Jan/28/the-five-levels/)
