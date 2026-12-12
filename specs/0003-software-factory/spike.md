@@ -300,6 +300,9 @@ files for local development only, by habit rather than a written rule, so this
 deny rule is stricter than the team needs and cost the run its data check.
 Decided with the team on 2026-12-12: `base.json` stops denying `.env` (`.env.*`
 and `secrets/` stay denied) before run 2, so runs 2 to 5 run with it; see §4.1.
+The review of the change (PeopleForBikes/ai-toolkit#25) pointed out that it
+reaches every project that syncs `base.json`, where `.env` may hold real
+credentials, and suggested an ask rule instead; the team kept the plain removal.
 
 **Smaller observations**:
 
