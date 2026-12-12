@@ -56,11 +56,11 @@ Before installing, review what you are opting into:
   `pfb-plugins` marketplace or enable the `pfb-sdld` plugin: the settings, the
   plugin and the nono profile are independent.
   - **With `--dangerously-skip-permissions`** (`just nono-claude-danger`), the
-    deny rules still block and the ask rules still prompt (a run that cannot
-    prompt, such as `claude -p`, refuses the command). Apart from a few built-in
-    safeguards, such as removing the home directory, everything else runs
-    without asking, including commands no rule lists, such as `git tag` or
-    `gh api`.
+    synced deny rules still block and ask rules still prompt (a run that cannot
+    prompt, such as `claude -p`, refuses the command); a contributor who did not
+    sync them has none. Apart from a few built-in safeguards, such as removing
+    the home directory, everything else runs without asking, including commands
+    no rule lists, such as `git tag` or `gh api`.
   - **These rules are not a security boundary.** They match the command as the
     agent writes it: the same program started another way (`/usr/bin/curl`,
     `sh -c '…'`, a script) is not matched, and the `.env` rules do not cover a

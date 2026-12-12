@@ -337,7 +337,16 @@ them, and external contributors are not bound by our choices. The rules are:
 The settings, the [`pfb-sdld` plugin](#agent-skills-the-pfb-sdld-plugin) and the
 nono profile are independent: use any of them without the others.
 
-Merge the base into your settings for a project with:
+Each PeopleForBikes project lists both settings files in its `.gitignore`, in
+any folder (workspace members included), so neither can be committed by mistake.
+Check that the project has these lines before you sync:
+
+```gitignore
+**/.claude/settings.json
+**/.claude/settings.local.json
+```
+
+Then merge the base into your settings for the project:
 
 ```console
 just sync-claude-settings path/to/project
@@ -360,14 +369,6 @@ check exits with status 1 and lists them:
 just check-claude-settings path/to/project
 ```
 
-Each PeopleForBikes project lists both files in its `.gitignore`, so neither can
-be committed by mistake:
-
-```gitignore
-.claude/settings.json
-.claude/settings.local.json
-```
-
 Personal preferences (model, theme, telemetry, …) belong in your own settings,
 not in the base.
 
@@ -377,9 +378,13 @@ Earlier versions of this toolkit merged the base into a committed
 `.claude/settings.json`. To move such a project to opt-in settings:
 
 1. Add the two lines above to its `.gitignore`.
-2. Stop tracking the file with `git rm --cached .claude/settings.json`. The copy
-   left on disk keeps working, now ignored.
-3. Remove the `just check-claude-settings` step from its CI.
+2. Stop tracking the file with `git rm --cached .claude/settings.json`. Your
+   copy stays on disk and keeps working, now ignored.
+3. Remove the `just check-claude-settings` step from its CI: it now checks
+   `.claude/settings.local.json`, which a CI checkout never has, so it fails.
+4. Warn the other contributors: pulling this change deletes their copy of
+   `.claude/settings.json`, and its deny rules with it. Those who want the
+   shared settings run `just sync-claude-settings` right after pulling.
 
 Syncing never removes entries, so contributors who synced before keep the
 `extraKnownMarketplaces` and `enabledPlugins` entries the base used to add,

@@ -61,9 +61,9 @@ See `README.md` for the full layout and user-facing documentation, and
   ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)), one short line per
   entry, like a title: the details belong in the pull request.
 - Claude Code settings are never committed in a PeopleForBikes repository: each
-  project's `.gitignore` lists `.claude/settings.json` and
-  `.claude/settings.local.json`, and each contributor chooses whether to use the
-  shared settings. Keep the settings, the plugin and the nono profile
+  project's `.gitignore` lists `**/.claude/settings.json` and
+  `**/.claude/settings.local.json`, and each contributor chooses whether to use
+  the shared settings. Keep the settings, the plugin and the nono profile
   independent of each other.
 - Contributors use their own Claude plans: there are no managed settings, so
   shared rules only travel through `claude/settings/base.json`.

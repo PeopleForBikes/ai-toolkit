@@ -21,6 +21,8 @@ and this project adheres to
   `git add` with any option, and deny reading `.env` files anywhere.
 - Shared settings are opt-in and merged into a gitignored
   `.claude/settings.local.json`, never committed.
+- `check-claude-settings` checks `.claude/settings.local.json`: remove it from
+  CI.
 
 ### Removed
 
