@@ -296,10 +296,10 @@ then `pg_isready` without arguments probed the default socket (`/tmp:5432`), not
 `bna-bench`, which it named as the remaining check in its report, although
 `bna-bench` reads `.env` itself and would have run. `bna-bench` unprompted: no,
 for this reason rather than for not knowing the tool. The team keeps `.env`
-files for local development only, never for secrets, so this deny rule is
-stricter than the team needs and cost the run its data check. Decided with the
-team on 2026-12-12: `base.json` stops denying `.env` (`.env.*` and `secrets/`
-stay denied) before run 2, so runs 2 to 5 run with it; see §4.1.
+files for local development only, by habit rather than a written rule, so this
+deny rule is stricter than the team needs and cost the run its data check.
+Decided with the team on 2026-12-12: `base.json` stops denying `.env` (`.env.*`
+and `secrets/` stay denied) before run 2, so runs 2 to 5 run with it; see §4.1.
 
 **Smaller observations**:
 
@@ -324,7 +324,8 @@ comparison. Both points matter for the factory: the review of a scoring change
 needs domain reviewers, who become the bottleneck, and the comparison the run
 skipped is the evidence they ask for.
 
-**Hands-on time**: pending.
+**Hands-on time**: about 10 minutes of the runner's own time, by their estimate,
+for 18 minutes of run.
 
 ## 6. Conclusion & Recommendation
 
