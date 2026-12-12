@@ -383,8 +383,10 @@ Earlier versions of this toolkit merged the base into a committed
 3. Remove the `just check-claude-settings` step from its CI: it now checks
    `.claude/settings.local.json`, which a CI checkout never has, so it fails.
 4. Warn the other contributors: pulling this change deletes their copy of
-   `.claude/settings.json`, and its deny rules with it. Those who want the
-   shared settings run `just sync-claude-settings` right after pulling.
+   `.claude/settings.json`, with the shared rules and any rules of the project's
+   own. Those who want to keep them copy the file before pulling, with
+   `cp .claude/settings.json .claude/settings.local.json`; those who only want
+   the shared rules run `just sync-claude-settings` after pulling.
 
 Syncing never removes entries, so contributors who synced before keep the
 `extraKnownMarketplaces` and `enabledPlugins` entries the base used to add,
