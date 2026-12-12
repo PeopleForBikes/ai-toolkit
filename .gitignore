@@ -1,1 +1,5 @@
 __pycache__/
+
+# Claude Code settings are personal and never committed.
+**/.claude/settings.json
+**/.claude/settings.local.json

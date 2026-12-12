@@ -36,13 +36,13 @@ test:
 install-nono-profiles mode="":
     python3 scripts/install_nono_profiles.py {{ if mode == "force" { "--force" } else if mode == "" { "" } else { error("mode must be empty or \"force\"") } }}
 
-# Merge the shared Claude Code settings into a project's .claude/settings.json.
+# Merge the shared Claude Code settings into your own, gitignored .claude/settings.local.json in a project.
 sync-claude-settings project:
-    python3 scripts/sync_claude_settings.py "{{ claude_base_settings }}" "{{ project }}/.claude/settings.json"
+    python3 scripts/sync_claude_settings.py "{{ claude_base_settings }}" "{{ project }}/.claude/settings.local.json"
 
-# Check that a project's .claude/settings.json contains the shared settings.
+# Check that your .claude/settings.local.json in a project contains the shared settings.
 check-claude-settings project:
-    python3 scripts/sync_claude_settings.py "{{ claude_base_settings }}" "{{ project }}/.claude/settings.json" --check
+    python3 scripts/sync_claude_settings.py "{{ claude_base_settings }}" "{{ project }}/.claude/settings.local.json" --check
 
 # Use nono sandbox to login with Claude.
 nono-claude-login:

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Merge the shared Claude Code settings into a project's settings file.
+"""Merge the shared Claude Code settings into a contributor's settings file.
 
-The shared settings (``claude/settings/base.json``) are merged into a project's
-committed ``.claude/settings.json``. The merge only ever adds: entries the
-project defines on its own are kept, so each project can extend the base with
-its own rules (e.g. ``Bash(uv run pytest*)``).
+The shared settings (``claude/settings/base.json``) are opt-in: a contributor
+who wants them merges them into their own ``.claude/settings.local.json`` in a
+project, which the project's ``.gitignore`` lists. PeopleForBikes repositories
+never commit Claude Code settings. The merge only ever adds: entries the
+contributor defines on their own are kept, so they can extend the base with
+their own rules (e.g. ``Bash(uv run pytest*)``).
 
 Merge rules:
 
@@ -18,7 +20,7 @@ Usage::
     python3 scripts/sync_claude_settings.py BASE PROJECT_SETTINGS [--check]
 
 With ``--check``, nothing is written: the script exits with status 1 and lists
-the missing entries when the project settings are out of sync with the base.
+the missing entries when the settings file is out of sync with the base.
 """
 
 import argparse
@@ -200,11 +202,11 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("base", type=Path, help="shared settings file")
-    parser.add_argument("project", type=Path, help="project .claude/settings.json")
+    parser.add_argument("project", type=Path, help="the contributor's .claude/settings.local.json in a project")
     parser.add_argument(
         "--check",
         action="store_true",
-        help="do not write; exit with status 1 if the project is out of sync",
+        help="do not write; exit with status 1 if the settings are out of sync",
     )
     args = parser.parse_args(argv)
 
@@ -259,7 +261,7 @@ class SyncClaudeSettingsTest(unittest.TestCase):
         root = Path(self.tmp.name)
         self.base = root / "base.json"
         self.base.write_text(json.dumps(TEST_BASE), encoding="utf-8")
-        self.project = root / "project" / ".claude" / "settings.json"
+        self.project = root / "project" / ".claude" / "settings.local.json"
 
     def tearDown(self) -> None:
         """Remove the temporary files."""

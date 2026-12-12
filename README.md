@@ -8,7 +8,7 @@ contributors and shared with anyone who finds them useful.
 | Resource                 | What it is                                                        | Where              |
 | :----------------------- | :---------------------------------------------------------------- | :----------------- |
 | **Agent skills**         | The `pfb-sdld` Claude Code plugin: specification-driven workflow  | `plugins/`         |
-| **Claude Code settings** | Shared permission rules, merged into each project's settings file | `claude/settings/` |
+| **Claude Code settings** | Opt-in permission rules, merged into a contributor's own settings | `claude/settings/` |
 | **nono profiles**        | Sandbox profile used to run AI agents across our projects         | `nono/profiles/`   |
 
 Everything is released under the [MIT license](LICENSE).
@@ -27,15 +27,12 @@ Each resource can be used on its own.
 Then try `/pfb-spec-new add a --version flag to the CLI`.
 
 **Claude Code settings.** From a clone of this repository, merge the shared
-rules into a project and commit the result:
+rules into your own, gitignored settings for a project:
 
 ```console
 just sync-claude-settings path/to/project
 just check-claude-settings path/to/project
 ```
-
-This also registers the `pfb-plugins` marketplace and enables `pfb-sdld` for the
-project, so everyone who opens it is offered the skills.
 
 **nono profiles.** From a clone of this repository:
 
@@ -322,11 +319,10 @@ copilot plugin install pfb-sdld@pfb-plugins
 
 ## Claude Code settings
 
-Claude Code plugins cannot carry permission rules, and without an organization
-plan there are no managed settings to push them. Shared rules therefore live in
-each project's committed `.claude/settings.json`, which applies to everyone who
-opens the project. `claude/settings/base.json` holds the rules every
-PeopleForBikes project starts from:
+`claude/settings/base.json` holds permission rules that pair well with the
+[nono profile](#nono-profiles). They are opt-in: PeopleForBikes repositories
+never commit Claude Code settings, so each contributor chooses whether to use
+them, and external contributors are not bound by our choices. The rules are:
 
 - **allow**: read-only `git` and `gh` commands, `nono why`, and the
   `git fetch origin` and `git add` that `pfb-implement` runs on every change;
@@ -338,33 +334,64 @@ PeopleForBikes project starts from:
 - **deny**: reading `.env` files anywhere and `secrets/` folders anywhere,
   `curl`, `wget`, `sudo`.
 
-It also registers this repository as the `pfb-plugins` marketplace and enables
-`pfb-sdld`, so Claude Code offers to install the skills when a contributor
-trusts the project.
+The settings, the [`pfb-sdld` plugin](#agent-skills-the-pfb-sdld-plugin) and the
+nono profile are independent: use any of them without the others.
 
-A deny rule in a project's committed settings applies even if a contributor
-allows the same thing in their personal settings, and an ask rule still prompts;
-allow rules only save prompts.
+Each PeopleForBikes project lists both settings files in its `.gitignore`, in
+any folder (workspace members included), so neither can be committed by mistake.
+Check that the project has these lines before you sync:
 
-Merge the base into a project with:
+```gitignore
+**/.claude/settings.json
+**/.claude/settings.local.json
+```
+
+Then merge the base into your settings for the project:
 
 ```console
 just sync-claude-settings path/to/project
 ```
 
-The merge only adds: project-specific rules (e.g. `Bash(uv run pytest*)` or
+This writes `path/to/project/.claude/settings.local.json`. Claude Code reads a
+project's `.claude/settings.json` and `.claude/settings.local.json` whether or
+not they are committed: the first is meant to be shared with the team, the
+second to stay personal, so the shared rules go into the second. Permission
+rules from every settings file are combined, and a deny rule applies even if
+another file allows the same thing. Rules in your own file bind only you.
+
+The merge only adds: your own rules (e.g. `Bash(uv run pytest*)` or
 `Bash(cargo test*)`) and other settings are kept. Lists are combined, objects
-merged, and the project's value wins for anything else. Running it again is
-harmless. To keep projects in line, run the check in each project's CI; it exits
-with status 1 and lists what is missing:
+merged, and your value wins for anything else. Running it again is harmless.
+After updating this repository, check whether new shared rules are missing; the
+check exits with status 1 and lists them:
 
 ```console
 just check-claude-settings path/to/project
 ```
 
-Personal preferences (model, theme, telemetry, …) belong in each contributor's
-own `~/.claude/settings.json` or the project's `.claude/settings.local.json`,
+Personal preferences (model, theme, telemetry, …) belong in your own settings,
 not in the base.
+
+### Projects that committed their settings
+
+Earlier versions of this toolkit merged the base into a committed
+`.claude/settings.json`. To move such a project to opt-in settings:
+
+1. Add the two lines above to its `.gitignore`.
+2. Stop tracking the file with `git rm --cached .claude/settings.json`. Your
+   copy stays on disk and keeps working, now ignored.
+3. Remove the `just check-claude-settings` step from its CI: it now checks
+   `.claude/settings.local.json`, which a CI checkout never has, so it fails.
+4. Warn the other contributors: pulling this change deletes their copy of
+   `.claude/settings.json`, with the shared rules and any rules of the project's
+   own. Those who want to keep them copy the file before pulling, with
+   `cp .claude/settings.json .claude/settings.local.json`; those who only want
+   the shared rules run `just sync-claude-settings` after pulling.
+
+Syncing never removes entries, so contributors who synced before keep the
+`extraKnownMarketplaces` and `enabledPlugins` entries the base used to add,
+which install the `pfb-sdld` plugin; delete them from your own file if you do
+not want the plugin.
 
 ## nono profiles
 
@@ -518,7 +545,7 @@ ai-toolkit/
 │       ├── pfb-spec-review/
 │       ├── pfb-spec-update/
 │       └── pfb-learning/             # SKILL.md + assets/learning-template.md
-├── claude/settings/base.json         # shared permission rules + marketplace
+├── claude/settings/base.json         # opt-in shared permission rules
 ├── nono/profiles/pfb-claude.json     # organization-wide sandbox profile
 ├── scripts/                          # settings merge, profile install, tests
 ├── justfile
@@ -562,5 +589,6 @@ claude plugin update pfb-sdld@pfb-plugins
 just install-nono-profiles force
 ```
 
-Projects pick up new shared permission rules the next time
-`just sync-claude-settings` runs; their CI check flags when that is due.
+Contributors who use the shared settings pick up new rules the next time they
+run `just sync-claude-settings`; `just check-claude-settings` tells them when
+that is due.

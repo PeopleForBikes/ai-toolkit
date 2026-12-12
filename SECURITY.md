@@ -30,35 +30,37 @@ Before installing, review what you are opting into:
 - **The `pfb-sdld` skills** that read GitHub: see
   [Issues and pull requests read by the skills](#issues-and-pull-requests-read-by-the-skills)
   below.
-- **`claude/settings/base.json`** pre-approves read-only `git` and `gh`
-  commands, `nono why`, and the two local steps `pfb-implement` runs on every
-  change: `git fetch origin` (the exact command; other forms prompt in the
-  default mode, and `--upload-pack`, which can run a program, is an ask rule)
-  and `git add` of files by name (an option written plainly, or a variable,
-  asks, so that `-f`, `--force` and bundled forms such as `-Af`, which stage
-  ignored files such as `.env`, prompt). It asks before the commands it lists
-  that change a repository or GitHub (such as `git switch`, `git commit`,
-  `git push`, `gh pr comment` or `gh pr merge`), and before `git difftool` and
-  `git diff`, `git log` or `git show` with `--output`, which run a program or
-  write a file, and `git diff --no-index`, which prints any file. Git also
-  switches to that mode by itself when a path points outside the working tree,
-  so `git diff` asks for an absolute path, a path in the home directory, a path
-  with a `..` segment or a variable (`$HOME`), written plainly or in quotes. It
-  denies reading `.env` files anywhere on the filesystem (`//**/.env`, which
-  also covers a parent folder's `.env` when Claude starts in a subfolder) and
-  `secrets/` folders anywhere, and running `curl`, `wget` and `sudo`. An ask
-  rule prompts even when another settings file allows the same command, which
-  also covers the broader `Bash(git diff*)` rule (it matched `git difftool`)
-  that projects synced before keep, since syncing never removes a rule. It also
-  registers this repository as the `pfb-plugins` marketplace and enables the
-  `pfb-sdld` plugin, so syncing a project offers its skills to everyone who
-  opens it.
+- **`claude/settings/base.json`** applies only to contributors who merge it into
+  their own, gitignored `.claude/settings.local.json`
+  (`just sync-claude-settings`); no PeopleForBikes repository commits Claude
+  Code settings. It pre-approves read-only `git` and `gh` commands, `nono why`,
+  and the two local steps `pfb-implement` runs on every change:
+  `git fetch origin` (the exact command; other forms prompt in the default mode,
+  and `--upload-pack`, which can run a program, is an ask rule) and `git add` of
+  files by name (an option written plainly, or a variable, asks, so that `-f`,
+  `--force` and bundled forms such as `-Af`, which stage ignored files such as
+  `.env`, prompt). It asks before the commands it lists that change a repository
+  or GitHub (such as `git switch`, `git commit`, `git push`, `gh pr comment` or
+  `gh pr merge`), and before `git difftool` and `git diff`, `git log` or
+  `git show` with `--output`, which run a program or write a file, and
+  `git diff --no-index`, which prints any file. Git also switches to that mode
+  by itself when a path points outside the working tree, so `git diff` asks for
+  an absolute path, a path in the home directory, a path with a `..` segment or
+  a variable (`$HOME`), written plainly or in quotes. It denies reading `.env`
+  files anywhere on the filesystem (`//**/.env`, which also covers a parent
+  folder's `.env` when Claude starts in a subfolder) and `secrets/` folders
+  anywhere, and running `curl`, `wget` and `sudo`. An ask rule prompts even when
+  another settings file allows the same command, which also covers the broader
+  `Bash(git diff*)` rule (it matched `git difftool`) that settings synced before
+  keep, since syncing never removes a rule. It does not register the
+  `pfb-plugins` marketplace or enable the `pfb-sdld` plugin: the settings, the
+  plugin and the nono profile are independent.
   - **With `--dangerously-skip-permissions`** (`just nono-claude-danger`), the
-    deny rules still block and the ask rules still prompt (a run that cannot
-    prompt, such as `claude -p`, refuses the command). Apart from a few built-in
-    safeguards, such as removing the home directory, everything else runs
-    without asking, including commands no rule lists, such as `git tag` or
-    `gh api`.
+    synced deny rules still block and ask rules still prompt (a run that cannot
+    prompt, such as `claude -p`, refuses the command); a contributor who did not
+    sync them has none. Apart from a few built-in safeguards, such as removing
+    the home directory, everything else runs without asking, including commands
+    no rule lists, such as `git tag` or `gh api`.
   - **These rules are not a security boundary.** They match the command as the
     agent writes it: the same program started another way (`/usr/bin/curl`,
     `sh -c '…'`, a script) is not matched, and the `.env` rules do not cover a
