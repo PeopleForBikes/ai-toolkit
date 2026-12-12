@@ -23,7 +23,7 @@ Refer to them for general principles.
      skill on their own.
    - **Claude Code settings** live in `claude/settings/base.json`. Only add
      rules that make sense for every PeopleForBikes project; project-specific
-     rules belong in that project's `.claude/settings.json`.
+     rules belong in each contributor's own settings, never in a committed file.
    - **nono profiles** live in `nono/profiles/`. Explain any new grant in the
      pull request and in [SECURITY.md](SECURITY.md).
 3. Try it locally (see [Local development](#local-development)).

@@ -19,6 +19,12 @@ and this project adheres to
   `git switch` and `git add -f`, and allow `git fetch origin` and `git add`.
 - Shared settings ask before `git diff` of a path outside the repository and
   `git add` with any option, and deny reading `.env` files anywhere.
+- Shared settings are opt-in and merged into a gitignored
+  `.claude/settings.local.json`, never committed.
+
+### Removed
+
+- Shared settings no longer register the marketplace or enable `pfb-sdld`.
 
 ## [1.2.0] - 2026-12-10
 

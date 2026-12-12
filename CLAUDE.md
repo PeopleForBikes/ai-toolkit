@@ -13,9 +13,9 @@ published publicly under the MIT license.
   `pfb-review`, `pfb-spec-review`, `pfb-spec-update`, `pfb-learning`), published
   through the marketplace `.claude-plugin/marketplace.json` (marketplace name
   `pfb-plugins`).
-- `claude/settings/base.json`: shared Claude Code permission rules (plus the
-  marketplace and plugin entries), merged into each project's committed
-  `.claude/settings.json` by `scripts/sync_claude_settings.py`.
+- `claude/settings/base.json`: opt-in Claude Code permission rules, which a
+  contributor merges into their own, gitignored `.claude/settings.local.json`
+  with `scripts/sync_claude_settings.py`. They do not enable the plugin.
 - `nono/profiles/pfb-claude.json`: the single, organization-wide nono sandbox
   profile. Do not split it per project; the team decided against it.
 
@@ -33,7 +33,7 @@ See `README.md` for the full layout and user-facing documentation, and
   standard library only).
 - `just sync-claude-settings <project>` /
   `just check-claude-settings <project>`: merge or check the shared settings in
-  another project.
+  a project's `.claude/settings.local.json`.
 - `just install-nono-profiles [force]`: copy the profiles to the local nono
   configuration.
 
@@ -60,6 +60,11 @@ See `README.md` for the full layout and user-facing documentation, and
 - Record notable changes under `Unreleased` in `CHANGELOG.md`
   ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)), one short line per
   entry, like a title: the details belong in the pull request.
+- Claude Code settings are never committed in a PeopleForBikes repository: each
+  project's `.gitignore` lists `.claude/settings.json` and
+  `.claude/settings.local.json`, and each contributor chooses whether to use the
+  shared settings. Keep the settings, the plugin and the nono profile
+  independent of each other.
 - Contributors use their own Claude plans: there are no managed settings, so
   shared rules only travel through `claude/settings/base.json`.
 - Personal preferences (model, theme, …) do not belong in the base settings.
