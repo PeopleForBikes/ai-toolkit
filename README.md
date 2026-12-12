@@ -332,9 +332,11 @@ PeopleForBikes project starts from:
   `git fetch origin` and `git add` that `pfb-implement` runs on every change;
 - **ask**: anything that changes a repository or GitHub (`git switch`,
   `git commit`, `git push`, `gh pr create`, …), and `git` commands that run a
-  program, write a file or reach ignored files (`git difftool`, `--output`,
-  `--no-index`, `git add -f`);
-- **deny**: reading `.env` files and `secrets/`, `curl`, `wget`, `sudo`.
+  program, write a file or reach files outside the repository or ignored ones
+  (`git difftool`, `--output`, `--no-index`, `git diff` of a path outside the
+  repository, `git add` with any option);
+- **deny**: reading `.env` files anywhere and `secrets/` at any depth, `curl`,
+  `wget`, `sudo`.
 
 It also registers this repository as the `pfb-plugins` marketplace and enables
 `pfb-sdld`, so Claude Code offers to install the skills when a contributor

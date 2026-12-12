@@ -34,18 +34,24 @@ Before installing, review what you are opting into:
   commands, `nono why`, and the two local steps `pfb-implement` runs on every
   change: `git fetch origin` (the exact command; other forms prompt in the
   default mode, and `--upload-pack`, which can run a program, is an ask rule)
-  and `git add` (with an ask rule for `-f`/`--force`, which stages ignored files
-  such as `.env`). It asks before the commands it lists that change a repository
-  or GitHub (such as `git switch`, `git commit`, `git push`, `gh pr comment` or
+  and `git add` of files by name (any option asks, so that `-f`, `--force` and
+  bundled forms such as `-Af`, which stage ignored files such as `.env`, never
+  pass unseen). It asks before the commands it lists that change a repository or
+  GitHub (such as `git switch`, `git commit`, `git push`, `gh pr comment` or
   `gh pr merge`), and before `git difftool` and `git diff`, `git log` or
   `git show` with `--output`, which run a program or write a file, and
-  `git diff --no-index`, which prints any file. It denies reading `.env` files
-  and `secrets/` and running `curl`, `wget` and `sudo`. An ask rule prompts even
-  when another settings file allows the same command, which also covers the
-  broader `Bash(git diff*)` rule (it matched `git difftool`) that projects
-  synced before keep, since syncing never removes a rule. It also registers this
-  repository as the `pfb-plugins` marketplace and enables the `pfb-sdld` plugin,
-  so syncing a project offers its skills to everyone who opens it.
+  `git diff --no-index`, which prints any file. Git also switches to that mode
+  by itself when a path points outside the working tree, so `git diff` asks for
+  an absolute path, a path in the home directory, a parent path (`../`) or a
+  variable (`$HOME`). It denies reading `.env` files anywhere on the filesystem
+  (`//**/.env`, which also covers a parent folder's `.env` when Claude starts in
+  a subfolder) and `secrets/` folders at any depth, and running `curl`, `wget`
+  and `sudo`. An ask rule prompts even when another settings file allows the
+  same command, which also covers the broader `Bash(git diff*)` rule (it matched
+  `git difftool`) that projects synced before keep, since syncing never removes
+  a rule. It also registers this repository as the `pfb-plugins` marketplace and
+  enables the `pfb-sdld` plugin, so syncing a project offers its skills to
+  everyone who opens it.
   - **With `--dangerously-skip-permissions`** (`just nono-claude-danger`), the
     deny rules still block and the ask rules still prompt (a run that cannot
     prompt, such as `claude -p`, refuses the command). Apart from a few built-in
@@ -56,8 +62,9 @@ Before installing, review what you are opting into:
     agent writes it: the same program started another way (`/usr/bin/curl`,
     `sh -c '…'`, a script) is not matched, and the `.env` rules do not cover a
     script that opens the file itself, nor `git` printing it (`git show` of a
-    committed copy, or a form of `git diff --no-index` the ask rule misses). The
-    nono profile is what limits what the agent can reach.
+    committed copy, or `git diff` of a path outside the repository reached
+    another way, such as after a `cd`). The nono profile is what limits what the
+    agent can reach.
 
   See Claude Code's documentation on
   [permission modes](https://code.claude.com/docs/en/permission-modes) and

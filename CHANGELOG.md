@@ -17,6 +17,8 @@ and this project adheres to
   branch.
 - Shared settings ask before `git difftool`, `--output`, `--no-index`,
   `git switch` and `git add -f`, and allow `git fetch origin` and `git add`.
+- Shared settings ask before `git diff` of a path outside the repository and
+  `git add` with any option, and deny reading `.env` files anywhere.
 
 ## [1.2.0] - 2026-12-10
 
