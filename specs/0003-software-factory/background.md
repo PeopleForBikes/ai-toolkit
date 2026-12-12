@@ -116,10 +116,11 @@ factory would add three things:
   people to review. Level 5, with no human review, is not appropriate for public
   tools whose scores people rely on.
 
-## 5. A possible first step
+## 5. An automated pilot
 
 Do not aim for a dark factory. Build a **small level-4 factory for one narrow
-lane** and measure it:
+lane** and measure it. Section 6 proposes a smaller step to take before this
+one.
 
 1. Pick one repository with a strong `just ci`. brokenspoke-analyzer is a
    candidate if we add a few golden-city checks.
@@ -138,7 +139,53 @@ This would affect security in two places: a new CI secret (the API key) and
 possibly new grants documented in `SECURITY.md`. The team should discuss both
 explicitly before anything is built.
 
-## 6. Sources
+## 6. Starting smaller: keep the trigger manual
+
+A factory's autonomy can't be better than its verification. Automating the
+trigger first would mostly produce review work faster. Keeping a person starting
+each run also postpones the hardest problems of section 5: an organization API
+key in CI, agents acting on issue text with no one watching, and a token bill no
+one is tracking. Once the rest of the pipeline is reliable, the trigger is the
+last piece to swap, and a small one.
+
+### 6.1 What "the next level" could mean for each step
+
+| Step         | Today                                          | Next level                                                                                                                                                                         |
+| :----------- | :--------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start        | A person starts every skill, one after another | **New orchestrator skill** (for example `pfb-run`): one command, one human checkpoint at the start (the brief) and one at the end (the merge)                                      |
+| Intake       | `pfb-issue` with its four readiness criteria   | Mostly unchanged; issues also state _how_ each acceptance criterion will be checked                                                                                                |
+| Implement    | `pfb-implement` or `pfb-spec-implement`        | Runs on to a finished branch without pausing between stages                                                                                                                        |
+| Review       | `pfb-review` fixes nothing, in a fresh session | **New review-and-fix loop**: a reviewer in a separate context finds problems, the implementer fixes them; capped at a few rounds, then it stops and hands over to a person         |
+| Verification | `just ci`, and `pfb-spec-review` reads code    | **New acceptance check**: a separate agent checks each criterion by running the software, not by reading the diff; per repository, golden-data checks the implementer can't edit   |
+| Learning     | `pfb-learning` when someone remembers          | Every run ends with suggested learnings for a person to accept or reject                                                                                                           |
+| Measurement  | None                                           | **New run report**: review rounds, findings, fixes, CI failures, later whether the pull request merged without rework; cost through `/cost` or Claude Code's OpenTelemetry metrics |
+
+The orchestrator chains the existing skills; it does not replace them. The
+reviewer and the verifier run in separate contexts, as `pfb-spec-review` already
+does, so a change is still never reviewed by the session that wrote it.
+
+The two additions with the most value are the **acceptance check**, which is
+what lets us trust a run nobody watched, and the **run report**, which tells us
+with numbers whether the setup is getting better.
+
+### 6.2 The question for the spike
+
+> Can one manually started run take an issue written with `pfb-issue` to a draft
+> pull request that merges without rework, and what does each step need for that
+> to happen?
+
+The first experiment needs no new code. Take about five real issues of different
+kinds from one repository and run the current skills by hand, in sequence. Each
+time a person has to step in, record why. Those reasons are the baseline, and
+they rank which steps to improve first.
+
+### 6.3 What this does not test
+
+Running headless: secrets in CI, untrusted input with no one watching, and cost
+at volume. The spike should say so explicitly, so that a Go verdict does not
+read as "ready for automatic triggers".
+
+## 7. Sources
 
 - [Simon Willison: StrongDM's software factory](https://simonwillison.net/2026/Feb/7/software-factory/)
 - [Simon Willison: The five levels (Dan Shapiro)](https://simonwillison.net/2026/Jan/28/the-five-levels/)
