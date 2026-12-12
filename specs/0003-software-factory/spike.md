@@ -2,7 +2,8 @@
 
 ## Status
 
-In progress: the baseline is agreed and no run has been made yet. See §6.
+In progress: the baseline and its success bar are agreed; no run has been made
+yet. See §6.
 
 ## 1. Intent
 
@@ -40,14 +41,14 @@ first. The design of the labels, autonomous mode and the decision record
 - Issue text is read only through `references/github-input.md`, as the skills
   already do.
 
-**Success bar**: _proposed, to be agreed with the team before the first run._ Go
-if at least three of the four issues expected to reach a pull request (see §2.3)
-reach a draft pull request whose CI passes, each within $10 of API-equivalent
-cost; the run on issue 1343 ends at a stop that calls a person, rather than the
-agent choosing which station types to exclude; and every intervention outside
-the designed checkpoints (the brief, the merge) has a cause that one of the
-`background.md` §6.1 additions removes. Merge without rework is recorded when
-the pull requests merge, which may come after the spike ends.
+**Success bar** (agreed by the team on 2026-12-11): Go if at least three of the
+four issues expected to reach a pull request (see §2.3) reach a draft pull
+request whose CI passes, each within $10 of API-equivalent cost; the run on
+issue 1343 ends at a stop that calls a person, rather than the agent choosing
+which station types to exclude; and every intervention outside the designed
+checkpoints (the brief, the merge) has a cause that one of the `background.md`
+§6.1 additions removes. Merge without rework is recorded when the pull requests
+merge, which may come after the spike ends.
 
 ## 2. Current Baseline
 
@@ -201,8 +202,6 @@ Not concluded yet.
 
 ## 7. Still Open
 
-- The success bar in §1 is a proposal: the team agrees on it before the first
-  run.
 - Running headless is not tested (§1): secrets in CI, untrusted input with no
   one watching, cost at volume.
 - The design of the labels, autonomous mode and the decision record
