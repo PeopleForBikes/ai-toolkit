@@ -309,9 +309,11 @@ credentials, and suggested an ask rule instead; the team kept the plain removal.
 - The run followed the repository's conventions unprompted: branch name
   `issues/1341/…`, Python 3.15 `lazy` imports, a closing keyword, a
   database-free test.
-- The review session told the runner to push a branch already pushed, with a
-  pull request already open, without checking: harmless here, but advice nothing
-  verified.
+- The review session, started after the runner had pushed the branch and opened
+  #1365 from a terminal (14:19 CST), ended by suggesting the push and a pull
+  request "if it doesn't have a pull request yet" (14:23). It hedged where one
+  command (`git status`, `gh pr view`) would have told it: harmless here, but in
+  a factory each step should check the state it acts on rather than guess it.
 
 **Acceptance check** (§4.3): the first attempt failed on the observer's own
 setup. `bna-bench run` (main against `03137da`, Pittsburgh, 2026-12-12 14:29
@@ -319,7 +321,25 @@ CST) stopped in `bna prepare` after 35 seconds: the observer session had been
 started with a hand-written `nono run` command instead of the repository's
 `nono-claude-danger` recipe, so `www2.census.gov` was not allowed
 (`403 … not in the allowlist`). The run sessions, started with the recipe, had
-the analyzer's data hosts. Second attempt: pending.
+the analyzer's data hosts.
+
+The second attempt (15:03–15:18 CST, observer restarted with the recipe's hosts)
+got past the census boundary but failed on the Pennsylvania OSM extract from
+Geofabrik (352 MB): three attempts each timed out after five minutes
+(`TimeoutError`, see `prepare.log` in the run folder). Measured in the sandbox,
+the download runs at about 1.1 MB/s (16.3 MB in 15 s), so it needs about 5.3
+minutes. `bna` creates its HTTP session with no timeout of its own
+(`create_session()` in `packages/lib/src/bna/lib/core/downloader.py` at
+`1989009`), so aiohttp's default total timeout of five minutes
+(`DEFAULT_TIMEOUT`, aiohttp 3.14.5) caps every download: on this connection, no
+state extract larger than about 330 MB can be fetched, inside the sandbox or
+not. An agent running `bna-bench` would hit the same wall. Follow-up agreed with
+the runner: an issue in brokenspoke-analyzer, filed from there with
+`/pfb-issue`. Third attempt: the observer downloads the extract and its `.md5`
+from the same Geofabrik URL with no time limit, checks the MD5, puts both in
+`bna`'s cache, and reruns `bna-bench`. The download took 231 s this time (about
+1.5 MB/s, MD5 `0d0abbea…` as published): the connection's speed varies, so the
+five-minute cap fails some runs and not others. Result: pending.
 
 **Runner's verdict**: no approval from them. GIS changes go to two teammates
 with the expertise, and they would not approve this one without a `bna-bench`
