@@ -427,7 +427,21 @@ drafted its summary comment for #1372 and asked whether to post it; the runner
 moved on without answering, and nothing reminded them. Four hours later, the
 observer noticed #1372 carried no review comment; the runner resumed the review
 session, which posted its draft unchanged (13:54 CST), after a `gh pr comment`
-permission prompt. The fix round has not run yet (pending, per §4.1).
+permission prompt.
+
+**Fix round 1** (resumed session `faa59406`, 13:57–14:05 CST, $1.86): asked to
+"fix the two findings in the review comment on #1372", the session committed
+`944b090` on #1372: `lanes.sql` takes the direction from `one_way_car` (the
+change run 2b had made on #1376, brought over), and the roundabout rule applies
+only when `oneway` is missing or blank. It then rebased #1376 onto it on its
+own, resolved the conflict, and with the narrower rule also fixed run 2b's
+finding (§5.3), testing the tagged cases in a rolled-back transaction. #1376 is
+now one commit, `e99bbdd`. Interventions: permission prompts for `git switch`,
+`git commit` (twice: the runner declined the first by mistake, then asked for a
+retry), `git rebase` and `git diff` with a variable; from a terminal, the push,
+the force push of #1376, both pull request descriptions (`gh pr edit`, handed
+over) and the 4.0.0 milestone on both, which the review had noted. Review round
+2: pending.
 
 **Interventions**: the brief (designed checkpoint); permission prompts for
 `git switch -c` and `git commit` (implementation), `gh issue create` twice and
@@ -467,7 +481,8 @@ first finding: `lanes.sql` now reads `one_way_car`.
 **Review**: one finding for the branch (a circular junction tagged
 `oneway=false` or `0` becomes one-way, the same line as run 2's second finding)
 and two older problems filed as #1378 and #1379; the review posted its summary
-on #1376 after the runner approved it. The fix round has not run yet.
+on #1376 after the runner approved it. Its fix came from run 2's fix round
+(§5.2), which rebased #1376; the second review of #1376 is pending.
 
 **Interventions**: the brief; permission prompts for `git switch -c` and
 `git add`, both because the command held a variable (`*$*` rules), and for
