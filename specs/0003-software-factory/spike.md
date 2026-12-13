@@ -519,10 +519,10 @@ forked code review $0.88): nothing left for the branch. Three findings: one
 already tracked, two older problems filed as #1380 and #1381 after six questions
 to the runner (how to record them, one issue or two, the scope and the matching
 rule of #1380, approving each text). Creating #1380 with its type failed on the
-token's scope and was retried without it, so #1380 still needs its type; the
-runner created #1381 from a terminal. Prompts: `gh issue create`,
-`gh pr comment`; the summary is on #1376. CI green on `e99bbdd` (7 pass, 1
-neutral).
+token's scope and was retried without it, so the runner set the type of #1380
+from a terminal; the runner created #1381 from a terminal. Prompts:
+`gh issue create`, `gh pr comment`; the summary is on #1376. CI green on
+`e99bbdd` (7 pass, 1 neutral).
 
 **Run 2b ends here**: a clean review after one fix round, which run 2's session
 made, for $6.97 in its own sessions ($4.40 + $2.57; the shared fix round is
