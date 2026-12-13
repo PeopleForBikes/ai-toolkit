@@ -402,7 +402,7 @@ skipped is the evidence they ask for.
 **Hands-on time**: about 10 minutes of the runner's own time, by their estimate,
 for 18 minutes of run.
 
-### 5.2 Run 2, issue 1344: a draft pull request with green CI, fix round pending
+### 5.2 Run 2, issue 1344: a clean review after one fix round, for $7.96
 
 **What ran** (2026-12-13, pfb-sdld 1.3.0, Opus 5.5 at effort high, sessions
 started with `just nono-claude-danger`): `/pfb-implement` in session `faa59406`,
@@ -441,7 +441,15 @@ now one commit, `e99bbdd`. Interventions: permission prompts for `git switch`,
 retry), `git rebase` and `git diff` with a variable; from a terminal, the push,
 the force push of #1376, both pull request descriptions (`gh pr edit`, handed
 over) and the 4.0.0 milestone on both, which the review had noted. Review round
-2: pending.
+2 (session `2cde3350`, 14:09–14:15 CST, $1.96, of which the forked code review
+$0.85): both findings fixed, nothing left for the branch; two new findings were
+already tracked by #1378 and #1379, so nothing was filed. One question (what to
+record) and a `gh pr comment` prompt; the summary is on #1372. CI green on
+`944b090` (7 pass, 1 neutral).
+
+**Run 2 ends here**: a draft pull request with green CI and a clean review after
+one fix round, for $7.96 in total ($4.14 + $1.86 + $1.96), under the $10 cap.
+Merge without rework waits for the GIS reviewers.
 
 **Interventions**: the brief (designed checkpoint); permission prompts for
 `git switch -c` and `git commit` (implementation), `gh issue create` twice and
