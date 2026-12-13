@@ -374,6 +374,10 @@ or a machine set aside for these checks. The team expects this to ease: version
 team's NoSQL spike and run every city in under 15 minutes (the team's target,
 not measured here).
 
+At the runner's request, the observer posted the check's results on #1365
+(2026-12-13), for the GIS reviewers: the pull request carried no data comparison
+of its own.
+
 **Runner's verdict**: no approval from them. GIS changes go to two teammates
 with the expertise, and they would not approve this one without a `bna-bench`
 comparison. Both points matter for the factory: the review of a scoring change
