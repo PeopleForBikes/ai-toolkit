@@ -424,8 +424,10 @@ untagged roundabouts; roundabouts tagged `oneway=false`, `0`, `reversible` or
 `alternating` are forced one-way) and three older problems. After the runner
 approved each text, the review filed them as issues #1373 and #1374. The review
 drafted its summary comment for #1372 and asked whether to post it; the runner
-moved on without answering, so #1372 carries no review comment, and the findings
-live only in the transcript. The fix round has not run yet (pending, per §4.1).
+moved on without answering, and nothing reminded them. Four hours later, the
+observer noticed #1372 carried no review comment; the runner resumed the review
+session, which posted its draft unchanged (13:54 CST), after a `gh pr comment`
+permission prompt. The fix round has not run yet (pending, per §4.1).
 
 **Interventions**: the brief (designed checkpoint); permission prompts for
 `git switch -c` and `git commit` (implementation), `gh issue create` twice and
