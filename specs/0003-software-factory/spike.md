@@ -369,7 +369,10 @@ Cost of the check: an independent acceptance check on the city where the bug was
 found took four hours of one machine and its database, which no run can use
 meanwhile, and needed the observer to work around a download limit twice (§5.1).
 A factory needs either a smaller city per issue that still reproduces the bug,
-or a machine set aside for these checks.
+or a machine set aside for these checks. The team expects this to ease: version
+5 of the analyzer, hoped for summer 2027, should bring in the outcome of the
+team's NoSQL spike and run every city in under 15 minutes (the team's target,
+not measured here).
 
 **Runner's verdict**: no approval from them. GIS changes go to two teammates
 with the expertise, and they would not approve this one without a `bna-bench`
