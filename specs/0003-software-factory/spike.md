@@ -243,6 +243,27 @@ acceptance check of `background.md` §6.1, in a separate context:
     `neighborhood_ways_intersections`, `neighborhood_connected_census_blocks`,
     `residential_speed_limit`, `mileage`).
 
+  **Expected for #1344 and #1373** (written 2026-12-13 from #1372's branch at
+  `944b090`, before the checks run). #1344 compares `main` with `944b090`; #1373
+  compares `944b090` with `e99bbdd` (#1376).
+
+  - A way is affected when the change sets its `one_way_car` or its lane counts
+    differently: for #1344, a `junction=roundabout` way with no or a blank
+    `oneway` tag (and, through `lanes.sql`, its lanes); for #1373, a
+    `junction=circular` way with no or a blank `oneway`, or a way tagged
+    `oneway=true`.
+  - In a city with no affected way, every file must be `SAME`.
+  - In a city with an affected way, these may differ, because `one_way_car` and
+    the lanes feed `bike_infra.sql` and the four stress scripts, and stress
+    feeds connectivity and every score: `neighborhood_ways` (one-way, lane,
+    bike-infrastructure and stress columns), `mileage` (bike infrastructure by
+    type), `neighborhood_connected_census_blocks`, `neighborhood_census_blocks`,
+    the `pop_*` columns of the destination tables, `neighborhood_score_inputs`
+    and `neighborhood_overall_scores`.
+  - Must be `SAME` everywhere: `neighborhood_boundary`,
+    `residential_speed_limit`, `neighborhood_ways_intersections`, and the
+    destination tables' rows, names and geometries.
+
 It records whether either check finds something the run's own review missed. It
 never commits to a run's branch. A person starts the database `bna-bench` runs
 against (`just compose-up`) before each check.
@@ -468,7 +489,7 @@ for `git switch -c` and `git commit`).
 
 **Acceptance check** (§4.3): pending, after the fix round.
 
-### 5.3 Run 2b, issue 1373 (extra): a stacked draft pull request, fix round pending
+### 5.3 Run 2b, issue 1373 (extra): stacked, clean after one fix round
 
 **What ran** (2026-12-13, same setup): `/pfb-implement` on #1373 "stack on
 issues/1344/roundabout-oneway (PR #1372)", as run 2's session suggested, in
@@ -491,7 +512,21 @@ first finding: `lanes.sql` now reads `one_way_car`.
 `oneway=false` or `0` becomes one-way, the same line as run 2's second finding)
 and two older problems filed as #1378 and #1379; the review posted its summary
 on #1376 after the runner approved it. Its fix came from run 2's fix round
-(§5.2), which rebased #1376; the second review of #1376 is pending.
+(§5.2), which rebased #1376; the second review of #1376 followed.
+
+**Review round 2** (session `f67850a4`, 14:17–14:26 CST, $2.57, of which the
+forked code review $0.88): nothing left for the branch. Three findings: one
+already tracked, two older problems filed as #1380 and #1381 after six questions
+to the runner (how to record them, one issue or two, the scope and the matching
+rule of #1380, approving each text). Creating #1380 with its type failed on the
+token's scope and was retried without it, so #1380 still needs its type; the
+runner created #1381 from a terminal. Prompts: `gh issue create`,
+`gh pr comment`; the summary is on #1376. CI green on `e99bbdd` (7 pass, 1
+neutral).
+
+**Run 2b ends here**: a clean review after one fix round, which run 2's session
+made, for $6.97 in its own sessions ($4.40 + $2.57; the shared fix round is
+counted in run 2).
 
 **Interventions**: the brief; permission prompts for `git switch -c` and
 `git add`, both because the command held a variable (`*$*` rules), and for
