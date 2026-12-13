@@ -147,6 +147,20 @@ updated `.claude/settings.local.json`; run 1 ran with the deny rule. Run 1's
 review was `/code-review high` on the branch; runs 2 to 5 use `/pfb-review` on
 the pull request, as planned.
 
+**Changes after run 2** (2026-12-13, decided by the team):
+
+- The human review of the spike's pull requests is postponed, so the experiment
+  is not held up; most GIS pull requests go to two teammates with GIS
+  experience. An unreviewed pull request never blocks the next step: dependent
+  work is stacked on its branch. Everything else runs as planned, including the
+  fix rounds: the review's findings for the branch go back to the implementing
+  session.
+- Issue #1373, filed by run 2's review, ran as an extra run (2b), stacked on run
+  2's branch. It is recorded but outside the success bar, which still counts the
+  four PR-expected issues of §2.3; #314, #360 and #1343 still run.
+- The acceptance checks of #1344 and #1373 use the XS and S cities instead of
+  Pittsburgh (§4.3).
+
 After each run, the runner sends the observer a short record of what the
 transcript does not hold:
 
@@ -205,7 +219,8 @@ acceptance check of `background.md` §6.1, in a separate context:
   | :---------- | :----------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
   | 314 and 360 | `integration/e2e-cities-XS.csv` and `e2e-cities-S.csv` (11 cities) | Every file `SAME`: the change must not touch any result                                                               |
   | 1341        | Pittsburgh, PA                                                     | Only the four destination tables (dentists, doctors, hospitals, pharmacies) and the scores that depend on them differ |
-  | 1344        | Pittsburgh, PA                                                     | Only the files that depend on the car one-way value differ                                                            |
+  | 1344        | XS and S (11 cities); was Pittsburgh, PA until 2026-12-13          | Only the files that depend on the car one-way value differ                                                            |
+  | 1373        | XS and S (11 cities), baseline #1372's branch                      | Only the files that depend on the car one-way value and the lane counts differ                                        |
 
   For an SQL fix, a `DIFFERS` outside the expected files means the fix changes
   more than the issue asks. The exact list of expected files is written here,
@@ -386,6 +401,83 @@ skipped is the evidence they ask for.
 
 **Hands-on time**: about 10 minutes of the runner's own time, by their estimate,
 for 18 minutes of run.
+
+### 5.2 Run 2, issue 1344: a draft pull request with green CI, fix round pending
+
+**What ran** (2026-12-13, pfb-sdld 1.3.0, Opus 5.5 at effort high, sessions
+started with `just nono-claude-danger`): `/pfb-implement` in session `faa59406`,
+09:37–10:03 CST; `/pfb-review` on draft #1372 in session `a1fc5195`,
+09:45–09:57, with a forked `/code-review high --include-pre-existing`. `main` at
+`4f93c82`, four dependency bumps ahead of run 1's.
+
+**Outcome**: draft #1372 (commit `0293dfd`), CI green (7 checks pass, 1
+neutral). Cost $4.14: implementation $1.89, review $2.25 (of which the forked
+code review $0.87). Runner's hands-on time: about 15 minutes, by their estimate,
+3 of them reading the brief and about 10 on the review's questions.
+
+**Data check**: with `.env` readable (§4.1), the session found the database on
+its own: it compared `one_way_car` on Pittsburgh before and after the change and
+tested edited tags inside a transaction. It did not run `bna-bench`.
+
+**Review**: two findings for the branch (`lanes.sql` still halves the lanes of
+untagged roundabouts; roundabouts tagged `oneway=false`, `0`, `reversible` or
+`alternating` are forced one-way) and three older problems. After the runner
+approved each text, the review filed them as issues #1373 and #1374. The review
+drafted its summary comment for #1372 and asked whether to post it; the runner
+moved on without answering, so #1372 carries no review comment, and the findings
+live only in the transcript. The fix round has not run yet (pending, per §4.1).
+
+**Interventions**: the brief (designed checkpoint); permission prompts for
+`git switch -c` and `git commit` (implementation), `gh issue create` twice and
+`gh issue edit` (review); the push and `gh pr create` from a terminal; asking
+the implementing session for the `/pfb-review` command (it handed over
+`/code-review high`, as in run 1) and starting the review session (relays); six
+questions from the review, on classifying findings and approving issues
+(designed: a person decides what is filed). Setting the issue type failed: the
+agent's token has `public_repo`, not `repo`; #1373 and #1374 still have no type.
+
+**Side effects**: after the run, the implementing session drafted two issues
+from the runner's record, which the runner filed: PeopleForBikes/ai-toolkit#26
+(hand over `/pfb-review` instead of `/code-review high`) and #27 (stop prompting
+for `git switch -c` and `git commit`).
+
+**Acceptance check** (§4.3): pending, after the fix round.
+
+### 5.3 Run 2b, issue 1373 (extra): a stacked draft pull request, fix round pending
+
+**What ran** (2026-12-13, same setup): `/pfb-implement` on #1373 "stack on
+issues/1344/roundabout-oneway (PR #1372)", as run 2's session suggested, in
+session `eb57b9f9`, 13:09–13:42 CST; `/pfb-review` on draft #1376 in session
+`55642ead`, 13:21–13:39.
+
+**Outcome**: draft #1376 (commit `2708af6`) on #1372's branch, CI green (7 pass,
+1 neutral). Cost $4.40: implementation $1.29, review $3.11 (of which the forked
+code review $0.98). Runner's hands-on time: about 15 minutes, by their estimate.
+GitHub does not link `Closes #1373` while the pull request targets another
+branch than `main`; it will once #1372 merges and #1376 is retargeted.
+
+**Data check**: as in run 2, on the database: no row of Pittsburgh changes (it
+has no circular junctions or `oneway=true` ways, and its three untagged
+roundabouts have no `lanes` tag), and ten ways with edited tags, rolled back
+afterwards, meet every acceptance criterion. Along the way it fixed run 2's
+first finding: `lanes.sql` now reads `one_way_car`.
+
+**Review**: one finding for the branch (a circular junction tagged
+`oneway=false` or `0` becomes one-way, the same line as run 2's second finding)
+and two older problems filed as #1378 and #1379; the review posted its summary
+on #1376 after the runner approved it. The fix round has not run yet.
+
+**Interventions**: the brief; permission prompts for `git switch -c` and
+`git add`, both because the command held a variable (`*$*` rules), and for
+`git diff` after a `perl` edit (quoted text); the push and `gh pr create` from a
+terminal; starting the review session; the review's questions, including the
+approach for #1378; `gh issue create` twice, `gh issue edit`, `gh pr comment`;
+setting the type of #1378 and #1379 from a terminal.
+
+**What the two runs show**: the review's findings feed the next issues, and
+stacking lets them move before anyone reviews; but the two branches now overlap
+(`one_way.sql:19` and `lanes.sql` change in both), so a fix round on #1372 will
+need #1376 rebased.
 
 ## 6. Conclusion & Recommendation
 
