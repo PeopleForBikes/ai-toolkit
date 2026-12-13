@@ -487,7 +487,18 @@ from the runner's record, which the runner filed: PeopleForBikes/ai-toolkit#26
 (hand over `/pfb-review` instead of `/code-review high`) and #27 (stop prompting
 for `git switch -c` and `git commit`).
 
-**Acceptance check** (§4.3): pending, after the fix round.
+**Acceptance check** (§4.3, 2026-12-13 14:28–14:58 CST, 30 minutes): **passed**.
+`bna-bench run 944b090 --baseline 4f93c82 --cities` the 11 XS and S cities (run
+folder `20261213-202817-4f93c82-944b090`): 6 cities `SAME` in every file, 5
+`DIFFERS` (Orange, Ancienne-Lorette, Rehoboth Beach, Cañon City, San Juan),
+every difference within the expected list, checked by a script over
+`report.json`. In `neighborhood_ways` only one-way, lane and stress columns
+change (in Orange, 359 segments go from no `one_way_car` to `ft`); the
+destination tables change only in their `pop_*` columns; boundary, speed limit
+and intersections are `SAME` everywhere. The overall score moves only in Orange
+(38.11 → 38.13). The report does not show which cities have untagged
+roundabouts, so "SAME where none" is checked only in the sense that every change
+starts from segments turned one-way.
 
 ### 5.3 Run 2b, issue 1373 (extra): stacked, clean after one fix round
 
@@ -523,6 +534,14 @@ token's scope and was retried without it, so the runner set the type of #1380
 from a terminal; the runner created #1381 from a terminal. Prompts:
 `gh issue create`, `gh pr comment`; the summary is on #1376. CI green on
 `e99bbdd` (7 pass, 1 neutral).
+
+**Acceptance check** (§4.3, 14:58–15:24 CST, 26 minutes): **passed**, with a
+limit. `bna-bench run e99bbdd --baseline 944b090` on the same 11 cities (run
+folder `20261213-205822-944b090-e99bbdd`): all 11 `SAME`. That is the expected
+result for cities with no circular junction and no `oneway=true` way, and none
+of the 11 seems to have one; but it means the comparison shows only that the
+change harms nothing here: the fix itself rests on the session's tagged-case
+tests, not on real data.
 
 **Run 2b ends here**: a clean review after one fix round, which run 2's session
 made, for $6.97 in its own sessions ($4.40 + $2.57; the shared fix round is
