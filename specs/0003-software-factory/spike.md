@@ -560,6 +560,81 @@ stacking lets them move before anyone reviews; but the two branches now overlap
 (`one_way.sql:19` and `lanes.sql` change in both), so a fix round on #1372 will
 need #1376 rebased.
 
+### 5.4 Run 3, issue 314: green CI and a review with nits only, for $7.54
+
+**What ran** (2026-12-13, same setup): `/pfb-implement` on #314 in session
+`85738847`, 16:15–16:29 CST; `/pfb-review` on draft #1382 in session `14e4adca`,
+16:28–17:17, with a forked `/code-review high --include-pre-existing`. `main` at
+`5f1b585`, two commits ahead of run 2's (speed limit handling, #1354 and #1360).
+
+**Brief**: #314 predates `pfb-issue` and leaves the behavior partly open (§2.3).
+The session stopped before writing code with four questions: how to show the
+error (through the logger), whether to hint at the full trace (yes), which
+console scripts (`bna` only, plus an issue to extend it to every CLI tool if it
+works) and which exit code (keep 1). The runner then read and approved the
+brief, in 3 to 4 minutes.
+
+**Outcome**: draft #1382 (commit `1c88f10`): a `main()` wrapper logs one escaped
+`Type: message` line with a hint to rerun with `-vv`, and lets the trace through
+at DEBUG or TRACE. Cost $1.43. The runner created the follow-up issue they had
+asked for from a terminal, from the session's draft: #1383, "Hide stack traces
+in every CLI tool unless debugging".
+
+**Review**: two findings for the branch (the one-line error goes to stdout,
+because the Rich log handler uses Rich's default console; CI, bna-bench's
+pipeline and the Docker entrypoint run without `-vv`, so a failure there loses
+its trace) and three older problems, filed as #1384, #1385 and #1386 (milestone
+4.0.0, type set by the runner from a terminal) after six questions: how to
+handle each finding, how to scope the `cache clean` issue, which `--version`
+output to require, which milestone. The runner spent about 5 minutes reading the
+three issues. The review proposed, and the runner approved, `size/XS` and
+`size/S` labels on the three issues; in this repository, size labels belong to
+pull requests only. `.github/labels.yml` says so in a YAML comment, but the
+skills read labels with `gh label list`, which returns only names and
+descriptions, and the descriptions ("Extra small (0-9 lines of changes)") do not
+say it. The summary is on #1382 after a `gh pr comment` prompt.
+
+**Fix round 1, in the review session** (17:13–17:17 CST): by a slip, the runner
+asked the review session, not the implementing one, to fix the two findings. The
+session warned that the fix would need a review in a fresh session, asked two
+questions (all logs to stderr; add `-vv` to the callers), and committed
+`b7ae7b0`: the handler writes to stderr, and the e2e workflow's `bna` steps and
+bna-bench's logged runs pass `-vv` (its timed runs do not, so DEBUG logging is
+not timed). It checked that the stderr tests fail without the fix and that
+`just ci` passes. It also stated that the documented Docker examples already
+pass `-vv`, which they do not. The runner pushed and replaced the description
+(`gh pr edit`, handed over) from a terminal. The review session's cost, fix
+included: $3.84, of which the forked code review $1.15.
+
+**Review round 2** (session `a156b5e4`, 17:20–17:28 CST, $2.18, of which the
+forked code review $1.25): both findings fixed. The only `/code-review` finding
+was already #1385; two nits for the branch went into the summary: the numpydoc
+`Raises` section in `main()`'s docstring, and the description's wrong claim
+about the Docker examples, made by the fixing session. One question, a brief
+read in about 2 minutes, a `gh pr comment` prompt. CI green on `b7ae7b0` (7
+pass, 1 neutral).
+
+**Run 3 ends here**, by the runner's decision, with the two nits left open: a
+draft pull request with green CI, for $7.54 in total ($1.43 + $3.84 + $2.18),
+under the $10 cap. Runner's hands-on time: 30 to 40 minutes, by their estimate,
+mostly reading ("there was a lot to review"). Their verdict on merging: not
+sure; it would need the careful review and tests the team postponed (§4.1).
+
+**Interventions**: the four questions on the brief (the issue left them open:
+the gap `pfb-issue` closes) and the brief itself (designed); permission prompts
+for `git switch -c` (a compound command starting with `git status`) and
+`git commit` in the implementing session, `gh issue create`, `gh pr comment`
+twice and `git commit` in the review sessions; from a terminal, the push twice,
+`gh pr create`, `gh issue create` for #1383, the types of #1384 to #1386 and
+`gh pr edit`; starting both review sessions; nine questions from the reviews
+(designed: a person decides what is filed and how a finding is fixed). The slip
+that sent the fixes to the review session is a relay a person got wrong: a
+driver that routes findings back to the implementing session removes it.
+
+**Acceptance check** (§4.3): running, `bna-bench run b7ae7b0 --baseline 5f1b585`
+on the 11 XS and S cities, from a checkout of `main` so that the branch's own
+change to bna-bench's pipeline is not the one checking it.
+
 ## 6. Conclusion & Recommendation
 
 Not concluded yet.
