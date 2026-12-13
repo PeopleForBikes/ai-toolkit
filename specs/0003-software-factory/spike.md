@@ -339,7 +339,37 @@ the runner: an issue in brokenspoke-analyzer, filed from there with
 from the same Geofabrik URL with no time limit, checks the MD5, puts both in
 `bna`'s cache, and reruns `bna-bench`. The download took 231 s this time (about
 1.5 MB/s, MD5 `0d0abbea…` as published): the connection's speed varies, so the
-five-minute cap fails some runs and not others. Result: pending.
+five-minute cap fails some runs and not others.
+
+Third attempt, 15:27–19:21 CST (3 h 54 min, the database busy throughout, run
+folder `20261212-212750-1989009-03137da`): **passed**. Command:
+
+```sh
+bna-bench run issues/1341/destination-double-count \
+  'united states' pittsburgh pennsylvania 4261000 --baseline main
+```
+
+- `bna-bench`: 4 files differ, 18 `SAME`, all within the expected list (§4.3):
+  `neighborhood_pharmacies` (30 rows, 29 on the branch: the CVS node 5554026990
+  removed), `neighborhood_census_blocks` (only the pharmacy columns and the
+  scores derived from them: `pharmacies_high_stress` in 451 blocks,
+  `pharmacies_low_stress` in 104, `pharmacies_score`, `core_services_score` and
+  `overall_score` in 11), `neighborhood_score_inputs` (5 rows) and
+  `neighborhood_overall_scores` (`core_services` 23.40 → 23.39,
+  `core_services_pharmacies` 19.90 → 19.88; overall score unchanged). Dentists,
+  doctors and hospitals are `SAME`: Pittsburgh has no such duplicate for them.
+- The issue's checks, in PostGIS on the branch's tables
+  (`neighborhood_pharmacies`, `_dentists`, `_doctors` and `_hospitals` in the
+  `generated` schema): node 5554026990 appears in no row, and its location falls
+  in exactly one row, the CVS polygon (`id` 6), so it is counted once; no row's
+  point lies inside another row's polygon in any of the four tables (0 pairs
+  each).
+
+Cost of the check: an independent acceptance check on the city where the bug was
+found took four hours of one machine and its database, which no run can use
+meanwhile, and needed the observer to work around a download limit twice (§5.1).
+A factory needs either a smaller city per issue that still reproduces the bug,
+or a machine set aside for these checks.
 
 **Runner's verdict**: no approval from them. GIS changes go to two teammates
 with the expertise, and they would not approve this one without a `bna-bench`
