@@ -498,7 +498,8 @@ destination tables change only in their `pop_*` columns; boundary, speed limit
 and intersections are `SAME` everywhere. The overall score moves only in Orange
 (38.11 → 38.13). The report does not show which cities have untagged
 roundabouts, so "SAME where none" is checked only in the sense that every change
-starts from segments turned one-way.
+starts from segments turned one-way. At the runner's request, the observer
+posted the results on #1372 and #1376 for the GIS reviewers.
 
 ### 5.3 Run 2b, issue 1373 (extra): stacked, clean after one fix round
 
