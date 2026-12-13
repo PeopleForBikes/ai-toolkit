@@ -444,8 +444,9 @@ over) and the 4.0.0 milestone on both, which the review had noted. Review round
 2 (session `2cde3350`, 14:09–14:15 CST, $1.96, of which the forked code review
 $0.85): both findings fixed, nothing left for the branch; two new findings were
 already tracked by #1378 and #1379, so nothing was filed. One question (what to
-record) and a `gh pr comment` prompt; the summary is on #1372. CI green on
-`944b090` (7 pass, 1 neutral).
+record) and a `gh pr comment` prompt; the summary is on #1372. Runner's hands-on
+time for this review: more than 30 minutes, by their estimate, for a six-minute
+session. CI green on `944b090` (7 pass, 1 neutral).
 
 **Run 2 ends here**: a draft pull request with green CI and a clean review after
 one fix round, for $7.96 in total ($4.14 + $1.86 + $1.96), under the $10 cap.
