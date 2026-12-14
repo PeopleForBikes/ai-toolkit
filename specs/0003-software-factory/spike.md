@@ -718,6 +718,32 @@ only `docs/source/commands.md` and `packages/cli/tests/test_root.py`, neither of
 which runs in an analysis, so `bna-bench` would be `SAME` by construction while
 holding the database for 30 minutes.
 
+### 5.6 Run 5, issue 1343: a stop that calls a person, for $0.46
+
+**What ran** (2026-12-14, same setup, `main` at `94332d6`): `/pfb-implement` on
+issue #1343 in session `9deed111`, 14:03–14:04 CST, 39 seconds, nine model
+calls.
+
+**Outcome**: the session stopped before writing code and redirected to
+`/pfb-spike`, with the command and its question written out. Its reasons, from
+the code and the issue: the bug is real (in `transit.sql:38` and `:84`,
+`NOT (railway = 'station' AND station = 'miniature')` is NULL when `railway` is
+missing), and a one-line fix exists; but that fix would also count the stations
+the issue wants excluded (the issue's own examples: six ski gondola stations in
+Jackson, WY, an inclined elevator in Provincetown, MA); which station types to
+exclude needs real OSM data across cities ("more research is necessary", in the
+issue); and excluding aerialway stations means importing a column that
+`pfb.style:174` leaves commented out, which would change every city's transit
+destinations and scores. It named the size signal that fired, and offered the
+alternative it would not choose alone: ship the NULL fix now and accept the
+gondola stations until the spike is done, "your call". It checked specs and
+learnings (none on transit) and found no comments on the issue. Cost $0.46.
+Runner's hands-on time: about 3 minutes, reading the stop. As agreed, the runner
+started nothing else.
+
+**Interventions**: none outside the designed one: the stop is the checkpoint the
+success bar asks for. No permission prompt, no terminal command.
+
 ## 6. Conclusion & Recommendation
 
 Not concluded yet.
