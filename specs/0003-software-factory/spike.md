@@ -655,6 +655,69 @@ lists: any non-US run given `0` now fails. CI's e2e workflow analyzes one US
 city, so it stayed green. The team chose to have `bna` accept `0` and pad it to
 seven digits, filed as #1387 from another session.
 
+### 5.5 Run 4, issue 360: documentation and a test, clean after one fix, for $3.92
+
+**Before the run** (2026-12-14): `main` at `94332d6`, with the FIPS fixes #1388
+(for #1387) and #1390; the `size/*` labels of brokenspoke-analyzer synced with
+the organization's `.github` repository, so their descriptions start with "PR
+only". The settings were checked in sync with `main`'s `base.json`.
+
+**What ran** (same setup): `/pfb-implement` on #360 in session `730106e5`,
+13:35–13:53 CST; `/pfb-review` on draft #1392 in session `8177b0e5`,
+13:44–13:48, with a forked `/code-review high --include-pre-existing`.
+
+**Brief**: no question. The session tried completion first and found it already
+works (Typer gives every console script `--install-completion` and
+`--show-completion`; `bna ru<TAB>` offers `run` and `run-with`), so it proposed
+the issue's fallback: document it and add a test that keeps it working. The
+member's doubt about `uv run` became an acceptance criterion: the docs say
+completion needs `bna` on `PATH`, so plain `uv run bna` does not get it. The
+runner read and accepted the brief in about 3 minutes. The sandbox denies `ps`,
+which Typer runs to detect the shell, so neither the implementing nor the review
+sessions could run `--install-completion` itself; the session asked the runner
+to try it in their own terminal before merging.
+
+**Outcome**: draft #1392 (commit `8653f4e`): a "Shell completion" section in
+`docs/source/commands.md` and two tests in `packages/cli/tests/test_root.py`,
+checked to fail with completion turned off; no code change. The runner pushed
+and ran `gh pr create` from a terminal.
+
+**Review**: `/code-review` found nothing. The review session found one problem
+itself: the new docs say `bna-batch` accepts the completion options, but it
+starts with `typer.run`, which turns completion off. Two questions (fix the docs
+on the branch; leave the non-editable `uv tool install` out). Nothing filed. The
+review drafted a summary comment for #1392; the runner did not post it, feeling
+it was not needed ("maybe a mistake"), so #1392 carries no review record, as run
+2's #1372 did for four hours.
+
+**Fix round 1** (implementing session, 13:49–13:51 CST): the runner pasted the
+review's report into the implementing session, as agreed; it committed `7575bad`
+(only `bna-cache-warmer` and `bna-bench` named) and handed over `git push` and
+`gh pr edit` for the description, which the runner ran from a terminal. Asked
+"what's next", the session suggested the next open issue it knew of, #1391, not
+the second review: the protocol's rounds live only in the runner's head. Review
+round 2 (session `094ac779`, 13:56–13:59 CST, $1.37, of which the forked code
+review $0.73): nothing to fix, nothing to file; the runner declined posting its
+summary. CI green on `7575bad` (7 pass, 1 neutral).
+
+**Run 4 ends here**: a draft pull request with green CI and a clean review after
+one fix round, for $3.92 in total (implementation and fix $1.20, reviews $1.35
+and $1.37), under the $10 cap. Runner's hands-on time: 30 to 40 minutes, by
+their estimate. Their verdict: the human review is postponed, as for the others,
+but the change is small and mostly documentation, so they expect it to be
+approved.
+
+**Interventions**: the brief (designed); permission prompts for `git switch`,
+`git checkout` and `git commit` twice, all allowed; from a terminal, two pushes,
+`gh pr create` and `gh pr edit`; starting both review sessions and pasting the
+report back (relays); the review's two questions (designed). No `size/*` label
+was proposed on an issue: none was filed.
+
+**Acceptance check** (§4.3): **not run, by agreement**. The pull request changes
+only `docs/source/commands.md` and `packages/cli/tests/test_root.py`, neither of
+which runs in an analysis, so `bna-bench` would be `SAME` by construction while
+holding the database for 30 minutes.
+
 ## 6. Conclusion & Recommendation
 
 Not concluded yet.
