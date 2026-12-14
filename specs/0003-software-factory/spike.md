@@ -631,9 +631,22 @@ twice and `git commit` in the review sessions; from a terminal, the push twice,
 that sent the fixes to the review session is a relay a person got wrong: a
 driver that routes findings back to the implementing session removes it.
 
-**Acceptance check** (§4.3): running, `bna-bench run b7ae7b0 --baseline 5f1b585`
-on the 11 XS and S cities, from a checkout of `main` so that the branch's own
-change to bna-bench's pipeline is not the one checking it.
+**Acceptance check** (§4.3, 17:37–18:03 CST, 26 minutes): **passed on 9 of 11
+cities; 2 not compared, because `main` itself fails on them**.
+`bna-bench run b7ae7b0 --baseline 5f1b585` on the 11 XS and S cities (run folder
+`20261213-233727-5f1b585-b7ae7b0`), from a checkout of `main` so that the
+branch's own change to bna-bench's pipeline is not the one checking it: the 9 US
+cities are `SAME` in every file, as expected. Orange and Ancienne-Lorette, the
+two non-US cities, fail in the baseline's import, before the candidate runs,
+with a `ValueError`: both `state_speed` and `city_speed` are NULL in the
+`residential_speed_limit` table. The check that raises it,
+`retrieve_default_speed_limit` in `ingestor.py`, came with #1354 ("Simplify
+default speed limit retrieval and handling"), merged into `main` at 15:38 CST
+the same day: a city without US state or city speed limits now stops the import.
+Both cities ran through on `4f93c82` in run 2's check. CI's e2e workflow
+analyzes one US city, so it stayed green. The regression is on `main`, not in
+the pull request; but it shows the acceptance check catching what CI does not,
+and it would hold up every branch made from this `main`.
 
 ## 6. Conclusion & Recommendation
 
