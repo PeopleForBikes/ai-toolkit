@@ -631,22 +631,23 @@ twice and `git commit` in the review sessions; from a terminal, the push twice,
 that sent the fixes to the review session is a relay a person got wrong: a
 driver that routes findings back to the implementing session removes it.
 
-**Acceptance check** (§4.3, 17:37–18:03 CST, 26 minutes): **passed on 9 of 11
-cities; 2 not compared, because `main` itself fails on them**.
-`bna-bench run b7ae7b0 --baseline 5f1b585` on the 11 XS and S cities (run folder
-`20261213-233727-5f1b585-b7ae7b0`), from a checkout of `main` so that the
-branch's own change to bna-bench's pipeline is not the one checking it: the 9 US
-cities are `SAME` in every file, as expected. Orange and Ancienne-Lorette, the
-two non-US cities, fail in the baseline's import, before the candidate runs,
-with a `ValueError`: both `state_speed` and `city_speed` are NULL in the
-`residential_speed_limit` table. The check that raises it,
-`retrieve_default_speed_limit` in `ingestor.py`, came with #1354 ("Simplify
-default speed limit retrieval and handling"), merged into `main` at 15:38 CST
-the same day: a city without US state or city speed limits now stops the import.
-Both cities ran through on `4f93c82` in run 2's check. CI's e2e workflow
-analyzes one US city, so it stayed green. The regression is on `main`, not in
-the pull request; but it shows the acceptance check catching what CI does not,
-and it would hold up every branch made from this `main`.
+**Acceptance check** (§4.3, 2026-12-13): **passed**, all 11 cities `SAME`, after
+a false alarm. `bna-bench run b7ae7b0 --baseline 5f1b585` on the 11 XS and S
+cities (17:37–18:03 CST, run folder `20261213-233727-5f1b585-b7ae7b0`), from a
+checkout of `main` so that the branch's own change to bna-bench's pipeline is
+not the one checking it: the 9 US cities are `SAME` in every file. Orange and
+Ancienne-Lorette, the two non-US cities, fail in the baseline's import, before
+the candidate runs, with a `ValueError`: both `state_speed` and `city_speed` are
+NULL in the `residential_speed_limit` table. The observer first reported this as
+a regression on `main` from #1354, which added the check that raises the error,
+and posted that on #1382. It is not: #1360, merged five minutes before, changed
+the FIPS code of non-US cities from `0` to `0000000`, while the e2e city lists
+that bna-bench reads still pass `0`, so the speed limit lookup finds nothing,
+and since #1354 that stops the import instead of storing NULL. Rerun with
+`0000000` (18:11–18:13 CST, one city each, run folders `20261214-001108-…` and
+`20261214-001203-…`), both cities are `SAME`. What remains is a mismatch between
+`main` and its own city lists: any non-US run given `0` now fails. CI's e2e
+workflow analyzes one US city, so it stayed green.
 
 ## 6. Conclusion & Recommendation
 
