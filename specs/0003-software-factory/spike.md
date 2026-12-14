@@ -592,7 +592,10 @@ three issues. The review proposed, and the runner approved, `size/XS` and
 pull requests only. `.github/labels.yml` says so in a YAML comment, but the
 skills read labels with `gh label list`, which returns only names and
 descriptions, and the descriptions ("Extra small (0-9 lines of changes)") do not
-say it. The summary is on #1382 after a `gh pr comment` prompt.
+say it. The team decided to add "PR only" to them; the labels come from the
+organization's `.github` repository, so the fix starts there, then the file and
+the labels are synced into brokenspoke-analyzer. The summary is on #1382 after a
+`gh pr comment` prompt.
 
 **Fix round 1, in the review session** (17:13–17:17 CST): by a slip, the runner
 asked the review session, not the implementing one, to fix the two findings. The
@@ -649,7 +652,8 @@ stops the import instead of storing NULL. Rerun with `0000000` (18:11–18:13 CS
 one city each, run folders `20261214-001108-…` and `20261214-001203-…`), both
 cities are `SAME`. What remains is a mismatch between `main` and its own city
 lists: any non-US run given `0` now fails. CI's e2e workflow analyzes one US
-city, so it stayed green.
+city, so it stayed green. The team chose to have `bna` accept `0` and pad it to
+seven digits, filed as #1387 from another session.
 
 ## 6. Conclusion & Recommendation
 
