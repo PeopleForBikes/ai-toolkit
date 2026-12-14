@@ -640,14 +640,16 @@ Ancienne-Lorette, the two non-US cities, fail in the baseline's import, before
 the candidate runs, with a `ValueError`: both `state_speed` and `city_speed` are
 NULL in the `residential_speed_limit` table. The observer first reported this as
 a regression on `main` from #1354, which added the check that raises the error,
-and posted that on #1382. It is not: #1360, merged five minutes before, changed
-the FIPS code of non-US cities from `0` to `0000000`, while the e2e city lists
-that bna-bench reads still pass `0`, so the speed limit lookup finds nothing,
-and since #1354 that stops the import instead of storing NULL. Rerun with
-`0000000` (18:11–18:13 CST, one city each, run folders `20261214-001108-…` and
-`20261214-001203-…`), both cities are `SAME`. What remains is a mismatch between
-`main` and its own city lists: any non-US run given `0` now fails. CI's e2e
-workflow analyzes one US city, so it stayed green.
+and posted that on #1382, then corrected the comment (the runner edited it from
+a terminal: the sandbox's token got a 401 on editing a comment). It is not: pull
+request #1360, merged five minutes before, changed the FIPS code of non-US
+cities from `0` to `0000000`, while the e2e city lists that bna-bench reads
+still pass `0`, so the speed limit lookup finds nothing, and since #1354 that
+stops the import instead of storing NULL. Rerun with `0000000` (18:11–18:13 CST,
+one city each, run folders `20261214-001108-…` and `20261214-001203-…`), both
+cities are `SAME`. What remains is a mismatch between `main` and its own city
+lists: any non-US run given `0` now fails. CI's e2e workflow analyzes one US
+city, so it stayed green.
 
 ## 6. Conclusion & Recommendation
 
