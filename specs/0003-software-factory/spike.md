@@ -181,7 +181,7 @@ transcript does not hold:
 ### 4.2 What is measured
 
 From each session's transcript, read by the observer session (this one) under
-`~/.claude/projects/-Users-rgreinhofer-projects-PeopleForBikes-brokenspoke-analyzer/`:
+`~/.claude/projects/<the checkout's project folder>/`:
 
 - **Interventions**: every message from the runner after the opening command,
   classified as one of: _designed checkpoint_ (brief, pull request, merge),
