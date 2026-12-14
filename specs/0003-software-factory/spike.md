@@ -2,8 +2,10 @@
 
 ## Status
 
-In progress: the baseline and its success bar are agreed; no run has been made
-yet. See §6.
+Conditional Go (2026-12-14): one manually started run reaches a CI-green draft
+pull request on every issue expected to, and stops for a person where it should;
+the factory is worth building once the permissions it keeps tripping on are
+loosened. See §6.
 
 ## 1. Intent
 
@@ -746,22 +748,100 @@ success bar asks for. No permission prompt, no terminal command.
 
 ## 6. Conclusion & Recommendation
 
-Not concluded yet.
+**Verdict: Conditional Go.** Build the factory in the order of `background.md`
+§7.2, on the conditions in §6.3.
+
+### 6.1 The answer
+
+One manually started run took each of the four issues expected to reach a pull
+request to a draft with green CI, within the $10 cap: #1341 ($2.28, §5.1), #1344
+($7.96, §5.2), #314 ($7.54, §5.4) and #360 ($3.92, §5.5); the extra run on #1373
+cost $6.97 (§5.3). On #1343, the run stopped in 39 seconds and handed the choice
+of station types to a person (§5.6). Every review found something real, every
+branch came back clean after one fix round, and every acceptance check passed
+(§5.1 to §5.4). Whether the pull requests merge without rework is not known yet:
+the team postponed their human review (§4.1, §7). In all, the six runs cost
+$29.13 of API-equivalent usage, and the runner spent 3 to 40 minutes on each,
+most of it reading reviews and the issues they filed.
+
+### 6.2 What each step needs
+
+- **Intake**: issues written with `pfb-issue` went through the brief with no
+  question (#1341, #1344, #1373). The older #314 took four questions before
+  code; #360 none, because the session could test the open point itself. The
+  brief took the runner 3 to 4 minutes each time.
+- **Implement**: works as is, but needs the analysis database (reading `.env`,
+  allowed since PeopleForBikes/ai-toolkit#25) to check its change on data, and
+  hands over `/code-review high` instead of `/pfb-review` (ai-toolkit#26).
+- **Review**: catches what `/code-review` misses (the `bna-batch` docs in run 4,
+  stdout in run 3) and turns older problems into issues (#1373 to #1386). It
+  needs a driver: every relay between sessions was a chance to slip, and did
+  (§6.3).
+- **Verification**: CI is not enough. Its e2e workflow analyzes one US city, so
+  it stays green on changes that alter results; `bna-bench` on the XS and S
+  cities took 26 to 30 minutes and found what CI could not (the FIPS mismatch,
+  §5.4). Pittsburgh alone took 3 hours 54 minutes (§5.1), too long for every run
+  until the v5 target of 15 minutes per city.
+- **Publication**: pushes, `gh pr create` and issue types went through the
+  runner's terminal: the sandbox refuses SSH, and the agent's token has
+  `public_repo`, not `repo`.
+
+### 6.3 The success bar, with the team's answers
+
+1. At least three of the four pull requests: **met**, four of four.
+2. Issue 1343 ends at a stop that calls a person: **met**.
+3. Every intervention outside the designed checkpoints has a cause a
+   `background.md` §6.1 addition removes: **met under conditions**. The team
+   decided (2026-12-14) that in manual mode the reviews' questions and the push
+   are designed checkpoints; in autonomous mode the review-and-fix loop should
+   reduce the questions, and lifting the push restriction is debated, perhaps
+   allowed once at the very end of a run. The rest:
+   - **relays** (starting each skill and review, carrying findings back, run 3's
+     slip, the review summaries left unposted in runs 2 and 4, the implementing
+     session suggesting another issue instead of the second review): removed by
+     the orchestrator and the review-and-fix loop;
+   - **the acceptance checks**, run and posted by the observer: removed by the
+     acceptance check;
+   - **permission prompts** (`git switch -c`, `git commit`, `git add` with a
+     variable, `gh issue create`, `gh issue edit`, `gh pr comment`) and **the
+     token's scope**: no §6.1 addition removes them. The team accepts loosening
+     the permissions, which is the condition of this verdict.
 
 ## 7. Still Open
 
-- Whether pushing from a terminal is a designed checkpoint. The sandbox refuses
-  pushes on purpose, so this intervention is a security choice rather than a gap
-  that a §6.1 addition removes; the success bar needs the team's answer.
-
-- Running headless is not tested (§1): secrets in CI, untrusted input with no
-  one watching, cost at volume.
-- The design of the labels, autonomous mode and the decision record
-  (`background.md` §7) follows the baseline.
+- Merge without rework: #1365, #1372, #1376, #1382 and #1392 wait for their
+  human review (most go to the two GIS teammates), after the spike ends.
+- The push in autonomous mode: allowed, or allowed once at the end of a run.
+- Which permissions to loosen, and how far, without loosening the security rules
+  they enforce (`CLAUDE.md`, Security).
 - Whether the agent's token can label pull requests, and not only issues
-  (`background.md` §7.3).
-- Merge without rework may only be known after the spike ends (§4.2).
+  (`background.md` §7.3): no run labeled one.
+- Running headless is not tested (§1): secrets in CI, untrusted input with no
+  one watching, cost at volume. This verdict is not "ready for automatic
+  triggers".
+- How long an acceptance check may take: 26 to 30 minutes on the XS and S cities
+  today, against the v5 target of 15 minutes per city.
 
 ## 8. Remaining Work
 
-Not concluded yet.
+In priority order:
+
+1. **Loosen the permissions** the runs tripped on: ai-toolkit#27
+   (`git switch -c`, `git commit`), then `git add` with a variable,
+   `gh issue create`, `gh issue edit` and `gh pr comment`; and a token that can
+   set issue types. Each change goes through `claude/settings/base.json` or
+   `SECURITY.md`, as a security-sensitive change.
+2. **Fix the hand-over**: ai-toolkit#26 (`pfb-implement` names `/pfb-review`).
+3. **Set up the other repositories**: create the `ai/*` and `review/*` labels
+   (`background.md` §7.3) in the organization's `.github` repository, sync
+   `labels.yml` into each repository and the labels after it, as was done for
+   the `size/*` descriptions; confirm the token can label a pull request.
+4. **Build in the order of `background.md` §7.2**, each step useful by hand:
+   autonomous mode and the decision record in `pfb-implement`; the run report;
+   the acceptance check (per repository; `bna-bench` on the XS and S cities for
+   brokenspoke-analyzer); the review-and-fix loop, which posts its summary and
+   routes the findings to the implementing session, capped at three rounds; the
+   orchestrator.
+5. **In brokenspoke-analyzer**: file the 5-minute download cap (§5.1), and
+   consider a non-US city in the e2e workflow.
+6. **Record merge without rework** for the five pull requests once reviewed.
