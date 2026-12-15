@@ -836,9 +836,12 @@ In priority order:
    (`background.md` §7.3, plus `ai/assisted` for work a person did with an
    agent, `ai/authored` on issues too, and `review/self` renamed `review/human`,
    for agent work only; decided on 2026-12-15, tracked in
-   PeopleForBikes/.github#178) in the organization's `.github` repository, sync
-   `labels.yml` into each repository and the labels after it, as was done for
-   the `size/*` descriptions; confirm the token can label a pull request.
+   PeopleForBikes/.github#178), with a required status check that validates
+   label combinations (PeopleForBikes/.github#180) and one Kodiak configuration
+   for the organization (PeopleForBikes/.github#179), the team keeping Kodiak in
+   the organization's `.github` repository, sync `labels.yml` into each
+   repository and the labels after it, as was done for the `size/*`
+   descriptions; confirm the token can label a pull request.
 4. **Build in the order of `background.md` §7.2**, each step useful by hand:
    autonomous mode and the decision record in `pfb-implement`; the run report;
    the acceptance check (per repository; `bna-bench` on the XS and S cities for
