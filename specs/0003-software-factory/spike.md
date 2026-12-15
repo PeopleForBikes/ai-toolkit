@@ -834,10 +834,11 @@ In priority order:
 2. **Fix the hand-over**: ai-toolkit#26 (`pfb-implement` names `/pfb-review`).
 3. **Set up the other repositories**: create the `ai/*` and `review/*` labels
    (`background.md` §7.3, plus `ai/assisted` for work a person did with an
-   agent, and `ai/authored` on issues too, decided on 2026-12-15) in the
-   organization's `.github` repository, sync `labels.yml` into each repository
-   and the labels after it, as was done for the `size/*` descriptions; confirm
-   the token can label a pull request.
+   agent, `ai/authored` on issues too, and `review/self` renamed `review/human`,
+   for agent work only; decided on 2026-12-15, tracked in
+   PeopleForBikes/.github#178) in the organization's `.github` repository, sync
+   `labels.yml` into each repository and the labels after it, as was done for
+   the `size/*` descriptions; confirm the token can label a pull request.
 4. **Build in the order of `background.md` §7.2**, each step useful by hand:
    autonomous mode and the decision record in `pfb-implement`; the run report;
    the acceptance check (per repository; `bna-bench` on the XS and S cities for
