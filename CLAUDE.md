@@ -91,8 +91,8 @@ The organization's rules for agents (the skills follow the same ones, in
   (`Closes #12, closes #14`), so it closes at merge; write `Part of #N` for an
   issue it only partly resolves.
 - Create pull requests as drafts, with the body read from a Markdown file in the
-  scratch directory (`--body-file`), then run `/code-review high <number>` on
-  them.
+  scratch directory (`--body-file`), then hand `/pfb-review <number>` to the
+  user, to run in a new session.
 - Link each issue to a milestone when one fits (expected, not required).
 - Before the first `gh` command that writes without `--repo`, check that
   `gh repo view` names the repository of `origin`; in a fork's clone, `gh`

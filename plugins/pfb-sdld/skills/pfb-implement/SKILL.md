@@ -37,7 +37,8 @@ right place before any code is written.
   committed there (Step 7), following `references/github-output.md` (in this
   skill).
 - Do not push or post on GitHub unless the user asks. When the user asks, follow
-  the same reference: a draft pull request, and `/code-review high` on it.
+  the same reference: a draft pull request, and `/pfb-review` handed to the user
+  to run in a new session.
 
 ## Step 1: Read the request
 
@@ -161,13 +162,19 @@ rest of the work and makes a good pull request description.
   either check fails, stop and tell the user. Stage those files by name, not
   with `git add -A`, and write a message that states the change's intent. Report
   the branch, its base and the commit.
-- Suggest a review of what the branch adds to its base, not of the working tree,
-  which is now clean. Name both ends as a range, with the base exactly as you
-  branched from it in Step 6: `/code-review high <base>...<branch>` in Claude
-  Code, for example `/code-review high origin/main...fix-city-case`; with
-  another agent, `git diff <base>...<branch>`. A bare branch name or no target
-  would let the review pick the base itself. `pfb-spec-review` does not apply:
-  there is no spec.
+- Suggest a review with `/pfb-review`, not `/code-review`. The user runs it in a
+  new session (or after `/clear`): only the user can invoke it, and it refuses
+  to review from the session that wrote the change. It reviews a pull request,
+  so give the steps to get one, with the branch you based the change on in Step
+  6 as `<base>` (`main` for `origin/main`), and offer to run the first two
+  yourself (last bullet):
+  1. `git push -u origin <branch>`;
+  2. `gh pr create --draft --base <base> --head <branch>`, with the title and
+     the description file;
+  3. `/pfb-review <pull request URL>`, in a new session.
+
+  `pfb-spec-review` does not apply: there is no spec.
+
 - If you learned something non-obvious (a trap, a deliberate behavior that looks
   like a bug, a technique that worked), suggest
   `/pfb-learning <one-line context>` so the next person finds it.
@@ -175,5 +182,6 @@ rest of the work and makes a good pull request description.
   the push and hand the commands over if it is blocked, write the description to
   a file, opening with the intent from the brief's goal, close each issue the
   change resolves with a closing keyword (`Closes #123`; `Part of #123` for an
-  issue it only partly resolves), create the pull request as a draft, then run
-  `/code-review high` on it and report the findings.
+  issue it only partly resolves), create the pull request as a draft, then give
+  the user `/pfb-review <pull request URL>` to run in a new session (or after
+  `/clear`).
