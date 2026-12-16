@@ -324,13 +324,18 @@ copilot plugin install pfb-sdld@pfb-plugins
 never commit Claude Code settings, so each contributor chooses whether to use
 them, and external contributors are not bound by our choices. The rules are:
 
-- **allow**: read-only `git` and `gh` commands, `nono why`, and the
-  `git fetch origin` and `git add` that `pfb-implement` runs on every change;
-- **ask**: anything that changes a repository or GitHub (`git switch`,
-  `git commit`, `git push`, `gh pr create`, …), and `git` commands that run a
-  program, write a file or reach files outside the repository or ignored ones
-  (`git difftool`, `--output`, `--no-index`, `git diff` of a path outside the
-  repository, `git add` with any option);
+- **allow**: read-only `git` and `gh` commands, `nono why`, and the steps the
+  skills run on every change: `git fetch origin`, `git add`, `git switch -c`,
+  `git commit`, `git rebase`, and in the current repository `gh issue create`,
+  `gh issue edit`, `gh pr comment`, `gh pr edit` and `gh pr create --draft`;
+- **ask**: the risky forms of those commands (`git switch -f`,
+  `git commit --amend`, `git rebase --exec`, a `gh` command aimed at another
+  repository, …), anything else that changes a repository or GitHub in a way
+  that is hard to undo (`git checkout`, `git restore`, `git push`, `git reset`,
+  `gh pr merge`, …), and `git` commands that run a program, write a file or
+  reach files outside the repository or ignored ones (`git difftool`,
+  `--output`, `--no-index`, `git diff` of a path outside the repository,
+  `git add` with any option);
 - **deny**: reading `.env.*` files and `secrets/` folders anywhere, `curl`,
   `wget`, `sudo`. Reading `.env` is allowed, so keep only local development
   settings in it, never secrets.
@@ -370,6 +375,18 @@ check exits with status 1 and lists them:
 just check-claude-settings path/to/project
 ```
 
+Since the merge only adds, it never drops a rule the base no longer has, and an
+ask rule prompts even when an allow rule matches the same command: the old
+`Bash(git commit*)` would keep asking after the base allows `git commit`. To
+take the base as it is now, overwrite your file with a copy of it:
+
+```console
+just sync-claude-settings path/to/project force
+```
+
+This drops your own entries in that file too: copy the ones you want to keep
+before, and add them back after.
+
 Personal preferences (model, theme, telemetry, …) belong in your own settings,
 not in the base.
 
@@ -389,10 +406,11 @@ Earlier versions of this toolkit merged the base into a committed
    `cp .claude/settings.json .claude/settings.local.json`; those who only want
    the shared rules run `just sync-claude-settings` after pulling.
 
-Syncing never removes entries, so contributors who synced before keep the
+Syncing only adds by default, so contributors who synced before keep the
 `extraKnownMarketplaces` and `enabledPlugins` entries the base used to add,
 which install the `pfb-sdld` plugin, and the `Read(//**/.env)` deny rule the
-base no longer has; delete them from your own file if you do not want them.
+base no longer has; delete them from your own file if you do not want them, or
+overwrite it with `just sync-claude-settings path/to/project force`.
 
 ## nono profiles
 

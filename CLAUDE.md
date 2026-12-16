@@ -31,9 +31,9 @@ See `README.md` for the full layout and user-facing documentation, and
   `nono profile validate` on each profile.
 - `just test`: unit tests and doctests of the helper scripts (Python 3.10+,
   standard library only).
-- `just sync-claude-settings <project>` /
-  `just check-claude-settings <project>`: merge or check the shared settings in
-  a project's `.claude/settings.local.json`.
+- `just sync-claude-settings <project> [force]` /
+  `just check-claude-settings <project>`: merge (or, with `force`, overwrite) or
+  check the shared settings in a project's `.claude/settings.local.json`.
 - `just install-nono-profiles [force]`: copy the profiles to the local nono
   configuration.
 

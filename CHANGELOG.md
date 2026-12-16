@@ -9,10 +9,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `just sync-claude-settings <project> force` overwrites the settings with the
+  base.
+
 ### Changed
 
 - Shared settings allow reading `.env`, for development settings only; `.env.*`
   stays denied.
+- Shared settings allow `git switch -c`, `git commit`, `git rebase` and
+  `git add` with a variable, and ask for their risky forms and `git restore`.
+- Shared settings allow `gh issue create`, `gh issue edit`, `gh pr comment`,
+  `gh pr edit` and draft `gh pr create` in the current repository.
 
 ## [1.3.0] - 2026-12-12
 
