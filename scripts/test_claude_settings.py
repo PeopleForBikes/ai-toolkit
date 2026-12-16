@@ -115,12 +115,25 @@ ASKED = [
     "gh pr create --draft -dH someone:main --title Fix --body-file /tmp/pr.md",
     "gh pr create --draft -w",
     "gh pr create -d --title Fix --body-file /tmp/pr.md",
+    "gh pr create --title Fix --body-file /tmp/pr.md",
+    'gh pr create --title "Drop --draft" --body-file /tmp/pr.md',
+    "gh pr create --base main --draft --title Fix --body-file /tmp/pr.md",
+    "gh pr create -t Fix -F /tmp/pr.md",
+    "gh pr create -B main --draft --title Fix --body-file /tmp/pr.md",
+    "gh pr create --fill",
     "gh pr create --draft --repo other/repo --title Fix --body-file /tmp/pr.md",
     "gh pr create -R other/repo --draft --title Fix --body-file /tmp/pr.md",
     "gh pr edit 12 --repo other/repo --body-file /tmp/pr.md",
     "gh pr edit https://github.com/other/repo/pull/12 --body-file /tmp/pr.md",
     "gh pr comment 12 -R other/repo --body-file /tmp/review.md",
     "gh pr comment https://github.com/other/repo/pull/12 --body x",
+    "gh pr comment https://github.com:443/other/repo/pull/12 --body x",
+    "gh pr comment 12 -wR other/repo",
+    "gh pr comment 12 --body-file /tmp/review.md -eR other/repo",
+    "gh pr edit HTTPS://GITHUB.COM/other/repo/pull/12 --body x",
+    "gh issue edit https://GITHUB.COM/other/repo/issues/12 --add-label kind/bug",
+    "gh issue create --title Bug --body-file /tmp/issue.md -eR other/repo",
+    "gh issue create -wR other/repo",
     "gh pr comment 12 --delete-last --yes",
     "gh pr comment 12 --edit-last --body-file /tmp/review.md",
     "gh pr comment 12 --body-file .env.production",
@@ -139,6 +152,10 @@ ASKED = [
     "gh api repos/other/repo/issues/12 --method PATCH -f state=closed",
     "gh api repos/other/repo/issues -f title=Leak",
     "gh api repos/other/repo/issues -if title=Leak",
+    "gh api repos/other/repo/issues '-f' title=Leak",
+    'gh api repos/other/repo/issues "-f" title=Leak',
+    "gh api repos/other/repo ${U:--XDELETE}",
+    "gh api repos/other/repo/issues `printf -- -f` title=Leak",
     "gh api repos/other/repo/issues/12 -iX DELETE",
     "gh api repos/other/repo/issues -F body=@/tmp/file",
     "gh api repos/other/repo/issues --raw-field title=Leak",
@@ -150,8 +167,7 @@ ASKED = [
 # Commands no rule lists: they prompt in the default mode and run without
 # asking with --dangerously-skip-permissions.
 UNLISTED = [
-    "gh pr create --title Fix --body-file /tmp/pr.md",
-    'gh pr create --title "Drop --draft" --body-file /tmp/pr.md',
+    "gh pr create --dry-run --title Fix --body-file /tmp/pr.md",
     "gh api user",
 ]
 
@@ -273,7 +289,7 @@ class BaseSettingsTest(unittest.TestCase):
         self.assert_decided(ASKED, "ask")
 
     def test_unlisted_forms(self) -> None:
-        """Non-draft pull requests and other gh api reads match no rule."""
+        """A pull request dry run and other gh api reads match no rule."""
         self.assert_decided(UNLISTED, "unlisted")
 
     def test_known_gaps(self) -> None:

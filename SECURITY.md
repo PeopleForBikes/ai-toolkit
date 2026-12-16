@@ -65,25 +65,29 @@ Before installing, review what you are opting into:
     - `git mv` (it asks for `-f` and `--force`, which overwrite a file).
   - **GitHub writes in the current repository**: `gh issue create`,
     `gh issue edit`, `gh pr comment`, `gh pr edit`, and `gh pr create` of a
-    draft, written `gh pr create --draft …` as the skills do (a pull request
-    that is not a draft matches no rule, and `--draft=` with any value asks).
-    Each asks when it names another repository (`--repo`, `-R`, or a
-    `github.com/` URL for `gh issue edit`, `gh pr edit` and `gh pr comment`),
-    `gh pr create` asks for its one-letter switches (`-d`, `-e`, `-f`, `-w`),
-    which `gh` bundles with the next flag (`-fR other/repo`), and
-    `gh pr comment` for `--delete-last` and `--edit-last`, which delete or
-    rewrite a published comment. Any `gh` command that names `.env` or
-    `secrets/` asks, since `gh` reads the files given to `--body-file`,
-    `--attach` or `--template` itself, past the `Read` deny rules. They let the
-    agent publish text without a prompt: see "Ways out" below.
+    draft, written `gh pr create --draft …` as the skills do (it asks when
+    another flag comes first, and for `--draft=` with any value, so a pull
+    request that is not a draft prompts even with
+    `--dangerously-skip-permissions`). Each asks when it names another
+    repository (`--repo`, `-R`, or any URL for `gh issue edit`, `gh pr edit` and
+    `gh pr comment`, since `gh` accepts a port or an uppercase host),
+    `gh pr create`, `gh issue create` and `gh pr comment` ask for the one-letter
+    switches `gh` bundles with the next flag (`-d`, `-e`, `-f` and `-w` before
+    `-R other/repo`), and `gh pr comment` asks for `--delete-last` and
+    `--edit-last`, which delete or rewrite a published comment. Any `gh` command
+    that names `.env` or `secrets/` asks, since `gh` reads the files given to
+    `--body-file`, `--attach` or `--template` itself, past the `Read` deny
+    rules. They let the agent publish text without a prompt: see "Ways out"
+    below.
   - **`gh api` reads** of `repos/…` paths, such as the author check below, the
     milestones and the inline review comments. Any `gh api` that writes asks:
     `-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input` (the last
     five switch it to a `POST`), `graphql`, which can run mutations, and `-i`,
-    which `gh` bundles with the next flag (`-if title=…`). Under the nono
-    profile only these reads, GraphQL and the creations listed in
-    [GitHub](#github) carry the agent token; without nono, `gh api` uses the
-    contributor's own token, which these ask rules then guard.
+    which `gh` bundles with the next flag (`-if title=…`); so does any quote
+    before a dash (`'-f'`), `$` or backtick, through which the shell could build
+    one of them. The nono profile adds the agent token to every `GET`, to
+    GraphQL and to the creations listed in [GitHub](#github), not only to the
+    reads these rules allow.
 
   It asks before the commands it lists that change a repository or GitHub in
   ways that are hard to undo or that the skills do not need (such as
@@ -142,6 +146,12 @@ Before installing, review what you are opting into:
       `owner:branch` would also match every title with a colon, and a rule
       cannot end with a literal `:*`, which Claude Code reads as a trailing
       wildcard.
+    - The allowed `git commit`, `git switch` and `git rebase` run the
+      repository's Git hooks. nono denies `.git/hooks`, but not hooks kept in
+      the working tree (`core.hooksPath` set to `.husky/`, `lefthook.yml`, a
+      `repo: local` entry in `.pre-commit-config.yaml`): an agent that edits one
+      runs its command at the next commit, without a Bash prompt. Review changes
+      to those files as you would a script.
     - An allow rule matches past only the leading variable assignments Claude
       Code knows are safe, and an ask rule past any of them, so
       `GH_REPO=other/repo gh issue create …` matches neither the allow rule nor
