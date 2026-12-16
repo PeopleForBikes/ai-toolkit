@@ -13,6 +13,7 @@ and this project adheres to
 
 - `just sync-claude-settings <project> force` overwrites the settings with the
   base.
+- Skills check which repository `gh` writes to before their first write.
 
 ### Changed
 

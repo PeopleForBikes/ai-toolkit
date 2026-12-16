@@ -27,6 +27,7 @@ BASE_PATH = ROOT / "claude" / "settings" / "base.json"
 # The commands the skills run, with the placeholders filled in: none prompts.
 ALLOWED = [
     "git fetch origin",
+    "git remote get-url origin",
     "git switch -c fix-city-case origin/main",
     "git switch fix-city-case",
     "git add src/city.py tests/test_city.py",
@@ -53,7 +54,19 @@ ALLOWED = [
 
 # The forms that can lose work, run a program, skip checks or write to another
 # repository: each still prompts, even with --dangerously-skip-permissions.
+# Git accepts any unambiguous prefix of a long option (--amen for --amend), and
+# gh bundles boolean short flags with the next one (-if for -i -f).
 ASKED = [
+    "git fetch --upl=evil origin",
+    "git fetch --upload-pack=evil origin",
+    "git switch --disc main",
+    "git switch --forc main",
+    "git commit --amen --no-edit",
+    'git commit --no-verif -m "Fix"',
+    "git rebase --exe 'make test' origin/main",
+    "git rebase --strat=ours origin/main",
+    "git rebase --inter origin/main",
+    "git mv --f README.md CONTRIBUTING.md",
     "git switch --discard-changes main",
     "git switch -f main",
     "git switch --force main",
@@ -84,6 +97,12 @@ ASKED = [
     "git push origin fix-city-case",
     "git reset --hard origin/main",
     "gh pr create --draft=false --title Fix --body-file /tmp/pr.md",
+    "gh pr create --draft --draft=0 --title Fix --body-file /tmp/pr.md",
+    "gh pr create --draft --draft=F --title Fix --body-file /tmp/pr.md",
+    "gh pr create --draft -fR other/repo",
+    "gh pr create --draft -dH someone:main --title Fix --body-file /tmp/pr.md",
+    "gh pr create --draft -w",
+    "gh pr create -d --title Fix --body-file /tmp/pr.md",
     "gh pr create --draft --head someone:main --title Fix --body-file /tmp/pr.md",
     "gh pr create --draft -H someone:main --title Fix --body-file /tmp/pr.md",
     "gh pr create --draft --repo other/repo --title Fix --body-file /tmp/pr.md",
@@ -103,6 +122,8 @@ ASKED = [
     "gh api -X DELETE repos/other/repo/issues/comments/1",
     "gh api repos/other/repo/issues/12 --method PATCH -f state=closed",
     "gh api repos/other/repo/issues -f title=Leak",
+    "gh api repos/other/repo/issues -if title=Leak",
+    "gh api repos/other/repo/issues/12 -iX DELETE",
     "gh api repos/other/repo/issues -F body=@/tmp/file",
     "gh api repos/other/repo/issues --raw-field title=Leak",
     "gh api repos/other/repo/issues --input /tmp/issue.json",
@@ -114,6 +135,7 @@ ASKED = [
 # asking with --dangerously-skip-permissions.
 UNLISTED = [
     "gh pr create --title Fix --body-file /tmp/pr.md",
+    'gh pr create --title "Drop --draft" --body-file /tmp/pr.md',
     "gh api user",
 ]
 

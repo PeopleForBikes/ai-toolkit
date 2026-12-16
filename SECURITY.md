@@ -36,11 +36,15 @@ Before installing, review what you are opting into:
   Code settings. It pre-approves read-only `git` and `gh` commands, `nono why`,
   and the steps the skills run on every change, so that a run does not stop for
   a prompt once the user has confirmed its brief (spike
-  `specs/0003-software-factory`):
+  `specs/0003-software-factory`). Git accepts any unambiguous prefix of a long
+  option (`--amen` for `--amend`), so the ask rules below match the shortest one
+  (`--am`); `gh` does not shorten flags.
   - **Local `git` steps**, which can be undone and reach GitHub only through
     `git push`, which still asks:
     - `git fetch origin` (the exact command; other forms prompt in the default
       mode, and `--upload-pack`, which can run a program, is an ask rule);
+    - `git remote get-url origin`, which the skills compare with the repository
+      `gh` writes to (see "Ways out" below);
     - `git add` of files by name, also through a variable (an option written
       plainly asks, so that `-f`, `--force` and bundled forms such as `-Af`,
       which stage ignored files such as `.env`, prompt);
@@ -57,17 +61,20 @@ Before installing, review what you are opting into:
     - `git mv` (it asks for `-f` and `--force`, which overwrite a file).
   - **GitHub writes in the current repository**: `gh issue create`,
     `gh issue edit`, `gh pr comment`, `gh pr edit`, and `gh pr create` of a
-    draft (`--draft`; a pull request that is not a draft matches no rule, and
-    `--draft=false` asks). Each asks when it names another repository (`--repo`,
-    `-R`, or a `github.com/` URL for `gh issue edit`, `gh pr edit` and
-    `gh pr comment`), and `gh pr create` asks for a head branch from another
-    fork (`--head <owner>:<branch>` or `-H`). They let the agent publish text
-    without a prompt: see "Ways out" below.
+    draft, written `gh pr create --draft …` as the skills do (a pull request
+    that is not a draft matches no rule, and `--draft=` with any value asks).
+    Each asks when it names another repository (`--repo`, `-R`, or a
+    `github.com/` URL for `gh issue edit`, `gh pr edit` and `gh pr comment`),
+    and `gh pr create` asks for a head branch from another fork
+    (`--head <owner>:<branch>` or `-H`) and for its one-letter switches (`-d`,
+    `-e`, `-f`, `-w`), which `gh` bundles with the next flag (`-fR other/repo`).
+    They let the agent publish text without a prompt: see "Ways out" below.
   - **`gh api` reads** of `repos/…` paths, such as the author check below, the
     milestones and the inline review comments. Any `gh api` that writes asks:
     `-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input` (the last
-    five switch it to a `POST`), and `graphql`, which can run mutations. Under
-    the nono profile only these reads, GraphQL and the creations listed in
+    five switch it to a `POST`), `graphql`, which can run mutations, and `-i`,
+    which `gh` bundles with the next flag (`-if title=…`). Under the nono
+    profile only these reads, GraphQL and the creations listed in
     [GitHub](#github) carry the agent token; without nono, `gh api` uses the
     contributor's own token, which these ask rules then guard.
 
@@ -112,7 +119,10 @@ Before installing, review what you are opting into:
       `{-f,.env}` or `.?/`), a relative path after an allowed `cd` out of the
       repository, any `git diff` run outside a git repository, where git always
       compares two paths directly, and a variable that holds an option
-      (`git add $files` with `-f` in `$files`).
+      (`git add $files` with `-f` in `$files`). Since `git commit` is allowed
+      too, a file staged that way, such as an ignored `.env.local`, is committed
+      without a prompt: only `git push` asks, so look at what a branch commits
+      (`git show --stat`) before pushing it.
     - These risky forms match the allow rules too, because a rule only matches
       text: bundled options whose risky letter is not first (`git commit -qa`,
       `git rebase -rx …`), `git commit -F <file>`, which copies any file the
@@ -203,18 +213,32 @@ is a filter, not a security boundary:
 - **Ways out**: the agent's token can create issues, pull requests, comments and
   reviews. With the shared settings, `gh issue create`, `gh issue edit`,
   `gh pr comment`, `gh pr edit` and `gh pr create` of a draft run without a
-  prompt in the current repository, in both permission modes: an injected agent
-  can publish what it can read there, under the contributor's name, and
-  `pfb-issue`'s approval of the exact text is an instruction, not a prompt.
-  `gh issue comment`, `gh pr review`, `gh api` with a method, a field or
-  GraphQL, and the allowed commands aimed at another repository, are ask rules,
-  so they prompt even with `--dangerously-skip-permissions` (the same program
-  started another way is not matched). Other commands that write, such as
-  `gh label create`, `gh repo edit` or `gh release upload`, are not listed: they
-  prompt in the default mode and run without asking in the danger mode. The
-  allowed hosts, such as package registries, also receive URLs the agent
-  chooses. Do not use the danger mode when working from an outside contributor's
-  issue.
+  prompt in the current repository, in both permission modes, and so do the
+  reads that feed them (local files, `gh api`, `gh issue view -R`,
+  `gh pr view -R`): an injected agent can publish, under the contributor's name,
+  anything it can read, from the working tree or from any repository the token
+  reaches. Two conventions keep that to public data: the agent token reaches
+  only public repositories (the member token's selected repositories are the
+  public ones a member works on, and the classic token has `public_repo` only,
+  see [README.md](README.md#the-agents-github-token)), and `.env` holds only
+  local development settings, never secrets. `pfb-issue`'s approval of the exact
+  text is an instruction, not a prompt.
+  - **The current repository may not be yours**: without `--repo`, `gh` writes
+    to the repository `gh repo set-default` names, otherwise to the `upstream`
+    remote before `origin`, so in a fork's clone the allowed commands post to
+    the upstream project. The skills compare that repository with `origin`
+    before their first write and ask the user when they differ
+    (`references/github-output.md`, rule 8); run
+    `gh repo set-default <owner>/<repo>` in any clone with more than one GitHub
+    remote. `gh issue comment`, `gh pr review`, `gh api` with a method, a field
+    or GraphQL, and the allowed commands aimed at another repository, are ask
+    rules, so they prompt even with `--dangerously-skip-permissions` (the same
+    program started another way is not matched). Other commands that write, such
+    as `gh label create`, `gh repo edit` or `gh release upload`, are not listed:
+    they prompt in the default mode and run without asking in the danger mode.
+    The allowed hosts, such as package registries, also receive URLs the agent
+    chooses. Do not use the danger mode when working from an outside
+    contributor's issue.
 - **The change itself**: an injected change can hide in the diff. Review it as
   you would an outside contribution before merging.
 

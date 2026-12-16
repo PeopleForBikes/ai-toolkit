@@ -388,6 +388,11 @@ just sync-claude-settings path/to/project force
 This drops your own entries in that file too: copy the ones you want to keep
 before, and add them back after.
 
+In a clone with more than one GitHub remote, such as a fork with an `upstream`
+remote, run `gh repo set-default <owner>/<repo>` before using these settings:
+otherwise `gh` writes to `upstream`, and the shared rules let the agent create
+issues and comment there without a prompt.
+
 Personal preferences (model, theme, telemetry, …) belong in your own settings,
 not in the base.
 

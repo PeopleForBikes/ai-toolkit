@@ -94,6 +94,9 @@ The organization's rules for agents (the skills follow the same ones, in
   scratch directory (`--body-file`), then run `/code-review high <number>` on
   them.
 - Link each issue to a milestone when one fits (expected, not required).
+- Before the first `gh` command that writes without `--repo`, check that
+  `gh repo view` names the repository of `origin`; in a fork's clone, `gh`
+  writes to `upstream`. If they differ, ask the user which one is meant.
 - For a problem in an open-source dependency, ask the user whether to submit an
   issue, an issue and a pull request, or nothing upstream, and submit only that.
 
