@@ -40,6 +40,8 @@ ALLOWED = [
     "git mv specs/0004-speed-limits specs/0004-speed-limits-yanked",
     "gh pr create --draft --base main --head fix-city-case"
     ' --title "Fix the city case" --body-file /tmp/pr.md',
+    "gh pr create --draft --base main --head fix-city-case"
+    ' --title "docs: fix the city case" --body-file /tmp/pr.md',
     "gh pr edit 12 --body-file /tmp/pr.md",
     "gh pr edit 12 --base main",
     "gh pr comment 12 --body-file /tmp/review.md",
@@ -50,6 +52,8 @@ ALLOWED = [
     "gh api repos/PeopleForBikes/ai-toolkit/milestones --jq '[.[] | {title}]'",
     'gh api "repos/PeopleForBikes/ai-toolkit/contents/README.md?ref=abc123"'
     " --jq .content",
+    "gh api 'search/issues?per_page=20&q=repo:PeopleForBikes/ai-toolkit+speed+limit'"
+    " --jq '[.items[] | {number, state, url: .html_url}]'",
 ]
 
 # The forms that can lose work, run a program, skip checks or write to another
@@ -73,6 +77,9 @@ ASKED = [
     "git switch -C fix-city-case origin/main",
     "git switch -c fix-city-case -f",
     "git switch --force-create fix-city-case",
+    "git switch -m main",
+    "git switch --merge main",
+    "git switch --orphan gh-pages",
     "git restore .",
     "git restore --staged src/city.py",
     "git restore --source HEAD~3 src/",
@@ -92,6 +99,11 @@ ASKED = [
     "git rebase --exec=true origin/main",
     "git rebase -s ours origin/main",
     "git rebase --strategy=ours origin/main",
+    'git rebase "-x" "make test" origin/main',
+    "git rebase '-x' 'make test' origin/main",
+    "git rebase ${X:--x} make origin/main",
+    "git rebase $OPTS origin/main",
+    "git rebase `printf -- -x` make origin/main",
     "git mv -f README.md CONTRIBUTING.md",
     "git mv README.md CONTRIBUTING.md --force",
     "git push origin fix-city-case",
@@ -103,14 +115,18 @@ ASKED = [
     "gh pr create --draft -dH someone:main --title Fix --body-file /tmp/pr.md",
     "gh pr create --draft -w",
     "gh pr create -d --title Fix --body-file /tmp/pr.md",
-    "gh pr create --draft --head someone:main --title Fix --body-file /tmp/pr.md",
-    "gh pr create --draft -H someone:main --title Fix --body-file /tmp/pr.md",
     "gh pr create --draft --repo other/repo --title Fix --body-file /tmp/pr.md",
     "gh pr create -R other/repo --draft --title Fix --body-file /tmp/pr.md",
     "gh pr edit 12 --repo other/repo --body-file /tmp/pr.md",
     "gh pr edit https://github.com/other/repo/pull/12 --body-file /tmp/pr.md",
     "gh pr comment 12 -R other/repo --body-file /tmp/review.md",
     "gh pr comment https://github.com/other/repo/pull/12 --body x",
+    "gh pr comment 12 --delete-last --yes",
+    "gh pr comment 12 --edit-last --body-file /tmp/review.md",
+    "gh pr comment 12 --body-file .env.production",
+    "gh pr comment 12 --body-file .env",
+    "gh issue create --title Bug --body-file config/secrets/key.pem",
+    "gh issue edit 12 --attach ../.env.local",
     "gh issue create --repo other/repo --title Bug --body-file /tmp/issue.md",
     "gh issue create -R other/repo --title Bug --body-file /tmp/issue.md",
     "gh issue edit 12 --repo other/repo --add-label kind/bug",
@@ -140,13 +156,19 @@ UNLISTED = [
 ]
 
 # Risky forms the rules cannot catch, documented in SECURITY.md: a bundled
-# option whose risky letter is not first, a file read into the commit message,
-# and another fork's branch given as the last argument (a rule cannot end with
-# a literal ":*", which Claude Code reads as its legacy suffix).
+# option whose risky letter is not first, a path after git commit (which commits
+# that path's unstaged changes too), an option built by a shell expansion, a
+# file read into the commit message, and a draft pull request from another
+# fork's branch (asking for "owner:branch" would also catch every title with a
+# colon).
 KNOWN_GAPS = [
     'git commit -qa -m "Fix"',
+    "git rebase -kx make origin/main",
+    "git commit -m wip .",
+    "git add ${UNSET:--f} .env.local",
     "git commit -F /path/to/any/file",
     "gh pr create --draft --title Fix --body-file /tmp/pr.md --head someone:main",
+    "gh pr create --draft --head someone:main --title Fix --body-file /tmp/pr.md",
 ]
 
 

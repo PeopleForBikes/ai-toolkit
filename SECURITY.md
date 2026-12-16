@@ -50,14 +50,18 @@ Before installing, review what you are opting into:
       which stage ignored files such as `.env`, prompt);
     - `git switch`, to a new or an existing branch (it asks for
       `--discard-changes`, `-f`, `--force`, `-C` and `--force-create`, which
-      throw away local changes or reset a branch; without them, Git refuses to
-      switch when local changes would be overwritten);
+      throw away local changes or reset a branch, `-m` and `--merge`, which can
+      lose staged changes, and `--orphan`; without them, Git refuses to switch
+      when local changes would be overwritten);
     - `git commit` (it asks for `-a`, `--all`, `--amend`, `--no-verify` and
       `-n`, which commit more than the staged files, rewrite the last commit or
-      skip checks);
+      skip checks; a path after `git commit` also commits more, see the gaps
+      below);
     - `git rebase` (it asks for `--exec`, `-x`, `--strategy` and `-s`, which run
-      a command or a program, and `-i` and `--interactive`); the reflog keeps
-      the commits a rebase replaces;
+      a command or a program, and `-i` and `--interactive`, and for any quote,
+      `$` or backtick, through which the shell could build `-x`; the skills'
+      forms, such as `git rebase origin/main` and `--onto`, have none); the
+      reflog keeps the commits a rebase replaces;
     - `git mv` (it asks for `-f` and `--force`, which overwrite a file).
   - **GitHub writes in the current repository**: `gh issue create`,
     `gh issue edit`, `gh pr comment`, `gh pr edit`, and `gh pr create` of a
@@ -65,10 +69,13 @@ Before installing, review what you are opting into:
     that is not a draft matches no rule, and `--draft=` with any value asks).
     Each asks when it names another repository (`--repo`, `-R`, or a
     `github.com/` URL for `gh issue edit`, `gh pr edit` and `gh pr comment`),
-    and `gh pr create` asks for a head branch from another fork
-    (`--head <owner>:<branch>` or `-H`) and for its one-letter switches (`-d`,
-    `-e`, `-f`, `-w`), which `gh` bundles with the next flag (`-fR other/repo`).
-    They let the agent publish text without a prompt: see "Ways out" below.
+    `gh pr create` asks for its one-letter switches (`-d`, `-e`, `-f`, `-w`),
+    which `gh` bundles with the next flag (`-fR other/repo`), and
+    `gh pr comment` for `--delete-last` and `--edit-last`, which delete or
+    rewrite a published comment. Any `gh` command that names `.env` or
+    `secrets/` asks, since `gh` reads the files given to `--body-file`,
+    `--attach` or `--template` itself, past the `Read` deny rules. They let the
+    agent publish text without a prompt: see "Ways out" below.
   - **`gh api` reads** of `repos/…` paths, such as the author check below, the
     milestones and the inline review comments. Any `gh api` that writes asks:
     `-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input` (the last
@@ -121,14 +128,20 @@ Before installing, review what you are opting into:
       compares two paths directly, and a variable that holds an option
       (`git add $files` with `-f` in `$files`). Since `git commit` is allowed
       too, a file staged that way, such as an ignored `.env.local`, is committed
-      without a prompt: only `git push` asks, so look at what a branch commits
-      (`git show --stat`) before pushing it.
+      without a prompt, and so is an option built by an expansion that needs no
+      assignment (`${UNSET:--f}`): only `git push` asks, so look at what a
+      branch commits (`git show --stat`) before pushing it.
     - These risky forms match the allow rules too, because a rule only matches
       text: bundled options whose risky letter is not first (`git commit -qa`,
-      `git rebase -rx …`), `git commit -F <file>`, which copies any file the
-      agent can read into the commit message, and a head branch from another
-      fork given as the last argument of `gh pr create` (a rule cannot end with
-      a literal `:*`, which Claude Code reads as a trailing wildcard).
+      `git rebase -kx …`, which runs a command), a path after `git commit`
+      (`git commit -m wip .` commits every tracked change under `.`, staged or
+      not), `git commit -F <file>`, which copies any file the agent can read
+      into the commit message, and `gh pr create --head <owner>:<branch>`, which
+      opens a draft pull request from another fork's branch under the
+      contributor's name; it still needs a person's review and merge. A rule for
+      `owner:branch` would also match every title with a colon, and a rule
+      cannot end with a literal `:*`, which Claude Code reads as a trailing
+      wildcard.
     - An allow rule matches past only the leading variable assignments Claude
       Code knows are safe, and an ask rule past any of them, so
       `GH_REPO=other/repo gh issue create …` matches neither the allow rule nor
