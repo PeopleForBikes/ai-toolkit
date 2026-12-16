@@ -9,10 +9,22 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `just sync-claude-settings <project> force` overwrites the settings with the
+  base.
+- Skills check which repository `gh` writes to before their first write.
+
 ### Changed
 
 - Shared settings allow reading `.env`, for development settings only; `.env.*`
   stays denied.
+- Shared settings allow `git switch`, `git commit`, `git rebase`, `git mv` and
+  `git add` with a variable, and ask for their risky forms and `git restore`.
+- Shared settings allow `gh api` reads of repositories and ask for its writes.
+- `pfb-issue` searches for duplicates with a `gh api` read the settings allow.
+- Shared settings allow `gh issue create`, `gh issue edit`, `gh pr comment`,
+  `gh pr edit` and draft `gh pr create` in the current repository.
 
 ## [1.3.0] - 2026-12-12
 

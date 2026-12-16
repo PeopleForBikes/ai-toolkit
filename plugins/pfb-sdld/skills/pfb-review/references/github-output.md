@@ -100,3 +100,14 @@ agreed to the action; they never replace asking.
    propose the one that fits (when the issue comes from a pull request, the pull
    request's milestone), and let the user choose one or none. Pass it with
    `--milestone "<title>"`.
+8. **Check which repository `gh` writes to.** Without `--repo`, `gh` acts on the
+   repository `gh repo set-default` names, otherwise on the clone's `upstream`
+   remote before `origin`: in a fork's clone, that is the upstream project.
+   Before the first `gh` command that creates or edits anything on GitHub
+   without `--repo`, compare
+   `gh repo view --json nameWithOwner --jq .nameWithOwner` with the repository
+   in `git remote get-url origin`. When they differ, stop: tell the user both,
+   and write only after the user says which one is meant
+   (`gh repo set-default <owner>/<repo>` makes the choice stick). Never submit
+   anything to a project outside the user's organization unless the user chose
+   to.

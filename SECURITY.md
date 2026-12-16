@@ -34,36 +34,91 @@ Before installing, review what you are opting into:
   their own, gitignored `.claude/settings.local.json`
   (`just sync-claude-settings`); no PeopleForBikes repository commits Claude
   Code settings. It pre-approves read-only `git` and `gh` commands, `nono why`,
-  and the two local steps `pfb-implement` runs on every change:
-  `git fetch origin` (the exact command; other forms prompt in the default mode,
-  and `--upload-pack`, which can run a program, is an ask rule) and `git add` of
-  files by name (an option written plainly, or a variable, asks, so that `-f`,
-  `--force` and bundled forms such as `-Af`, which stage ignored files such as
-  `.env`, prompt). It asks before the commands it lists that change a repository
-  or GitHub (such as `git switch`, `git commit`, `git push`, `gh pr comment` or
-  `gh pr merge`), and before `git difftool` and `git diff`, `git log` or
-  `git show` with `--output`, which run a program or write a file, and
-  `git diff --no-index`, which prints any file. Git also switches to that mode
-  by itself when a path points outside the working tree, so `git diff` asks for
-  an absolute path, a path in the home directory, a path with a `..` segment or
-  a variable (`$HOME`), written plainly or in quotes. It denies reading `.env.*`
-  files anywhere on the filesystem (`//**/.env.*`, such as `.env.local` or
+  and the steps the skills run on every change, so that a run does not stop for
+  a prompt once the user has confirmed its brief (spike
+  `specs/0003-software-factory`). Git accepts any unambiguous prefix of a long
+  option (`--amen` for `--amend`), so the ask rules below match the shortest one
+  (`--am`); `gh` does not shorten flags.
+  - **Local `git` steps**, which can be undone and reach GitHub only through
+    `git push`, which still asks:
+    - `git fetch origin` (the exact command; other forms prompt in the default
+      mode, and `--upload-pack`, which can run a program, is an ask rule);
+    - `git remote get-url origin`, which the skills compare with the repository
+      `gh` writes to (see "Ways out" below);
+    - `git add` of files by name, also through a variable (an option written
+      plainly asks, so that `-f`, `--force` and bundled forms such as `-Af`,
+      which stage ignored files such as `.env`, prompt);
+    - `git switch`, to a new or an existing branch (it asks for
+      `--discard-changes`, `-f`, `--force`, `-C` and `--force-create`, which
+      throw away local changes or reset a branch, `-m` and `--merge`, which can
+      lose staged changes, and `--orphan`; without them, Git refuses to switch
+      when local changes would be overwritten);
+    - `git commit` (it asks for `-a`, `--all`, `--amend`, `--no-verify` and
+      `-n`, which commit more than the staged files, rewrite the last commit or
+      skip checks; a path after `git commit` also commits more, see the gaps
+      below);
+    - `git rebase` (it asks for `--exec`, `-x`, `--strategy` and `-s`, which run
+      a command or a program, and `-i` and `--interactive`, and for any quote,
+      `$` or backtick, through which the shell could build `-x`; the skills'
+      forms, such as `git rebase origin/main` and `--onto`, have none); the
+      reflog keeps the commits a rebase replaces;
+    - `git mv` (it asks for `-f` and `--force`, which overwrite a file).
+  - **GitHub writes in the current repository**: `gh issue create`,
+    `gh issue edit`, `gh pr comment`, `gh pr edit`, and `gh pr create` of a
+    draft, written `gh pr create --draft …` as the skills do (it asks when
+    another flag comes first, and for `--draft=` with any value, so a pull
+    request that is not a draft prompts even with
+    `--dangerously-skip-permissions`). Each asks when it names another
+    repository (`--repo`, `-R`, or any URL for `gh issue edit`, `gh pr edit` and
+    `gh pr comment`, since `gh` accepts a port or an uppercase host),
+    `gh pr create`, `gh issue create` and `gh pr comment` ask for the one-letter
+    switches `gh` bundles with the next flag (`-d`, `-e`, `-f` and `-w` before
+    `-R other/repo`), and `gh pr comment` asks for `--delete-last` and
+    `--edit-last`, which delete or rewrite a published comment. Any `gh` command
+    that names `.env` or `secrets/` asks, since `gh` reads the files given to
+    `--body-file`, `--attach` or `--template` itself, past the `Read` deny
+    rules. They let the agent publish text without a prompt: see "Ways out"
+    below.
+  - **`gh api` reads** of `repos/…` paths, such as the author check below, the
+    milestones and the inline review comments. Any `gh api` that writes asks:
+    `-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input` (the last
+    five switch it to a `POST`), `graphql`, which can run mutations, and `-i`,
+    which `gh` bundles with the next flag (`-if title=…`); so does any quote
+    before a dash (`'-f'`), `$` or backtick, through which the shell could build
+    one of them. The nono profile adds the agent token to every `GET`, to
+    GraphQL and to the creations listed in [GitHub](#github), not only to the
+    reads these rules allow.
+
+  It asks before the commands it lists that change a repository or GitHub in
+  ways that are hard to undo or that the skills do not need (such as
+  `git checkout`, which also discards changes to files, `git restore`,
+  `git push`, `git reset`, `gh issue comment`, `gh pr review` or `gh pr merge`),
+  and before `git difftool` and `git diff`, `git log` or `git show` with
+  `--output`, which run a program or write a file, and `git diff --no-index`,
+  which prints any file. Git also switches to that mode by itself when a path
+  points outside the working tree, so `git diff` asks for an absolute path, a
+  path in the home directory, a path with a `..` segment or a variable
+  (`$HOME`), written plainly or in quotes. It denies reading `.env.*` files
+  anywhere on the filesystem (`//**/.env.*`, such as `.env.local` or
   `.env.production`, also in a parent folder when Claude starts in a subfolder)
   and `secrets/` folders anywhere, and running `curl`, `wget` and `sudo`. It
   allows reading `.env`, which agents need to find the development database:
   keep only local development settings in it, never secrets, if you use these
   rules. An ask rule prompts even when another settings file allows the same
   command, which also covers the broader `Bash(git diff*)` rule (it matched
-  `git difftool`) that settings synced before keep, since syncing never removes
-  a rule. It does not register the `pfb-plugins` marketplace or enable the
-  `pfb-sdld` plugin: the settings, the plugin and the nono profile are
-  independent.
+  `git difftool`) that settings synced before keep, since syncing only adds by
+  default. For the same reason, settings synced before keep asking for the
+  commands above (`Bash(git commit*)`, `Bash(gh pr create*)`, …) until the
+  contributor overwrites them with `just sync-claude-settings <project> force`,
+  which also drops their own entries. It does not register the `pfb-plugins`
+  marketplace or enable the `pfb-sdld` plugin: the settings, the plugin and the
+  nono profile are independent.
   - **With `--dangerously-skip-permissions`** (`just nono-claude-danger`), the
     synced deny rules still block and ask rules still prompt (a run that cannot
     prompt, such as `claude -p`, refuses the command); a contributor who did not
     sync them has none. Apart from a few built-in safeguards, such as removing
     the home directory, everything else runs without asking, including commands
-    no rule lists, such as `git tag` or `gh api`.
+    no rule lists, such as `git tag` or `gh label create`.
   - **These rules are not a security boundary.** They match the command as the
     agent writes it: the same program started another way (`/usr/bin/curl`,
     `sh -c '…'`, a script) is not matched, and the `.env.*` rules do not cover a
@@ -73,12 +128,43 @@ Before installing, review what you are opting into:
       option the shell builds when it runs the command (escapes and split quotes
       such as `\/etc/hosts`, `.''.` or `'-f'`, brace and glob expansion such as
       `{-f,.env}` or `.?/`), a relative path after an allowed `cd` out of the
-      repository, and any `git diff` run outside a git repository, where git
-      always compares two paths directly.
+      repository, any `git diff` run outside a git repository, where git always
+      compares two paths directly, and a variable that holds an option
+      (`git add $files` with `-f` in `$files`). Since `git commit` is allowed
+      too, a file staged that way, such as an ignored `.env.local`, is committed
+      without a prompt, and so is an option built by an expansion that needs no
+      assignment (`${UNSET:--f}`): only `git push` asks, so look at what a
+      branch commits (`git show --stat`) before pushing it.
+    - These risky forms match the allow rules too, because a rule only matches
+      text: bundled options whose risky letter is not first (`git commit -qa`,
+      `git rebase -kx …`, which runs a command), a path after `git commit`
+      (`git commit -m wip .` commits every tracked change under `.`, staged or
+      not), `git commit -F <file>`, which copies any file the agent can read
+      into the commit message, and `gh pr create --head <owner>:<branch>`, which
+      opens a draft pull request from another fork's branch under the
+      contributor's name; it still needs a person's review and merge. A rule for
+      `owner:branch` would also match every title with a colon, and a rule
+      cannot end with a literal `:*`, which Claude Code reads as a trailing
+      wildcard.
+    - The allowed `git commit`, `git switch` and `git rebase` run the
+      repository's Git hooks. nono denies `.git/hooks`, but not hooks kept in
+      the working tree (`core.hooksPath` set to `.husky/`, `lefthook.yml`, a
+      `repo: local` entry in `.pre-commit-config.yaml`): an agent that edits one
+      runs its command at the next commit, without a Bash prompt. Review changes
+      to those files as you would a script.
+    - An allow rule matches past only the leading variable assignments Claude
+      Code knows are safe, and an ask rule past any of them, so
+      `GH_REPO=other/repo gh issue create …` matches neither the allow rule nor
+      the `--repo` ask rule.
     - These forms match no rule, so they prompt in the default mode but run with
       `--dangerously-skip-permissions`: options before the subcommand
-      (`git -C . diff .. .`, `git --no-pager diff`) and `git stage -f`, which is
-      `git add -f` under another name.
+      (`git -C . diff .. .`, `git --no-pager diff`), `git stage -f`, which is
+      `git add -f` under another name, and the forms above with a variable
+      assignment the allow rules do not skip.
+
+    `scripts/test_claude_settings.py`, run by `just ci`, checks which rule
+    decides the commands the skills run and their risky forms, and lists these
+    gaps.
 
     The nono profile is what limits what the agent can reach.
 
@@ -97,10 +183,10 @@ allowed to write. The five skills read GitHub through one procedure,
 `scripts/test_skill_references.py`:
 
 - they check the author's association with the repository first, with `gh api`
-  (not pre-approved, so it prompts in the default permission mode), and read the
-  title, body and diff only when the author is an owner, member or collaborator,
-  or when the user agrees after reading the raw text (the rendered page hides
-  HTML comments); if the check fails, the author counts as untrusted;
+  (a read the shared settings pre-approve), and read the title, body and diff
+  only when the author is an owner, member or collaborator, or when the user
+  agrees after reading the raw text (the rendered page hides HTML comments); if
+  the check fails, the author counts as untrusted;
 - when the user agreed, they re-check that the issue or pull request has not
   changed since the user read it (`updated_at`), and ask again if it has;
 - a `--jq` filter keeps only the comments, reviews and inline review comments
@@ -148,14 +234,34 @@ is a filter, not a security boundary:
 - **Trust follows identity**: a member's compromised account, or text a member
   copies from elsewhere, passes the filter.
 - **Ways out**: the agent's token can create issues, pull requests, comments and
-  reviews. `gh issue create`, `gh issue comment`, `gh pr create`,
-  `gh pr comment` and `gh pr review` are ask rules, so they prompt even with
-  `--dangerously-skip-permissions` (the same program started another way is not
-  matched). Other commands that write, such as `gh api`, `gh label create`,
-  `gh repo edit` or `gh release upload`, are not listed: they prompt in the
-  default mode and run without asking in the danger mode. The allowed hosts,
-  such as package registries, also receive URLs the agent chooses. Do not use
-  the danger mode when working from an outside contributor's issue.
+  reviews. With the shared settings, `gh issue create`, `gh issue edit`,
+  `gh pr comment`, `gh pr edit` and `gh pr create` of a draft run without a
+  prompt in the current repository, in both permission modes, and so do the
+  reads that feed them (local files, `gh api`, `gh issue view -R`,
+  `gh pr view -R`): an injected agent can publish, under the contributor's name,
+  anything it can read, from the working tree or from any repository the token
+  reaches. Two conventions keep that to public data: the agent token reaches
+  only public repositories (the member token's selected repositories are the
+  public ones a member works on, and the classic token has `public_repo` only,
+  see [README.md](README.md#the-agents-github-token)), and `.env` holds only
+  local development settings, never secrets. `pfb-issue`'s approval of the exact
+  text is an instruction, not a prompt.
+  - **The current repository may not be yours**: without `--repo`, `gh` writes
+    to the repository `gh repo set-default` names, otherwise to the `upstream`
+    remote before `origin`, so in a fork's clone the allowed commands post to
+    the upstream project. The skills compare that repository with `origin`
+    before their first write and ask the user when they differ
+    (`references/github-output.md`, rule 8); run
+    `gh repo set-default <owner>/<repo>` in any clone with more than one GitHub
+    remote. `gh issue comment`, `gh pr review`, `gh api` with a method, a field
+    or GraphQL, and the allowed commands aimed at another repository, are ask
+    rules, so they prompt even with `--dangerously-skip-permissions` (the same
+    program started another way is not matched). Other commands that write, such
+    as `gh label create`, `gh repo edit` or `gh release upload`, are not listed:
+    they prompt in the default mode and run without asking in the danger mode.
+    The allowed hosts, such as package registries, also receive URLs the agent
+    chooses. Do not use the danger mode when working from an outside
+    contributor's issue.
 - **The change itself**: an injected change can hide in the diff. Review it as
   you would an outside contribution before merging.
 

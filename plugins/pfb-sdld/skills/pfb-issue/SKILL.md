@@ -66,11 +66,12 @@ skill there.
   covers the request, or a No-Go spike or yanked folder rejected it, tell the
   user before writing anything.
 - Look for duplicates. Choose a few plain keywords yourself (letters, digits and
-  spaces only, never copied from an issue's text) and keep them inside the
-  single quotes. The filter hides the titles of issues opened outside the team:
+  spaces only, never copied from an issue's text), join them with `+` and keep
+  them inside the single quotes. The filter hides the titles of issues opened
+  outside the team:
 
   ```sh
-  gh api -X GET search/issues -f q='repo:<repo> <keywords>' -f per_page=20 \
+  gh api 'search/issues?per_page=20&q=repo:<repo>+<keyword>+<keyword>' \
     --jq 'def trusted: .author_association
             | IN("OWNER", "MEMBER", "COLLABORATOR");
       [.items[] | {number, state, url: .html_url,

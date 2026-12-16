@@ -37,8 +37,9 @@ install-nono-profiles mode="":
     python3 scripts/install_nono_profiles.py {{ if mode == "force" { "--force" } else if mode == "" { "" } else { error("mode must be empty or \"force\"") } }}
 
 # Merge the shared Claude Code settings into your own, gitignored .claude/settings.local.json in a project.
-sync-claude-settings project:
-    python3 scripts/sync_claude_settings.py "{{ claude_base_settings }}" "{{ project }}/.claude/settings.local.json"
+# Pass "force" to overwrite that file with a copy of the shared settings instead.
+sync-claude-settings project mode="":
+    python3 scripts/sync_claude_settings.py "{{ claude_base_settings }}" "{{ project }}/.claude/settings.local.json" {{ if mode == "force" { "--force" } else if mode == "" { "" } else { error("mode must be empty or \"force\"") } }}
 
 # Check that your .claude/settings.local.json in a project contains the shared settings.
 check-claude-settings project:

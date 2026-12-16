@@ -31,9 +31,9 @@ See `README.md` for the full layout and user-facing documentation, and
   `nono profile validate` on each profile.
 - `just test`: unit tests and doctests of the helper scripts (Python 3.10+,
   standard library only).
-- `just sync-claude-settings <project>` /
-  `just check-claude-settings <project>`: merge or check the shared settings in
-  a project's `.claude/settings.local.json`.
+- `just sync-claude-settings <project> [force]` /
+  `just check-claude-settings <project>`: merge (or, with `force`, overwrite) or
+  check the shared settings in a project's `.claude/settings.local.json`.
 - `just install-nono-profiles [force]`: copy the profiles to the local nono
   configuration.
 
@@ -94,6 +94,9 @@ The organization's rules for agents (the skills follow the same ones, in
   scratch directory (`--body-file`), then run `/code-review high <number>` on
   them.
 - Link each issue to a milestone when one fits (expected, not required).
+- Before the first `gh` command that writes without `--repo`, check that
+  `gh repo view` names the repository of `origin`; in a fork's clone, `gh`
+  writes to `upstream`. If they differ, ask the user which one is meant.
 - For a problem in an open-source dependency, ask the user whether to submit an
   issue, an issue and a pull request, or nothing upstream, and submit only that.
 
