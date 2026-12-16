@@ -324,18 +324,19 @@ copilot plugin install pfb-sdld@pfb-plugins
 never commit Claude Code settings, so each contributor chooses whether to use
 them, and external contributors are not bound by our choices. The rules are:
 
-- **allow**: read-only `git` and `gh` commands, `nono why`, and the steps the
-  skills run on every change: `git fetch origin`, `git add`, `git switch -c`,
-  `git commit`, `git rebase`, and in the current repository `gh issue create`,
-  `gh issue edit`, `gh pr comment`, `gh pr edit` and `gh pr create --draft`;
+- **allow**: read-only `git` and `gh` commands (`gh api` reads of `repos/…`
+  included), `nono why`, and the steps the skills run on every change:
+  `git fetch origin`, `git add`, `git switch`, `git commit`, `git rebase`,
+  `git mv`, and in the current repository `gh issue create`, `gh issue edit`,
+  `gh pr comment`, `gh pr edit` and `gh pr create --draft`;
 - **ask**: the risky forms of those commands (`git switch -f`,
-  `git commit --amend`, `git rebase --exec`, a `gh` command aimed at another
-  repository, …), anything else that changes a repository or GitHub in a way
-  that is hard to undo (`git checkout`, `git restore`, `git push`, `git reset`,
-  `gh pr merge`, …), and `git` commands that run a program, write a file or
-  reach files outside the repository or ignored ones (`git difftool`,
-  `--output`, `--no-index`, `git diff` of a path outside the repository,
-  `git add` with any option);
+  `git commit --amend`, `git rebase --exec`, `gh api` that writes, a `gh`
+  command aimed at another repository, …), anything else that changes a
+  repository or GitHub in a way that is hard to undo (`git checkout`,
+  `git restore`, `git push`, `git reset`, `gh pr merge`, …), and `git` commands
+  that run a program, write a file or reach files outside the repository or
+  ignored ones (`git difftool`, `--output`, `--no-index`, `git diff` of a path
+  outside the repository, `git add` with any option);
 - **deny**: reading `.env.*` files and `secrets/` folders anywhere, `curl`,
   `wget`, `sudo`. Reading `.env` is allowed, so keep only local development
   settings in it, never secrets.

@@ -28,6 +28,7 @@ BASE_PATH = ROOT / "claude" / "settings" / "base.json"
 ALLOWED = [
     "git fetch origin",
     "git switch -c fix-city-case origin/main",
+    "git switch fix-city-case",
     "git add src/city.py tests/test_city.py",
     'git add "$file"',
     "git add $FILES",
@@ -35,6 +36,7 @@ ALLOWED = [
     'git commit -m "Fix the city case"',
     "git rebase origin/main",
     "git rebase --onto fix-city-case origin/main speed-limits",
+    "git mv specs/0004-speed-limits specs/0004-speed-limits-yanked",
     "gh pr create --draft --base main --head fix-city-case"
     ' --title "Fix the city case" --body-file /tmp/pr.md',
     "gh pr edit 12 --body-file /tmp/pr.md",
@@ -42,6 +44,11 @@ ALLOWED = [
     "gh pr comment 12 --body-file /tmp/review.md",
     'gh issue create --title "Speed limits in km/h" --body-file /tmp/issue.md',
     "gh issue edit 12 --add-label kind/bug",
+    "gh api repos/PeopleForBikes/ai-toolkit/issues/27 --jq '{author: .user.login}'",
+    "gh api --paginate repos/PeopleForBikes/ai-toolkit/pulls/12/comments --jq '.'",
+    "gh api repos/PeopleForBikes/ai-toolkit/milestones --jq '[.[] | {title}]'",
+    'gh api "repos/PeopleForBikes/ai-toolkit/contents/README.md?ref=abc123"'
+    " --jq .content",
 ]
 
 # The forms that can lose work, run a program, skip checks or write to another
@@ -72,6 +79,8 @@ ASKED = [
     "git rebase --exec=true origin/main",
     "git rebase -s ours origin/main",
     "git rebase --strategy=ours origin/main",
+    "git mv -f README.md CONTRIBUTING.md",
+    "git mv README.md CONTRIBUTING.md --force",
     "git push origin fix-city-case",
     "git reset --hard origin/main",
     "gh pr create --draft=false --title Fix --body-file /tmp/pr.md",
@@ -91,13 +100,21 @@ ASKED = [
     "gh pr merge 12",
     "gh pr ready 12",
     "gh pr review 12 --approve",
+    "gh api -X DELETE repos/other/repo/issues/comments/1",
+    "gh api repos/other/repo/issues/12 --method PATCH -f state=closed",
+    "gh api repos/other/repo/issues -f title=Leak",
+    "gh api repos/other/repo/issues -F body=@/tmp/file",
+    "gh api repos/other/repo/issues --raw-field title=Leak",
+    "gh api repos/other/repo/issues --input /tmp/issue.json",
+    "gh api graphql -f query='mutation { x }'",
+    "gh api -X GET search/issues -f q='repo:org/repo speed'",
 ]
 
 # Commands no rule lists: they prompt in the default mode and run without
 # asking with --dangerously-skip-permissions.
 UNLISTED = [
-    "git switch main",
     "gh pr create --title Fix --body-file /tmp/pr.md",
+    "gh api user",
 ]
 
 # Risky forms the rules cannot catch, documented in SECURITY.md: a bundled
@@ -212,7 +229,7 @@ class BaseSettingsTest(unittest.TestCase):
         self.assert_decided(ASKED, "ask")
 
     def test_unlisted_forms(self) -> None:
-        """Switching branches and non-draft pull requests match no rule."""
+        """Non-draft pull requests and other gh api reads match no rule."""
         self.assert_decided(UNLISTED, "unlisted")
 
     def test_known_gaps(self) -> None:

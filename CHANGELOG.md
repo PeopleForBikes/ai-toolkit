@@ -18,8 +18,9 @@ and this project adheres to
 
 - Shared settings allow reading `.env`, for development settings only; `.env.*`
   stays denied.
-- Shared settings allow `git switch -c`, `git commit`, `git rebase` and
+- Shared settings allow `git switch`, `git commit`, `git rebase`, `git mv` and
   `git add` with a variable, and ask for their risky forms and `git restore`.
+- Shared settings allow `gh api` reads of repositories and ask for its writes.
 - Shared settings allow `gh issue create`, `gh issue edit`, `gh pr comment`,
   `gh pr edit` and draft `gh pr create` in the current repository.
 

@@ -44,15 +44,17 @@ Before installing, review what you are opting into:
     - `git add` of files by name, also through a variable (an option written
       plainly asks, so that `-f`, `--force` and bundled forms such as `-Af`,
       which stage ignored files such as `.env`, prompt);
-    - `git switch -c` (it asks for `--discard-changes`, `-f`, `--force`, `-C`
-      and `--force-create`, which throw away local changes or reset a branch;
-      switching to an existing branch matches no rule);
+    - `git switch`, to a new or an existing branch (it asks for
+      `--discard-changes`, `-f`, `--force`, `-C` and `--force-create`, which
+      throw away local changes or reset a branch; without them, Git refuses to
+      switch when local changes would be overwritten);
     - `git commit` (it asks for `-a`, `--all`, `--amend`, `--no-verify` and
       `-n`, which commit more than the staged files, rewrite the last commit or
       skip checks);
     - `git rebase` (it asks for `--exec`, `-x`, `--strategy` and `-s`, which run
       a command or a program, and `-i` and `--interactive`); the reflog keeps
-      the commits a rebase replaces.
+      the commits a rebase replaces;
+    - `git mv` (it asks for `-f` and `--force`, which overwrite a file).
   - **GitHub writes in the current repository**: `gh issue create`,
     `gh issue edit`, `gh pr comment`, `gh pr edit`, and `gh pr create` of a
     draft (`--draft`; a pull request that is not a draft matches no rule, and
@@ -61,6 +63,13 @@ Before installing, review what you are opting into:
     `gh pr comment`), and `gh pr create` asks for a head branch from another
     fork (`--head <owner>:<branch>` or `-H`). They let the agent publish text
     without a prompt: see "Ways out" below.
+  - **`gh api` reads** of `repos/…` paths, such as the author check below, the
+    milestones and the inline review comments. Any `gh api` that writes asks:
+    `-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input` (the last
+    five switch it to a `POST`), and `graphql`, which can run mutations. Under
+    the nono profile only these reads, GraphQL and the creations listed in
+    [GitHub](#github) carry the agent token; without nono, `gh api` uses the
+    contributor's own token, which these ask rules then guard.
 
   It asks before the commands it lists that change a repository or GitHub in
   ways that are hard to undo or that the skills do not need (such as
@@ -91,7 +100,7 @@ Before installing, review what you are opting into:
     prompt, such as `claude -p`, refuses the command); a contributor who did not
     sync them has none. Apart from a few built-in safeguards, such as removing
     the home directory, everything else runs without asking, including commands
-    no rule lists, such as `git tag` or `gh api`.
+    no rule lists, such as `git tag` or `gh label create`.
   - **These rules are not a security boundary.** They match the command as the
     agent writes it: the same program started another way (`/usr/bin/curl`,
     `sh -c '…'`, a script) is not matched, and the `.env.*` rules do not cover a
@@ -141,10 +150,10 @@ allowed to write. The five skills read GitHub through one procedure,
 `scripts/test_skill_references.py`:
 
 - they check the author's association with the repository first, with `gh api`
-  (not pre-approved, so it prompts in the default permission mode), and read the
-  title, body and diff only when the author is an owner, member or collaborator,
-  or when the user agrees after reading the raw text (the rendered page hides
-  HTML comments); if the check fails, the author counts as untrusted;
+  (a read the shared settings pre-approve), and read the title, body and diff
+  only when the author is an owner, member or collaborator, or when the user
+  agrees after reading the raw text (the rendered page hides HTML comments); if
+  the check fails, the author counts as untrusted;
 - when the user agreed, they re-check that the issue or pull request has not
   changed since the user read it (`updated_at`), and ask again if it has;
 - a `--jq` filter keeps only the comments, reviews and inline review comments
@@ -197,14 +206,15 @@ is a filter, not a security boundary:
   prompt in the current repository, in both permission modes: an injected agent
   can publish what it can read there, under the contributor's name, and
   `pfb-issue`'s approval of the exact text is an instruction, not a prompt.
-  `gh issue comment` and `gh pr review`, and the allowed commands aimed at
-  another repository, are ask rules, so they prompt even with
-  `--dangerously-skip-permissions` (the same program started another way is not
-  matched). Other commands that write, such as `gh api`, `gh label create`,
-  `gh repo edit` or `gh release upload`, are not listed: they prompt in the
-  default mode and run without asking in the danger mode. The allowed hosts,
-  such as package registries, also receive URLs the agent chooses. Do not use
-  the danger mode when working from an outside contributor's issue.
+  `gh issue comment`, `gh pr review`, `gh api` with a method, a field or
+  GraphQL, and the allowed commands aimed at another repository, are ask rules,
+  so they prompt even with `--dangerously-skip-permissions` (the same program
+  started another way is not matched). Other commands that write, such as
+  `gh label create`, `gh repo edit` or `gh release upload`, are not listed: they
+  prompt in the default mode and run without asking in the danger mode. The
+  allowed hosts, such as package registries, also receive URLs the agent
+  chooses. Do not use the danger mode when working from an outside contributor's
+  issue.
 - **The change itself**: an injected change can hide in the diff. Review it as
   you would an outside contribution before merging.
 
