@@ -69,10 +69,20 @@ Finish covers what the branch adds to it.
 
 - When resuming a feature whose branch already exists, switch to it instead, and
   ask the user for its base if you do not know it.
-- If the spec folder is not on the default branch yet (not committed, or on a
-  branch of its own), ask the user where the feature's branch should start.
-- If `git status` shows other changes you did not make, ask the user what to do
-  with them before switching: they would follow you onto the new branch.
+- Before switching, check that the spec folder is on the base you will branch
+  from: `git log --oneline -1 <base> -- <spec folder>` must list a commit. If it
+  does not, the feature's branch would start without its spec, so look at
+  `git status`:
+  - the spec folder is untracked (`pfb-spec-new` does not commit it): it follows
+    you onto the new branch. Ask the user, then commit it there, staged by name,
+    as the branch's first commit, before the first task;
+  - otherwise the spec is committed where the base does not reach it (on a local
+    default branch that is not pushed, or on a branch of its own), and switching
+    would remove it from the working tree: ask the user where the feature's
+    branch should start, or whether to push the spec first.
+- If `git status` shows other changes you did not make, outside the spec folder,
+  ask the user what to do with them before switching: they would follow you onto
+  the new branch.
 
 ## Execution loop
 
@@ -122,11 +132,12 @@ infeasible:
 - Run the full quality command one last time and report the result honestly,
   including failures. Commit what is left (for example a last update to
   `findings.md`), as in the execution loop.
-- **Check the range the review will cover.** `git rev-parse --verify <base>`
-  must resolve, `git log --oneline <base>..<branch>` must list the feature's
-  commits, and `git status` must show none of the feature's changes left
-  uncommitted. If any check fails, stop and tell the user: the work was meant to
-  be committed on the feature's branch as it went, so something is wrong.
+- **Check the range the review will cover.**
+  `git log --oneline <base>..<branch>` must list the feature's commits (it fails
+  when the base does not resolve), and `git status` must show none of the
+  feature's changes left uncommitted. If any check fails, stop and tell the
+  user: the work was meant to be committed on the feature's branch as it went,
+  so something is wrong.
 - Summarize: tasks completed, deviations from the spec (and where the spec was
   updated), the entries added to `findings.md`, anything left unchecked, and the
   branch, its base and its commits.
@@ -151,8 +162,12 @@ infeasible:
   directory, opening with the feature's intent from `requirements.md` and
   closing each issue the feature resolves with a closing keyword (`Closes #123`;
   `Part of #123` for one it only partly resolves), and show it. Then create the
-  pull request as a draft with `--body-file`, and give the user
-  `/pfb-review <pull request URL>` to run in a new session.
+  pull request as a draft, with every value filled in:
+  `gh pr create --draft --base <base> --head <branch>`, with `--title "<title>"`
+  and `--body-file <path>`, where `<base>` is the branch you based the feature
+  on, without the remote (`main` for `origin/main`, or the base pull request's
+  branch for a stacked feature), and `<path>` is the description file's absolute
+  path. Give the user `/pfb-review <pull request URL>` to run in a new session.
 - Tell the user that the last step, once the reviewer approves and before
   merging, is `/pfb-learning <spec folder>`: it goes through `findings.md` and
   proposes which entries to keep as learnings.
