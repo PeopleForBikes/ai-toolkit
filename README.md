@@ -130,8 +130,9 @@ command, and hand you the exact commands when the sandbox or GitHub blocks it;
 one branch per pull request from the default branch, or stacked; draft pull
 requests whose body, read from a Markdown file, opens with a short paragraph
 stating the intent and that close the issues they resolve with a closing keyword
-(`Closes #N`), followed by `/code-review high`; a milestone on each issue when
-one fits; prose in each body wrapped at 80 columns.
+(`Closes #N`), followed by `/pfb-review <number>`, which they hand you to run in
+a new session; a milestone on each issue when one fits; prose in each body
+wrapped at 80 columns.
 
 `pfb-spike` and `pfb-spec-new` also accept an issue or pull request URL. All
 five read GitHub the same way: they check who wrote the issue or pull request
@@ -271,7 +272,8 @@ one lesson from the current session.
     on the agent, `/code-review` and `/pfb-spec-review` for the code and read
     this paragraph most closely;
   - create pull requests as drafts, with the body read from a Markdown file
-    (`--body-file`), then run `/code-review high <number>` on them;
+    (`--body-file`), then hand `/pfb-review <number>` to the contributor, to run
+    in a new session (`/code-review high <number>` without the pfb-sdld plugin);
   - link each issue to a milestone when one fits (expected, not required);
   - for a problem found in an open-source dependency: check the dependency's
     existing issues for a duplicate, write the issue text, and a patch if there

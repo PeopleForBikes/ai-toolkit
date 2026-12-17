@@ -23,6 +23,8 @@ and this project adheres to
   `git add` with a variable, and ask for their risky forms and `git restore`.
 - Shared settings allow `gh api` reads of repositories and ask for its writes.
 - `pfb-issue` searches for duplicates with a `gh api` read the settings allow.
+- Skills hand over `/pfb-review` instead of running or suggesting
+  `/code-review`.
 - Shared settings allow `gh issue create`, `gh issue edit`, `gh pr comment`,
   `gh pr edit` and draft `gh pr create` in the current repository.
 

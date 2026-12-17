@@ -87,12 +87,16 @@ agreed to the action; they never replace asking.
 
    Never mark a pull request ready for review, approve it, or merge it.
 
-6. **Review each pull request you create in the current repository.** Once it
-   exists, run `/code-review high <number>` on it (a Claude Code command; with
-   another agent, ask the user to run it). Report the findings to the user, who
-   decides whether to fix them on the branch now. `/code-review` looks a number
-   up in the current repository, so it cannot review a pull request elsewhere:
-   for an upstream fix, show the user the full diff before it is pushed, and say
+6. **Hand each pull request you create in the current repository over for
+   review.** Once it exists, give the user `/pfb-review <number>` to run in a
+   new session (or after `/clear`), instead of running `/code-review` on it. You
+   cannot run `/pfb-review` yourself: only the user can invoke it
+   (`disable-model-invocation: true`), and it refuses to review from the session
+   that wrote the change. It is a Claude Code command: with another agent, ask
+   the user to run it from Claude Code. The user decides whether to fix its
+   findings on the branch. `/pfb-review` and `/code-review` look a number up in
+   the current repository, so they cannot review a pull request elsewhere: for
+   an upstream fix, show the user the full diff before it is pushed, and say
    that `/code-review` did not review it.
 7. **Issues get a milestone when one fits.** It is expected, not required. List
    the open milestones with
