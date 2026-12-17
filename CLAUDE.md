@@ -92,7 +92,8 @@ The organization's rules for agents (the skills follow the same ones, in
   issue it only partly resolves.
 - Create pull requests as drafts, with the body read from a Markdown file in the
   scratch directory (`--body-file`), then hand `/pfb-review <number>` to the
-  user, to run in a new session.
+  user, to run in a new session (`/code-review high <number>` without the
+  pfb-sdld plugin).
 - Link each issue to a milestone when one fits (expected, not required).
 - Before the first `gh` command that writes without `--repo`, check that
   `gh repo view` names the repository of `origin`; in a fork's clone, `gh`

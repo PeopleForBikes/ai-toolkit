@@ -92,11 +92,12 @@ agreed to the action; they never replace asking.
    new session (or after `/clear`), instead of running `/code-review` on it. You
    cannot run `/pfb-review` yourself: only the user can invoke it
    (`disable-model-invocation: true`), and it refuses to review from the session
-   that wrote the change. The user decides whether to fix its findings on the
-   branch. `/pfb-review` and `/code-review` look a number up in the current
-   repository, so they cannot review a pull request elsewhere: for an upstream
-   fix, show the user the full diff before it is pushed, and say that
-   `/code-review` did not review it.
+   that wrote the change. It is a Claude Code command: with another agent, ask
+   the user to run it from Claude Code. The user decides whether to fix its
+   findings on the branch. `/pfb-review` and `/code-review` look a number up in
+   the current repository, so they cannot review a pull request elsewhere: for
+   an upstream fix, show the user the full diff before it is pushed, and say
+   that `/code-review` did not review it.
 7. **Issues get a milestone when one fits.** It is expected, not required. List
    the open milestones with
    `gh api repos/<owner>/<repo>/milestones --jq '[.[] | {title, due_on}]'`,

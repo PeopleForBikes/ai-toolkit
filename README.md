@@ -273,7 +273,7 @@ one lesson from the current session.
     this paragraph most closely;
   - create pull requests as drafts, with the body read from a Markdown file
     (`--body-file`), then hand `/pfb-review <number>` to the contributor, to run
-    in a new session;
+    in a new session (`/code-review high <number>` without the pfb-sdld plugin);
   - link each issue to a milestone when one fits (expected, not required);
   - for a problem found in an open-source dependency: check the dependency's
     existing issues for a duplicate, write the issue text, and a patch if there

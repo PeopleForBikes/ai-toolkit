@@ -165,23 +165,26 @@ rest of the work and makes a good pull request description.
 - Suggest a review with `/pfb-review`, not `/code-review`. The user runs it in a
   new session (or after `/clear`): only the user can invoke it, and it refuses
   to review from the session that wrote the change. It reviews a pull request,
-  so give the steps to get one, with the branch you based the change on in Step
-  6 as `<base>` (`main` for `origin/main`), and offer to run the first two
-  yourself (last bullet):
+  so give the steps to get one, and offer to run the first two yourself (last
+  bullet). First write the pull request description to a file in the scratch or
+  temporary directory, following `references/github-output.md`: open with the
+  intent from the brief's goal, and close each issue the change resolves with a
+  closing keyword (`Closes #123`; `Part of #123` for an issue it only partly
+  resolves). Show it, then give the steps with every value filled in: the branch
+  you based the change on in Step 6 as `<base>` (`main` for `origin/main`), a
+  title, and the file's absolute path:
   1. `git push -u origin <branch>`;
-  2. `gh pr create --draft --base <base> --head <branch>`, with the title and
-     the description file;
+  2. `gh pr create --draft --base <base> --head <branch>`, with
+     `--title "<title>"` and `--body-file <path>`;
   3. `/pfb-review <pull request URL>`, in a new session.
 
-  `pfb-spec-review` does not apply: there is no spec.
+  `/pfb-review` is a Claude Code command: with another agent, ask the user to
+  run it from Claude Code. `pfb-spec-review` does not apply: there is no spec.
 
 - If you learned something non-obvious (a trap, a deliberate behavior that looks
   like a bug, a technique that worked), suggest
   `/pfb-learning <one-line context>` so the next person finds it.
 - If the user asks for a pull request, follow `references/github-output.md`: try
-  the push and hand the commands over if it is blocked, write the description to
-  a file, opening with the intent from the brief's goal, close each issue the
-  change resolves with a closing keyword (`Closes #123`; `Part of #123` for an
-  issue it only partly resolves), create the pull request as a draft, then give
-  the user `/pfb-review <pull request URL>` to run in a new session (or after
-  `/clear`).
+  the push and hand the commands over if it is blocked, create the pull request
+  as a draft with the description file written above, then give the user
+  `/pfb-review <pull request URL>` to run in a new session (or after `/clear`).
