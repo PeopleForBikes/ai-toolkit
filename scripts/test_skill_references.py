@@ -22,7 +22,12 @@ SHARED_REFERENCES = {
         "pfb-spike",
         "pfb-spec-new",
     ),
-    "references/github-output.md": ("pfb-implement", "pfb-issue", "pfb-review"),
+    "references/github-output.md": (
+        "pfb-implement",
+        "pfb-issue",
+        "pfb-review",
+        "pfb-spec-implement",
+    ),
     "references/readiness.md": ("pfb-implement", "pfb-issue"),
 }
 

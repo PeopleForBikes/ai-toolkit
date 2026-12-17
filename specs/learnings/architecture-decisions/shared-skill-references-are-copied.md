@@ -1,7 +1,7 @@
 ---
 title: Shared skill references are copied into each skill, not symlinked
 date: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-17
 category: architecture-decisions
 status: active
 tags: [skills, references, symlinks, duplication, plugin]
@@ -12,6 +12,7 @@ modules:
   - plugins/pfb-sdld/skills/pfb-review/references/
   - plugins/pfb-sdld/skills/pfb-spike/references/
   - plugins/pfb-sdld/skills/pfb-spec-new/references/
+  - plugins/pfb-sdld/skills/pfb-spec-implement/references/
 related: []
 superseded_by:
 ---
@@ -21,7 +22,7 @@ superseded_by:
 ## Context
 
 Several `pfb-sdld` skills follow the same procedure: `github-input.md` (five
-skills), `github-output.md` (three) and `readiness.md` (two), listed in
+skills), `github-output.md` (four) and `readiness.md` (two), listed in
 `SHARED_REFERENCES` (`scripts/test_skill_references.py:17`). Each skill holds
 its own copy under `references/`. The copies came with #11, and the pull
 requests #12 and #13 added more.

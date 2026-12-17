@@ -53,7 +53,7 @@ and create [the agent's GitHub token](#the-agents-github-token) first.
 | :------------------- | :---------------------------------------------------------------------------------------------------------- |
 | `pfb-spike`          | Research a possible feature with real experiments; records evidence and a Go / No-Go verdict in `spike.md`  |
 | `pfb-spec-new`       | Interview-style conversation resulting in `requirements.md`, `design.md`, `tasks.md`                        |
-| `pfb-spec-implement` | Execute `tasks.md` in order, ticking tasks, running the project's checks, recording `findings.md`           |
+| `pfb-spec-implement` | Execute `tasks.md` in order on the feature's branch, committing each task and recording `findings.md`       |
 | `pfb-implement`      | Implement a small, clear change from an issue, a PR or a description; redirects bigger work to a spike/spec |
 | `pfb-issue`          | Write a GitHub issue `pfb-implement` can act on, or one that hands larger work to a spike or a spec         |
 | `pfb-review`         | Review a PR with `/code-review high`; fixes nothing, files loosely connected problems as issues             |
@@ -105,6 +105,12 @@ that lists the open questions and names `/pfb-spike` or `/pfb-spec-new` as the
 next step. Given an existing issue, it writes a restatement to post as a
 comment. It posts only after you approve the text.
 
+`pfb-spec-implement` works the same way on a spec: it creates the feature's
+branch, commits each task there as it ticks it off, and pushes only when you
+ask. At the end it checks that the branch holds the work and hands you
+`/code-review high <base>...<branch>` to run in a new session, then
+`/pfb-review` once the pull request exists.
+
 `pfb-review` is how we review a pull request with an agent. It runs
 `/code-review high` on the pull request, checks each finding against the code,
 and asks you whenever a finding or the intended behavior is ambiguous. It fixes
@@ -124,15 +130,15 @@ needs your answers at every step (ambiguous findings, which ones to record, what
 to submit upstream). The findings themselves come from `/code-review`, which
 already runs in a fresh context of its own.
 
-`pfb-implement`, `pfb-issue` and `pfb-review` publish to GitHub the same way,
-following the organization's rules in `references/github-output.md`: try the
-command, and hand you the exact commands when the sandbox or GitHub blocks it;
-one branch per pull request from the default branch, or stacked; draft pull
-requests whose body, read from a Markdown file, opens with a short paragraph
-stating the intent and that close the issues they resolve with a closing keyword
-(`Closes #N`), followed by `/pfb-review <number>`, which they hand you to run in
-a new session; a milestone on each issue when one fits; prose in each body
-wrapped at 80 columns.
+`pfb-implement`, `pfb-spec-implement`, `pfb-issue` and `pfb-review` publish to
+GitHub the same way, following the organization's rules in
+`references/github-output.md`: try the command, and hand you the exact commands
+when the sandbox or GitHub blocks it; one branch per pull request from the
+default branch, or stacked; draft pull requests whose body, read from a Markdown
+file, opens with a short paragraph stating the intent and that close the issues
+they resolve with a closing keyword (`Closes #N`), followed by
+`/pfb-review <number>`, which they hand you to run in a new session; a milestone
+on each issue when one fits; prose in each body wrapped at 80 columns.
 
 `pfb-spike` and `pfb-spec-new` also accept an issue or pull request URL. All
 five read GitHub the same way: they check who wrote the issue or pull request
@@ -203,6 +209,7 @@ flowchart TD
     update["/pfb-spec-update<br/>sync design.md and tasks.md"]
     yank["/pfb-spec-update yank<br/>NNNN-name-yanked/ + yanked.md"]
     learning["/pfb-learning specs/NNNN-name<br/>review findings.md → specs/learnings/"]
+    specprreview["/pfb-review<br/>/code-review high → issues"]
     final{"Reviewer feedback<br/>on code and findings.md"}
     done(["Merge"])
 
@@ -229,7 +236,9 @@ flowchart TD
     review -- needs revision --> implement
     review -- spec diverged --> update
     update --> review
-    review -- pass --> final
+    review -- pass, draft PR --> specprreview
+    specprreview -- problems --> issue
+    specprreview --> final
     final -- changes requested --> implement
     final -- approved --> learning
     learning --> done
@@ -565,7 +574,7 @@ ai-toolkit/
 │   └── skills/
 │       ├── pfb-spike/                # SKILL.md + assets/spike-template.md
 │       ├── pfb-spec-new/             # SKILL.md + assets/ (spec templates)
-│       ├── pfb-spec-implement/       # SKILL.md + assets/findings-template.md
+│       ├── pfb-spec-implement/       # SKILL.md + assets/ + references/
 │       ├── pfb-implement/            # small changes without a spec
 │       ├── pfb-issue/                # issues pfb-implement can act on
 │       ├── pfb-review/               # PR review: /code-review high → issues
