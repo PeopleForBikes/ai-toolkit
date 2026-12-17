@@ -2,8 +2,9 @@
 name: pfb-spec-implement
 description:
   Implement a feature from its specification in specs/NNNN-feature-name/ by
-  executing tasks.md in order, checking off tasks as they are completed. Use
-  when the user asks to build or implement a spec.
+  executing tasks.md in order on the feature's own branch, checking off and
+  committing each task as it is completed. Use when the user asks to build or
+  implement a spec.
 argument-hint: "<spec folder, e.g. specs/0006-direct-osm-download>"
 disable-model-invocation: true
 ---
@@ -49,7 +50,29 @@ has a `spike.md` or a `findings.md` from earlier work, read them too.
   documentation website. Only touch `docs/` when a task explicitly calls for
   user-facing documentation changes.
 - Never modify a `specs/README.md`.
-- Do not commit or push unless the user asks.
+- Commit each task on the feature's branch, never on the default branch. Do not
+  push unless the user asks. Local commits are cheap to undo and leave a history
+  a reviewer can follow; anything published to GitHub follows
+  `references/github-output.md` (in this skill).
+
+## Branch
+
+Before the first task, **create the feature's branch**, following rule 3 of
+`references/github-output.md`: a new branch, named after the spec folder (for
+example `0006-direct-osm-download`), from the up-to-date default branch
+(`git fetch origin`, then `git switch -c <branch> origin/<default branch>`).
+When the fetch is blocked, hand it over (rule 1) rather than branching from a
+stale local copy. Branch from somewhere else only when the feature depends on a
+pull request that is not merged yet: then stack it on that pull request's
+branch. Remember the base you used (for example `origin/main`): the review at
+Finish covers what the branch adds to it.
+
+- When resuming a feature whose branch already exists, switch to it instead, and
+  ask the user for its base if you do not know it.
+- If the spec folder is not on the default branch yet (not committed, or on a
+  branch of its own), ask the user where the feature's branch should start.
+- If `git status` shows other changes you did not make, ask the user what to do
+  with them before switching: they would follow you onto the new branch.
 
 ## Execution loop
 
@@ -60,6 +83,13 @@ For each task in `tasks.md`, in order:
 3. Tick its checkbox (`- [ ]` to `- [x]`) in `tasks.md`.
 4. At each `Checkpoint` task, run the project's full quality command and fix
    failures before continuing.
+5. **Commit the task** once its tests pass; if they still fail, ask the user
+   whether to commit anyway. Check first that `git branch --show-current` names
+   the feature's branch (never the default branch), and stop and tell the user
+   if it does not. Stage the files this task touched by name, not with
+   `git add -A`, together with `tasks.md` and any change the task caused to
+   `findings.md` or `design.md`. Write a message that states what the task
+   changes and why, and names the spec folder and the task.
 
 ## Recording findings
 
@@ -90,17 +120,39 @@ infeasible:
 ## Finish
 
 - Run the full quality command one last time and report the result honestly,
-  including failures.
+  including failures. Commit what is left (for example a last update to
+  `findings.md`), as in the execution loop.
+- **Check the range the review will cover.** `git rev-parse --verify <base>`
+  must resolve, `git log --oneline <base>..<branch>` must list the feature's
+  commits, and `git status` must show none of the feature's changes left
+  uncommitted. If any check fails, stop and tell the user: the work was meant to
+  be committed on the feature's branch as it went, so something is wrong.
 - Summarize: tasks completed, deviations from the spec (and where the spec was
-  updated), the entries added to `findings.md`, and anything left unchecked.
+  updated), the entries added to `findings.md`, anything left unchecked, and the
+  branch, its base and its commits.
 - Remind the user that a reviewer should read `findings.md` and give feedback
   before merging.
 - Suggest `pfb-spec-review` for a spec-compliance review.
-- Tell the user that, once the pull request exists, they review it with
-  `/pfb-review <pull request URL>`, in a new session (or after `/clear`): only
-  the user can invoke it, and it refuses to review from the session that wrote
-  the change. `/pfb-review` is a Claude Code command: with another agent, ask
-  the user to run it from Claude Code.
+- Suggest a review of what the branch adds to its base, to run in a new session
+  (or after `/clear`), so that the session that wrote the change does not judge
+  its findings. Name both ends as a range, with the base exactly as you branched
+  from it: `/code-review high <base>...<branch>`, for example
+  `/code-review high origin/main...0006-direct-osm-download`; a bare branch name
+  or no target would let the review pick the base itself. With another agent,
+  `git diff <base>...<branch>`.
+- Once a pull request exists, the team's review is
+  `/pfb-review <pull request URL>`, also in a new session: only the user can
+  invoke it, and it refuses to review from the session that wrote the change.
+  `/pfb-review` is a Claude Code command: with another agent, ask the user to
+  run it from Claude Code.
+- If the user asks for a pull request, follow `references/github-output.md`: try
+  the push (`git push -u origin <branch>`) and hand the commands over if it is
+  blocked. Write the description to a file in the scratch or temporary
+  directory, opening with the feature's intent from `requirements.md` and
+  closing each issue the feature resolves with a closing keyword (`Closes #123`;
+  `Part of #123` for one it only partly resolves), and show it. Then create the
+  pull request as a draft with `--body-file`, and give the user
+  `/pfb-review <pull request URL>` to run in a new session.
 - Tell the user that the last step, once the reviewer approves and before
   merging, is `/pfb-learning <spec folder>`: it goes through `findings.md` and
   proposes which entries to keep as learnings.
