@@ -812,10 +812,13 @@ most of it reading reviews and the issues they filed.
 - Merge without rework: #1365, #1372, #1376, #1382 and #1392 wait for their
   human review (most go to the two GIS teammates), after the spike ends.
 - The push in autonomous mode: allowed, or allowed once at the end of a run.
-- Which permissions to loosen, and how far, without loosening the security rules
-  they enforce (`CLAUDE.md`, Security).
+- Which permissions to loosen: answered by ai-toolkit#29 (§8, item 1), which
+  allows the steps the runs tripped on, keeps asking for their risky forms, and
+  records in `SECURITY.md` what an injected agent can now do without a prompt.
+  Still open: a token that can set issue types.
 - Whether the agent's token can label pull requests, and not only issues
-  (`background.md` §7.3): no run labeled one.
+  (`background.md` §7.3): no run labeled one, and the spike pull requests still
+  carry only their `size/*` label (§8, item 3).
 - Running headless is not tested (§1): secrets in CI, untrusted input with no
   one watching, cost at volume. This verdict is not "ready for automatic
   triggers".
@@ -824,30 +827,59 @@ most of it reading reviews and the issues they filed.
 
 ## 8. Remaining Work
 
-In priority order:
+In priority order, with the progress as of 2026-12-17:
 
-1. **Loosen the permissions** the runs tripped on: ai-toolkit#27
-   (`git switch -c`, `git commit`), then `git add` with a variable,
-   `gh issue create`, `gh issue edit` and `gh pr comment`; and a token that can
-   set issue types. Each change goes through `claude/settings/base.json` or
-   `SECURITY.md`, as a security-sensitive change.
-2. **Fix the hand-over**: ai-toolkit#26 (`pfb-implement` names `/pfb-review`).
-3. **Set up the other repositories**: create the `ai/*` and `review/*` labels
-   (`background.md` §7.3, plus `ai/assisted` for work a person did with an
-   agent, `ai/authored` on issues too, and `review/self` renamed `review/human`,
-   for agent work only; decided on 2026-12-15, tracked in
-   PeopleForBikes/.github#178), with a required status check that validates
-   label combinations (PeopleForBikes/.github#180) and one Kodiak configuration
-   for the organization (PeopleForBikes/.github#179), the team keeping Kodiak in
-   the organization's `.github` repository, sync `labels.yml` into each
-   repository and the labels after it, as was done for the `size/*`
-   descriptions; confirm the token can label a pull request.
+1. **Loosen the permissions** the runs tripped on. **Done in the shared
+   settings, not released**: ai-toolkit#29 (closes #27) allows `git switch`,
+   `git commit`, `git rebase`, `git mv` and `git add` with a variable, and in
+   the current repository `gh issue create`, `gh issue edit`, `gh pr comment`,
+   `gh pr edit` and a draft `gh pr create`. It asks for their risky forms and
+   for any `gh api` write, and records the trade-off in `SECURITY.md`. Left:
+   - each contributor runs `just sync-claude-settings <project> force`: merging
+     only adds, so the old ask rules stay until then;
+   - a token that can set issue types: out of the scope of #29, and no issue
+     tracks it.
+2. **Fix the hand-over. Done, not released**: ai-toolkit#30 (closes #26) for
+   `pfb-implement` and `github-output.md`, and ai-toolkit#32 (closes #31) for
+   `pfb-spec-implement`, which now also commits each task on the feature's
+   branch. Left: release `pfb-sdld`; the runs used 1.3.0, which has neither.
+3. **Set up the other repositories**. Done:
+   - the `ai/*` and `review/*` labels in `labels.yml` (`background.md` §7.3,
+     plus `ai/assisted` for work a person did with an agent, `ai/authored` on
+     issues too, and `review/self` renamed `review/human`, for agent work only;
+     decided on 2026-12-15) (PeopleForBikes/.github#181, closes #178), synced
+     into brokenspoke-analyzer and ai-toolkit (ai-toolkit#28), after the
+     `size/*` descriptions (PeopleForBikes/.github#177);
+   - one Kodiak configuration for the organization, blocking on
+     `status/do-not-merge` and `ai/needs-human` (PeopleForBikes/.github#182);
+     Kodiak runs on the `.github` repository;
+   - `check-labels`, a reusable workflow that validates label combinations
+     (PeopleForBikes/.github#183, closes #180).
+
+   Left:
+   - brokenspoke-analyzer still has its own `.github/.kodiak.toml`, which blocks
+     on the old `do-not-merge` label: remove it, so that the organization's
+     configuration applies, then check that a test pull request labeled
+     `status/do-not-merge` is not merged. These are the last steps of
+     PeopleForBikes/.github#182; #179 is closed, so no issue tracks them;
+   - call `check-labels` from brokenspoke-analyzer and ai-toolkit and make
+     `labels / labels` a required status check: neither calls it yet, so the
+     workflow has never run on GitHub;
+   - confirm the token can label a pull request, for example by labeling the
+     five spike pull requests `ai/authored` and `review/human`: they carry only
+     their `size/*` label today;
+   - the other repositories (bna-api, bna-dashboard, bna-lambdas, bna-website,
+     brokenspoke, scorecards, docker-postgis-bna) have no `ai/*` or `review/*`
+     label yet, and nine keep a Kodiak file of their own that blocks on
+     `do-not-merge`: needed once the factory works there.
+
 4. **Build in the order of `background.md` §7.2**, each step useful by hand:
    autonomous mode and the decision record in `pfb-implement`; the run report;
    the acceptance check (per repository; `bna-bench` on the XS and S cities for
    brokenspoke-analyzer); the review-and-fix loop, which posts its summary and
    routes the findings to the implementing session, capped at three rounds; the
-   orchestrator.
+   orchestrator. **Not started.**
 5. **In brokenspoke-analyzer**: file the 5-minute download cap (§5.1), and
-   consider a non-US city in the e2e workflow.
+   consider a non-US city in the e2e workflow. **Not filed yet.**
 6. **Record merge without rework** for the five pull requests once reviewed.
+   **Waiting**: #1365, #1372, #1376, #1382 and #1392 are still open drafts.
