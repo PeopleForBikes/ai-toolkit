@@ -25,6 +25,7 @@ and this project adheres to
 - `pfb-issue` searches for duplicates with a `gh api` read the settings allow.
 - Skills hand over `/pfb-review` instead of running or suggesting
   `/code-review`.
+- `pfb-spec-implement` hands over `/pfb-review`.
 - Shared settings allow `gh issue create`, `gh issue edit`, `gh pr comment`,
   `gh pr edit` and draft `gh pr create` in the current repository.
 

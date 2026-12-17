@@ -96,6 +96,11 @@ infeasible:
 - Remind the user that a reviewer should read `findings.md` and give feedback
   before merging.
 - Suggest `pfb-spec-review` for a spec-compliance review.
+- Tell the user that, once the pull request exists, they review it with
+  `/pfb-review <pull request URL>`, in a new session (or after `/clear`): only
+  the user can invoke it, and it refuses to review from the session that wrote
+  the change. `/pfb-review` is a Claude Code command: with another agent, ask
+  the user to run it from Claude Code.
 - Tell the user that the last step, once the reviewer approves and before
   merging, is `/pfb-learning <spec folder>`: it goes through `findings.md` and
   proposes which entries to keep as learnings.
