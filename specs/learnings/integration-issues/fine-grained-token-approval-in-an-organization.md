@@ -1,6 +1,5 @@
 ---
-title:
-  A fine-grained token's approved permissions, not its page edits, are in force
+title: A fine-grained token's approved permissions, not its page edits, are in force
 date: 2026-11-29
 updated: 2026-11-29
 category: integration-issues

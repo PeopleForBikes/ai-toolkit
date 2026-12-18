@@ -1,6 +1,5 @@
 ---
-title:
-  nono's route rules or GitHub's permissions — what limits the agent's token
+title: nono's route rules or GitHub's permissions — what limits the agent's token
 date: 2026-11-29
 updated: 2026-11-29
 category: integration-issues

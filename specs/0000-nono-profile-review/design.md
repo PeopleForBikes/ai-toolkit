@@ -85,12 +85,7 @@ The complete file:
     "suppress_save_prompt": ["… unchanged from version 1.0.0 …"]
   },
   "environment": {
-    "deny_vars": [
-      "GH_ENTERPRISE_TOKEN",
-      "GH_TOKEN",
-      "GITHUB_ENTERPRISE_TOKEN",
-      "GITHUB_TOKEN"
-    ],
+    "deny_vars": ["GH_ENTERPRISE_TOKEN", "GH_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GITHUB_TOKEN"],
     "set_vars": {
       "GH_CONFIG_DIR": "$HOME/.cache/nono/gh",
       "UV_TOOL_DIR": "$HOME/.cache/uv/tools"

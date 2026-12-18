@@ -114,16 +114,11 @@ Measured on 2026-11-25 in a `pfb-claude` session (nono 0.82.0, Claude Code
         "credential_store": {
           "type": "file_json",
           "path": "$HOME/.claude/nono-login/.credentials.json",
-          "phantom_fields": [
-            "claudeAiOauth.accessToken",
-            "claudeAiOauth.refreshToken"
-          ]
+          "phantom_fields": ["claudeAiOauth.accessToken", "claudeAiOauth.refreshToken"]
         }
       }
     },
-    "credential_routes": [
-      { "name": "anthropic_oauth", "provider": "claude_code" }
-    ]
+    "credential_routes": [{ "name": "anthropic_oauth", "provider": "claude_code" }]
   }
   ```
 

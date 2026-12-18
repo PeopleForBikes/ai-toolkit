@@ -1,7 +1,6 @@
 ---
 name: pfb-implement
-description:
-  Implement a small, well-defined change without a specification, from a GitHub
+description: Implement a small, well-defined change without a specification, from a GitHub
   issue or pull request URL or a short description. Checks first that the
   request is clear and small enough, asks about the gaps, and redirects larger
   or uncertain work to pfb-spike or pfb-spec-new. Use when the user asks to fix

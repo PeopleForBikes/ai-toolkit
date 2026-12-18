@@ -1,10 +1,10 @@
 {
-    "name": "pfb-sdld",
-    "version": "1.4.0",
-    "description": "Specification-Driven LLM Development: write, implement, review and maintain feature specs in specs/, and capture team learnings",
-    "author": {
-        "name": "PeopleForBikes"
-    },
-    "keywords": ["specifications", "sdld", "ears", "code-review", "learnings"],
-    "license": "MIT"
+  "name": "pfb-sdld",
+  "version": "1.4.0",
+  "description": "Specification-Driven LLM Development: write, implement, review and maintain feature specs in specs/, and capture team learnings",
+  "author": {
+    "name": "PeopleForBikes"
+  },
+  "keywords": ["specifications", "sdld", "ears", "code-review", "learnings"],
+  "license": "MIT"
 }

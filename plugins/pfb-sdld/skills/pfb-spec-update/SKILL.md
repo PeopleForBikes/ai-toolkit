@@ -1,7 +1,6 @@
 ---
 name: pfb-spec-update
-description:
-  Bring an existing feature specification in specs/NNNN-feature-name/ back in
+description: Bring an existing feature specification in specs/NNNN-feature-name/ back in
   line with reality after design changes, or mark a feature or spike as
   cancelled (yanked). Use when the implementation diverged from the spec, scope
   changed, a feature was dropped, or a spike concluded No-Go.

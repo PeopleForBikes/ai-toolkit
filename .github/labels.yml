@@ -1,180 +1,180 @@
 ---
 labels:
-    # Kinds.
-    # Color grouping is intentional: semantically related kinds share a hue
-    # (enhancement/optimization/feature = "improvements",
-    # infrastructure/automation = "process/tooling").
-    - name: "kind/bug"
-      color: "#D73A4A"
-      description: "Something isn't working"
-    - name: "kind/design"
-      color: "#8000FF"
-      description: "Visual aspect"
-    - name: "kind/docs"
-      color: "#000BE0"
-      description: "Document the project"
-    - name: "kind/enhancement"
-      color: "#A2EEEF"
-      description: "Improve an existing feature"
-    - name: "kind/optimization"
-      color: "#A2EEEF"
-      description: "Optimize an existing feature"
-    - name: "kind/feature"
-      color: "#A2EEEF"
-      description: "New feature request"
-    - name: "kind/infrastructure"
-      color: "#387499"
-      description: "Issue regarding the local or cloud infrastructure setup"
-    - name: "kind/automation"
-      color: "#387499"
-      description: "Automate your tasks"
-    - name: "kind/security"
-      color: "#993333"
-      description: "CVEs and other security flaws"
+  # Kinds.
+  # Color grouping is intentional: semantically related kinds share a hue
+  # (enhancement/optimization/feature = "improvements",
+  # infrastructure/automation = "process/tooling").
+  - name: "kind/bug"
+    color: "#D73A4A"
+    description: "Something isn't working"
+  - name: "kind/design"
+    color: "#8000FF"
+    description: "Visual aspect"
+  - name: "kind/docs"
+    color: "#000BE0"
+    description: "Document the project"
+  - name: "kind/enhancement"
+    color: "#A2EEEF"
+    description: "Improve an existing feature"
+  - name: "kind/optimization"
+    color: "#A2EEEF"
+    description: "Optimize an existing feature"
+  - name: "kind/feature"
+    color: "#A2EEEF"
+    description: "New feature request"
+  - name: "kind/infrastructure"
+    color: "#387499"
+    description: "Issue regarding the local or cloud infrastructure setup"
+  - name: "kind/automation"
+    color: "#387499"
+    description: "Automate your tasks"
+  - name: "kind/security"
+    color: "#993333"
+    description: "CVEs and other security flaws"
 
-    # Feedback.
-    - name: "feedback/question"
-      color: "#D876E3"
-      description: "Further information is requested"
-    - name: "feedback/discussion"
-      color: "#D876E3"
-      description: "Discuss a specific aspect of the project"
+  # Feedback.
+  - name: "feedback/question"
+    color: "#D876E3"
+    description: "Further information is requested"
+  - name: "feedback/discussion"
+    color: "#D876E3"
+    description: "Discuss a specific aspect of the project"
 
-    # T-shirt sizes.
-    # PR-only facet: applied to pull requests to reflect actual diff size,
-    # not to issues. Gradient color is a deliberate exception to the
-    # one-hue-per-semantic-cluster rule used elsewhere in this file.
-    - name: "size/XS"
-      color: "#00FF00"
-      description: "PR only: Extra small (0-9 lines of changes)"
-    - name: "size/S"
-      color: "#CCFF66"
-      description: "PR only: Small (10-29 lines of changes)"
-    - name: "size/M"
-      color: "#FFFF00"
-      description: "PR only: Medium (30-99 lines of changes)"
-    - name: "size/L"
-      color: "#FF9933"
-      description: "PR only: Large (100-499 lines of changes)"
-    - name: "size/XL"
-      color: "#B60205"
-      description: "PR only: Extra large (500-999 lines of changes)"
-    - name: "size/XXL"
-      color: "#8B0000"
-      description: "PR only: Extra extra large (1000+ lines of changes)"
+  # T-shirt sizes.
+  # PR-only facet: applied to pull requests to reflect actual diff size,
+  # not to issues. Gradient color is a deliberate exception to the
+  # one-hue-per-semantic-cluster rule used elsewhere in this file.
+  - name: "size/XS"
+    color: "#00FF00"
+    description: "PR only: Extra small (0-9 lines of changes)"
+  - name: "size/S"
+    color: "#CCFF66"
+    description: "PR only: Small (10-29 lines of changes)"
+  - name: "size/M"
+    color: "#FFFF00"
+    description: "PR only: Medium (30-99 lines of changes)"
+  - name: "size/L"
+    color: "#FF9933"
+    description: "PR only: Large (100-499 lines of changes)"
+  - name: "size/XL"
+    color: "#B60205"
+    description: "PR only: Extra large (500-999 lines of changes)"
+  - name: "size/XXL"
+    color: "#8B0000"
+    description: "PR only: Extra extra large (1000+ lines of changes)"
 
-    # Experience.
-    # Estimated effort for a team member already familiar with the codebase.
-    - name: "exp/beginner"
-      color: "#CBE4CE"
-      description: "Solvable in an hour or less by someone familiar with the codebase"
-    - name: "exp/intermediate"
-      color: "#CBE4CE"
-      description: "Solvable in half a day or less by someone familiar with the codebase"
-    - name: "exp/expert"
-      color: "#CBE4CE"
-      description: "Takes longer than half a day, even for someone familiar with the codebase"
+  # Experience.
+  # Estimated effort for a team member already familiar with the codebase.
+  - name: "exp/beginner"
+    color: "#CBE4CE"
+    description: "Solvable in an hour or less by someone familiar with the codebase"
+  - name: "exp/intermediate"
+    color: "#CBE4CE"
+    description: "Solvable in half a day or less by someone familiar with the codebase"
+  - name: "exp/expert"
+    color: "#CBE4CE"
+    description: "Takes longer than half a day, even for someone familiar with the codebase"
 
-    # GitHub default label, kept as its exact literal name (not namespaced)
-    # so it's picked up by GitHub's own "Contribute" panel and newcomer-issue
-    # finder. Apply alongside exp/beginner, not instead of it.
-    - name: "good first issue"
-      color: "#7057FF"
-      description: "Good for newcomers"
+  # GitHub default label, kept as its exact literal name (not namespaced)
+  # so it's picked up by GitHub's own "Contribute" panel and newcomer-issue
+  # finder. Apply alongside exp/beginner, not instead of it.
+  - name: "good first issue"
+    color: "#7057FF"
+    description: "Good for newcomers"
 
-    # Statuses.
-    # Issues/PRs with no status label are assumed not yet triaged.
-    - name: "status/claimed"
-      color: "#FBCA04"
-      description: "Assigned"
-    - name: "status/work-in-progress"
-      color: "#FBCA04"
-      description: "Actively being worked on; exempt from stale checks"
-    - name: "status/help-wanted"
-      color: "#008672"
-      description: "Could use an extra brain"
-    - name: "status/needs-info"
-      color: "#008672"
-      description: "Needs clarification"
-    - name: "status/invalid"
-      color: "#D2DAE1"
-      description: "No further triaging"
-    - name: "status/wontfix"
-      color: "#D2DAE1"
-      description: "Fix is too controversial or do not want to implement it"
-    - name: "status/duplicate"
-      color: "#D2DAE1"
-      description: "This issue or pull request already exists"
-    - name: "status/needs-careful-review"
-      color: "#B60205"
-      description: "Requires extra attention during review"
-    - name: "status/do-not-merge"
-      color: "#DC143C"
-      description: "Prevents PRs with this label from being merged"
+  # Statuses.
+  # Issues/PRs with no status label are assumed not yet triaged.
+  - name: "status/claimed"
+    color: "#FBCA04"
+    description: "Assigned"
+  - name: "status/work-in-progress"
+    color: "#FBCA04"
+    description: "Actively being worked on; exempt from stale checks"
+  - name: "status/help-wanted"
+    color: "#008672"
+    description: "Could use an extra brain"
+  - name: "status/needs-info"
+    color: "#008672"
+    description: "Needs clarification"
+  - name: "status/invalid"
+    color: "#D2DAE1"
+    description: "No further triaging"
+  - name: "status/wontfix"
+    color: "#D2DAE1"
+    description: "Fix is too controversial or do not want to implement it"
+  - name: "status/duplicate"
+    color: "#D2DAE1"
+    description: "This issue or pull request already exists"
+  - name: "status/needs-careful-review"
+    color: "#B60205"
+    description: "Requires extra attention during review"
+  - name: "status/do-not-merge"
+    color: "#DC143C"
+    description: "Prevents PRs with this label from being merged"
 
-    # AI.
-    # The agent's work on issues and pull requests. One pink hue, used by no
-    # other family, distinct from the reds of kind/bug and status/* so that
-    # ai/needs-human does not read as one of them.
-    # ai/assisted (a person drove the agent and approved the text) and
-    # ai/authored (no person approved it) exclude each other. An ai/authored
-    # issue gets ai/ready only once a member vouches for it, by removing
-    # ai/authored and adding ai/ready.
-    - name: "ai/ready"
-      color: "#F472B6"
-      description: "Issue only: meets the readiness criteria; an agent may start"
-    - name: "ai/in-progress"
-      color: "#F472B6"
-      description: "Issue only: an agent run has started on it"
-    - name: "ai/needs-human"
-      color: "#F472B6"
-      description: "The agent run stopped and needs a person; reason in a comment"
-    - name: "ai/needs-spec"
-      color: "#F472B6"
-      description: "Issue only: too large or unclear; needs a spike or a spec"
-    - name: "ai/assisted"
-      color: "#F472B6"
-      description: "Written by a person working with an agent"
-    - name: "ai/authored"
-      color: "#F472B6"
-      description: "Written by an agent alone, in autonomous mode; not vouched for"
-    - name: "ai/assumptions"
-      color: "#F472B6"
-      description: "PR only: carries decisions the agent made alone; check them"
+  # AI.
+  # The agent's work on issues and pull requests. One pink hue, used by no
+  # other family, distinct from the reds of kind/bug and status/* so that
+  # ai/needs-human does not read as one of them.
+  # ai/assisted (a person drove the agent and approved the text) and
+  # ai/authored (no person approved it) exclude each other. An ai/authored
+  # issue gets ai/ready only once a member vouches for it, by removing
+  # ai/authored and adding ai/ready.
+  - name: "ai/ready"
+    color: "#F472B6"
+    description: "Issue only: meets the readiness criteria; an agent may start"
+  - name: "ai/in-progress"
+    color: "#F472B6"
+    description: "Issue only: an agent run has started on it"
+  - name: "ai/needs-human"
+    color: "#F472B6"
+    description: "The agent run stopped and needs a person; reason in a comment"
+  - name: "ai/needs-spec"
+    color: "#F472B6"
+    description: "Issue only: too large or unclear; needs a spike or a spec"
+  - name: "ai/assisted"
+    color: "#F472B6"
+    description: "Written by a person working with an agent"
+  - name: "ai/authored"
+    color: "#F472B6"
+    description: "Written by an agent alone, in autonomous mode; not vouched for"
+  - name: "ai/assumptions"
+    color: "#F472B6"
+    description: "PR only: carries decisions the agent made alone; check them"
 
-    # Reviews.
-    # PR-only facet: who reviewed a pull request, a person or an agent. One
-    # green hue, used by no other family. review/human goes only on a pull
-    # request labeled ai/assisted or ai/authored: for one a person wrote
-    # alone, the review is implied.
-    - name: "review/human"
-      color: "#3CB371"
-      description: "PR only, with ai/assisted or ai/authored: a person reviewed every line the agent wrote"
-    - name: "review/agent"
-      color: "#3CB371"
-      description: "PR only: the agent review ran and its findings were handled"
+  # Reviews.
+  # PR-only facet: who reviewed a pull request, a person or an agent. One
+  # green hue, used by no other family. review/human goes only on a pull
+  # request labeled ai/assisted or ai/authored: for one a person wrote
+  # alone, the review is implied.
+  - name: "review/human"
+    color: "#3CB371"
+    description: "PR only, with ai/assisted or ai/authored: a person reviewed every line the agent wrote"
+  - name: "review/agent"
+    color: "#3CB371"
+    description: "PR only: the agent review ran and its findings were handled"
 
-    # Bots.
-    # Left unprefixed on purpose: Dependabot auto-creates and applies a label
-    # literally named "dependencies" by default. Renaming it would break that
-    # integration unless Dependabot's config is also updated to match.
-    # Any other label Dependabot creates goes in this section too, or
-    # gh label-sync --delete-unmanaged deletes it. When a repository
-    # configures several package ecosystems, Dependabot also applies an
-    # ecosystem label (github_actions, javascript, python, rust, …). These keep
-    # the names, colors and descriptions Dependabot gives them.
-    - name: "dependencies"
-      color: "#0366d6"
-      description: "Pull requests that update a dependency file"
-    - name: "github_actions"
-      color: "#000000"
-      description: "Pull requests that update GitHub Actions code"
-    - name: "javascript"
-      color: "#168700"
-      description: "Pull requests that update Javascript code"
-    - name: "python"
-      color: "#2b67c6"
-      description: "Pull requests that update Python code"
-    - name: "rust"
-      color: "#000000"
-      description: "Pull requests that update Rust code"
+  # Bots.
+  # Left unprefixed on purpose: Dependabot auto-creates and applies a label
+  # literally named "dependencies" by default. Renaming it would break that
+  # integration unless Dependabot's config is also updated to match.
+  # Any other label Dependabot creates goes in this section too, or
+  # gh label-sync --delete-unmanaged deletes it. When a repository
+  # configures several package ecosystems, Dependabot also applies an
+  # ecosystem label (github_actions, javascript, python, rust, …). These keep
+  # the names, colors and descriptions Dependabot gives them.
+  - name: "dependencies"
+    color: "#0366d6"
+    description: "Pull requests that update a dependency file"
+  - name: "github_actions"
+    color: "#000000"
+    description: "Pull requests that update GitHub Actions code"
+  - name: "javascript"
+    color: "#168700"
+    description: "Pull requests that update Javascript code"
+  - name: "python"
+    color: "#2b67c6"
+    description: "Pull requests that update Python code"
+  - name: "rust"
+    color: "#000000"
+    description: "Pull requests that update Rust code"

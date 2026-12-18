@@ -1,7 +1,6 @@
 ---
 name: pfb-spec-new
-description:
-  Draft a new feature specification (requirements.md, design.md, tasks.md) in
+description: Draft a new feature specification (requirements.md, design.md, tasks.md) in
   specs/NNNN-feature-name/ through an iterative question-first conversation. Use
   when the user wants to spec, scope or plan a new feature before writing code.
 argument-hint: "<feature name or short description>"

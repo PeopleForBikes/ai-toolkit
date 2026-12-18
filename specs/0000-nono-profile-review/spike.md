@@ -453,12 +453,7 @@ unrestricted `github.com` entry.
     "suppress_save_prompt": ["… unchanged …"]
   },
   "environment": {
-    "deny_vars": [
-      "GITHUB_TOKEN",
-      "GH_TOKEN",
-      "GH_ENTERPRISE_TOKEN",
-      "GITHUB_ENTERPRISE_TOKEN"
-    ],
+    "deny_vars": ["GITHUB_TOKEN", "GH_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"],
     "set_vars": { "UV_TOOL_DIR": "$HOME/.cache/uv/tools" }
   },
   "network": {

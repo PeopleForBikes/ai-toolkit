@@ -1,7 +1,6 @@
 ---
 name: pfb-issue
-description:
-  Write a GitHub issue (bug or feature) for the current repository that
+description: Write a GitHub issue (bug or feature) for the current repository that
   pfb-implement can pick up directly, or that hands larger work to pfb-spike or
   pfb-spec-new, through a short conversation grounded in the code; or restate an
   existing issue so it becomes actionable. Checks for duplicates and posts only
