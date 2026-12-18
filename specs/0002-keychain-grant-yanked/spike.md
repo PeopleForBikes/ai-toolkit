@@ -118,7 +118,9 @@ Measured on 2026-11-25 in a `pfb-claude` session (nono 0.82.0, Claude Code
         }
       }
     },
-    "credential_routes": [{ "name": "anthropic_oauth", "provider": "claude_code" }]
+    "credential_routes": [
+        { "name": "anthropic_oauth", "provider": "claude_code" }
+    ]
   }
   ```
 
