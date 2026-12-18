@@ -152,6 +152,22 @@ class BlockedFetchTest(unittest.TestCase):
         self.assertIn(REMOTE_HASH, rule)
         self.assertIn("compare again", rule)
 
+    def test_rule_three_hands_the_fetch_over_once(self) -> None:
+        """A second failed comparison stops the run instead of looping."""
+        rule = prose(numbered_rule(self.reference, 3))
+        self.assertIn("do not hand the fetch over again: stop", rule)
+
+    def test_rule_three_stacks_on_the_checked_branch(self) -> None:
+        """A stacked branch starts from the ref the comparison checks.
+
+        The local copy of the other pull request's branch can be behind
+        `origin/<that branch>`, and its name goes into commands unquoted.
+        """
+        rule = prose(numbered_rule(self.reference, 3))
+        self.assertIn("create the branch from `origin/<that branch>`", rule)
+        self.assertIn("never from a local copy", rule)
+        self.assertIn("nothing but letters, digits, `.`, `_`, `-` and `/`", rule)
+
     def test_rule_one_allows_the_check(self) -> None:
         rule = prose(numbered_rule(self.reference, 1))
         self.assertIn("do not look for another way", rule)
@@ -172,6 +188,8 @@ class BlockedFetchTest(unittest.TestCase):
                     compares = LOCAL_HASH in block and REMOTE_HASH in block
                     defers = "rule 3" in block and "hashes" in block
                     self.assertTrue(compares or defers, block)
+                    if "stack it on" in block:
+                        self.assertIn("stack it on `origin/<that branch>`", block)
         self.assertIn("pfb-implement", fetching)
         self.assertIn("pfb-spec-implement", fetching)
 

@@ -137,10 +137,10 @@ rest of the work and makes a good pull request description.
   hand the fetch over (rule 1) only when they differ or a read fails, rather
   than branching from a stale local copy. Branch from somewhere else only when
   that is not possible, because the change depends on a pull request that is not
-  merged yet: then stack it on that pull request's branch, brought up to date
-  the same way. Remember the base you used, for Step 7. If `git status` shows
-  changes you did not make, ask the user what to do with them before switching:
-  they would follow you onto the new branch.
+  merged yet: then stack it on `origin/<that branch>`, brought up to date the
+  same way, never on a local copy. Remember the base you used, for Step 7. If
+  `git status` shows changes you did not make, ask the user what to do with them
+  before switching: they would follow you onto the new branch.
 - Write the tests with the code: a regression test that fails before the fix for
   a bug; tests for the main flow and the failure cases for a feature.
 - Write production-quality code: no placeholders, no TODOs, full typing where

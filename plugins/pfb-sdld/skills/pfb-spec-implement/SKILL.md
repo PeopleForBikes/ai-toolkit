@@ -65,9 +65,9 @@ When the fetch is blocked, compare the local and GitHub hashes of the base
 branch as rule 3 says, and hand the fetch over (rule 1) only when they differ or
 a read fails, rather than branching from a stale local copy. Branch from
 somewhere else only when the feature depends on a pull request that is not
-merged yet: then stack it on that pull request's branch, brought up to date the
-same way. Remember the base you used (for example `origin/main`): the review at
-Finish covers what the branch adds to it.
+merged yet: then stack it on `origin/<that branch>`, brought up to date the same
+way, never on a local copy. Remember the base you used (for example
+`origin/main`): the review at Finish covers what the branch adds to it.
 
 - When resuming a feature whose branch already exists, switch to it instead, and
   ask the user for its base if you do not know it.

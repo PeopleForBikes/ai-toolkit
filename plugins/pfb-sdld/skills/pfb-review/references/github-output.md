@@ -44,9 +44,12 @@ agreed to the action; they never replace asking.
    (`main` in PeopleForBikes repositories), bring it up to date, then
    `git switch -c <branch> origin/<default branch>`. When the work needs another
    pull request that is not merged yet, stack it instead: create the branch from
-   that pull request's branch, target it with `--base <that branch>`, and say in
-   the description which pull request must merge first. Never add commits to a
-   branch that belongs to another pull request unless the user asks.
+   `origin/<that branch>`, never from a local copy, target it with
+   `--base <that branch>`, and say in the description which pull request must
+   merge first. Use that branch's name in a command only when it holds nothing
+   but letters, digits, `.`, `_`, `-` and `/`; otherwise stop and ask the user.
+   Never add commits to a branch that belongs to another pull request unless the
+   user asks.
 
    To bring the base branch up to date (the default branch, or the branch you
    stack on), run `git fetch origin`. When the fetch is blocked (an SSH `origin`
@@ -61,7 +64,9 @@ agreed to the action; they never replace asking.
    `<repo>` is the repository of `origin` (`git remote get-url origin`). When
    the hashes match, branch without handing anything over. When they differ, or
    either read fails, hand `git fetch origin` over (rule 1), then compare again
-   once the user has run it. Never branch from a base you could not confirm is
+   once the user has run it. If they still differ, or a read still fails, do not
+   hand the fetch over again: stop, tell the user what each read returned, and
+   wait for their decision. Never branch from a base you could not confirm is
    current.
 
 4. **Pull requests open with their intent.** The body starts with one short
