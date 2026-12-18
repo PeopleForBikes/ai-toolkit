@@ -193,4 +193,13 @@ Summarize for the user:
 
 Then offer to post one comment on the pull request with the findings that belong
 to the branch and the issues filed, following `references/github-output.md`.
-Post it only with the user's approval of the exact text.
+Post it only with the user's approval of the exact text, with:
+
+```sh
+gh pr comment <number> --body-file <absolute path>
+```
+
+Leave out `--repo` and `-R`: the shared settings allow this command but ask for
+those flags, which a permission rule cannot tell apart from a write to another
+repository. Rule 8 of `references/github-output.md` checks, before this first
+write, that `gh` writes to the repository of `origin`.
