@@ -2,21 +2,18 @@ set positional-arguments
 
 claude_base_settings := "claude/settings/base.json"
 
-# The Prettier release that formats the Markdown, for fmt-md and check-fmt-md.
+# The Prettier release that formats the Markdown, for fmt-md and lint-md.
 prettier := "prettier@3.10.3"
 
 # Meta task running ALL the CI tasks at once.
 ci: lint validate test
 
 # Meta task running all the linters at once.
-lint: lint-md check-fmt-md
+lint: lint-md
 
-# Lint markdown files.
+# Lint markdown files and check that they are formatted.
 lint-md:
     npx --yes markdownlint-cli2 "**/*.md"
-
-# Check that markdown files are formatted.
-check-fmt-md:
     npx --yes {{ prettier }} --check --prose-wrap always "**/*.md"
 
 # Format markdown files.
