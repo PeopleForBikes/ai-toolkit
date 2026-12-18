@@ -29,6 +29,7 @@ ALLOWED = [
     "git fetch origin",
     "git remote get-url origin",
     "git switch -c fix-city-case origin/main",
+    "git switch -c fix-city-case --no-track origin/main",
     "git switch fix-city-case",
     "git add src/city.py tests/test_city.py",
     'git add "$file"',

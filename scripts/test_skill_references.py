@@ -153,9 +153,16 @@ class BlockedFetchTest(unittest.TestCase):
         self.assertIn("compare again", rule)
 
     def test_rule_three_hands_the_fetch_over_once(self) -> None:
-        """A second failed comparison stops the run instead of looping."""
+        """After the hand-over, the run goes on or stops, but never loops.
+
+        A successful fetch is enough when only the GitHub read fails.
+        """
         rule = prose(numbered_rule(self.reference, 3))
         self.assertIn("do not hand the fetch over again: stop", rule)
+        self.assertIn(
+            "only the GitHub read fails and the user confirms that the fetch succeeded",
+            rule,
+        )
 
     def test_rule_three_stacks_on_the_checked_branch(self) -> None:
         """A stacked branch starts from the ref the comparison checks.
@@ -167,6 +174,31 @@ class BlockedFetchTest(unittest.TestCase):
         self.assertIn("create the branch from `origin/<that branch>`", rule)
         self.assertIn("never from a local copy", rule)
         self.assertIn("nothing but letters, digits, `.`, `_`, `-` and `/`", rule)
+
+    def test_rule_three_looks_for_unpushed_commits(self) -> None:
+        """Local commits missing from `origin` are not left out silently."""
+        rule = prose(numbered_rule(self.reference, 3))
+        self.assertIn("git log --oneline origin/<that branch>..<that branch>", rule)
+
+    def test_rule_three_does_not_stack_on_a_fork(self) -> None:
+        """A fork's branch name can match an unrelated branch of `origin`."""
+        rule = prose(numbered_rule(self.reference, 3))
+        self.assertIn("isCrossRepository", rule)
+        self.assertIn("do not stack on it, stop and ask the user", rule)
+
+    def test_new_branches_do_not_track_their_base(self) -> None:
+        """A plain `git push` must not be able to reach the base branch."""
+        commands = [
+            (path, command)
+            for path in sorted(SKILLS.rglob("*.md"))
+            for command in re.findall(
+                r"git switch -c [^`]*", prose(path.read_text(encoding="utf-8"))
+            )
+        ]
+        self.assertTrue(commands)
+        for path, command in commands:
+            with self.subTest(path=str(path.relative_to(SKILLS)), command=command):
+                self.assertIn(" --no-track ", command)
 
     def test_rule_one_allows_the_check(self) -> None:
         rule = prose(numbered_rule(self.reference, 1))
