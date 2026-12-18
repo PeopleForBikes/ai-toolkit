@@ -1,7 +1,6 @@
 ---
 name: pfb-spike
-description:
-  Research a possible feature before specifying it, through an interview-style
+description: Research a possible feature before specifying it, through an interview-style
   conversation and real experiments, and record the evidence and a Go /
   Conditional Go / No-Go verdict in specs/NNNN-feature-name/spike.md. Use when
   the team is not sure what to build, wants to compare options, or wants to

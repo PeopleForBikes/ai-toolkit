@@ -114,15 +114,12 @@ Measured on 2026-11-25 in a `pfb-claude` session (nono 0.82.0, Claude Code
         "credential_store": {
           "type": "file_json",
           "path": "$HOME/.claude/nono-login/.credentials.json",
-          "phantom_fields": [
-            "claudeAiOauth.accessToken",
-            "claudeAiOauth.refreshToken"
-          ]
+          "phantom_fields": ["claudeAiOauth.accessToken", "claudeAiOauth.refreshToken"]
         }
       }
     },
     "credential_routes": [
-      { "name": "anthropic_oauth", "provider": "claude_code" }
+        { "name": "anthropic_oauth", "provider": "claude_code" }
     ]
   }
   ```
@@ -291,7 +288,6 @@ started by the maintainer with the commands of §4.1.
   (`nono why`: `path_not_granted`), which nono's source says makes saves fail
   silently. Candidate 7b sets the variable. The check that the pack was not
   withdrawn by its publisher is lost too: candidate 1 costs more than lines.
-
 - **Bar 1 (no keychain item can be read)**: met for the `security` tool, with
   the three lookups failing in the session and succeeding outside it. Other ways
   in (the Security framework) are denied by nono's source (§5.1), not tested.

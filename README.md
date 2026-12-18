@@ -492,7 +492,6 @@ organization on GitHub.
    | Actions       | Read           |
 
    Leave every organization and account permission at _No access_.
-
 4. Generate it and request the organization's approval. An organization owner
    reviews the request; until it is approved, the token only reads public
    resources.

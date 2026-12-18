@@ -64,7 +64,6 @@ both tokens and would otherwise sit under "Rotating the token" (`findings.md`
    | Actions       | Read           |
 
    No organization or account permission.
-
 4. Request the approval and wait for an organization owner. Until then the token
    only reads public resources.
 5. After approval, open the token's page: it shows the permissions in force, and

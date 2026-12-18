@@ -9,6 +9,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+[unreleased]: https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.4.0...HEAD
+
+## [1.4.0] - 2026-12-18
+
 ### Added
 
 - `just sync-claude-settings <project> force` overwrites the settings with the
@@ -30,6 +34,8 @@ and this project adheres to
 - Shared settings allow `gh issue create`, `gh issue edit`, `gh pr comment`,
   `gh pr edit` and draft `gh pr create` in the current repository.
 
+[1.4.0]: https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.3.0...pfb-sdld--v1.4.0
+
 ## [1.3.0] - 2026-12-12
 
 ### Changed
@@ -50,6 +56,8 @@ and this project adheres to
 ### Removed
 
 - Shared settings no longer register the marketplace or enable `pfb-sdld`.
+
+[1.3.0]: https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.2.0...pfb-sdld--v1.3.0
 
 ## [1.2.0] - 2026-12-10
 
@@ -163,6 +171,8 @@ and this project adheres to
   `--dangerously-skip-permissions`. Deny and ask rules do apply in that mode;
   the section now says so, and that the rules are not a security boundary.
 
+[1.2.0]: https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.1.0...pfb-sdld--v1.2.0
+
 ## [1.1.0] - 2026-11-06
 
 ### Added
@@ -185,6 +195,8 @@ and this project adheres to
   five files.
 - `pfb-learning` is now the last step before merging a feature. It stays a
   manual step.
+
+[1.1.0]: https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.0.0...pfb-sdld--v1.1.0
 
 ## [1.0.0] - 2026-11-02
 
@@ -219,13 +231,4 @@ and this project adheres to
   conduct, and `CLAUDE.md` (with `AGENTS.md` as a symlink) for AI agents.
 - MIT license.
 
-[unreleased]:
-  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.3.0...HEAD
-[1.3.0]:
-  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.2.0...pfb-sdld--v1.3.0
-[1.2.0]:
-  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.1.0...pfb-sdld--v1.2.0
-[1.1.0]:
-  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.0.0...pfb-sdld--v1.1.0
-[1.0.0]:
-  https://github.com/PeopleForBikes/ai-toolkit/releases/tag/pfb-sdld--v1.0.0
+[1.0.0]: https://github.com/PeopleForBikes/ai-toolkit/releases/tag/pfb-sdld--v1.0.0
