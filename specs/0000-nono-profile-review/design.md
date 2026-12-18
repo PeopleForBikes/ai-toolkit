@@ -86,10 +86,10 @@ The complete file:
   },
   "environment": {
     "deny_vars": [
-        "GH_ENTERPRISE_TOKEN",
-        "GH_TOKEN",
-        "GITHUB_ENTERPRISE_TOKEN",
-        "GITHUB_TOKEN"
+      "GH_ENTERPRISE_TOKEN",
+      "GH_TOKEN",
+      "GITHUB_ENTERPRISE_TOKEN",
+      "GITHUB_TOKEN"
     ],
     "set_vars": {
       "GH_CONFIG_DIR": "$HOME/.cache/nono/gh",

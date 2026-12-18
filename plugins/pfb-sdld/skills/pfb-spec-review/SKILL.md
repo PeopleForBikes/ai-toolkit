@@ -1,6 +1,7 @@
 ---
 name: pfb-spec-review
-description: Review an implementation strictly against its specification in
+description:
+  Review an implementation strictly against its specification in
   specs/NNNN-feature-name/ and produce a report with findings, a requirement
   coverage matrix and test gaps. Use when the user asks to review a feature,
   branch or PR against its spec.

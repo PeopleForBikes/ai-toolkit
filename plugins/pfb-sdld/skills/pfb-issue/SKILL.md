@@ -1,6 +1,7 @@
 ---
 name: pfb-issue
-description: Write a GitHub issue (bug or feature) for the current repository that
+description:
+  Write a GitHub issue (bug or feature) for the current repository that
   pfb-implement can pick up directly, or that hands larger work to pfb-spike or
   pfb-spec-new, through a short conversation grounded in the code; or restate an
   existing issue so it becomes actionable. Checks for duplicates and posts only
@@ -80,6 +81,7 @@ skill there.
   Show likely duplicates to the user, with the links of those whose title is
   hidden for the user to open, and ask whether to go on, comment on one of them
   instead, or stop. Read one only through `references/github-input.md`.
+
 - Read the repository's issue forms, if any, in `.github/ISSUE_TEMPLATE/*.yml`,
   and its labels (`gh label list --json name,description`). The issue follows
   the matching form's fields, so it reads like the others.

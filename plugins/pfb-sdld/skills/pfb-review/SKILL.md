@@ -1,6 +1,7 @@
 ---
 name: pfb-review
-description: Review a pull request the PeopleForBikes way, by running /code-review high on
+description:
+  Review a pull request the PeopleForBikes way, by running /code-review high on
   it and confirming each finding with the user, without fixing anything.
   Problems that belong to the branch go back to its author, loosely connected
   ones become issues through pfb-issue, and for problems in open-source

@@ -35,6 +35,7 @@ agreed to the action; they never replace asking.
    let a wrapped line start with `-`, `+`, `*`, `>` or `#` followed by a space,
    or with a number followed by `.` or `)`: GitHub would render it as a list
    item, a quote or a heading. Move the line break instead.
+
 3. **One branch per pull request, from the default branch.** Look it up with
    `gh repo view <repo> --json defaultBranchRef --jq .defaultBranchRef.name`
    (`main` in PeopleForBikes repositories), then `git fetch origin` and
@@ -85,6 +86,7 @@ agreed to the action; they never replace asking.
    ```
 
    Never mark a pull request ready for review, approve it, or merge it.
+
 6. **Hand each pull request you create in the current repository over for
    review.** Once it exists, give the user `/pfb-review <number>` to run in a
    new session (or after `/clear`), instead of running `/code-review` on it. You
