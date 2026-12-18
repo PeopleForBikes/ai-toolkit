@@ -2,10 +2,10 @@
 
 ## Status
 
-Conditional Go (2026-12-14): one manually started run reaches a CI-green draft
-pull request on every issue expected to, and stops for a person where it should;
-the factory is worth building once the permissions it keeps tripping on are
-loosened. See §6.
+Go (2026-12-18): one manually started run reaches a CI-green draft pull request
+on every issue expected to, and stops for a person where it should. The
+Conditional Go of 2026-12-14 asked for the permissions the runs tripped on to be
+loosened; pfb-sdld 1.4.0 does, and a confirmation run (§5.7) checked it. See §6.
 
 ## 1. Intent
 
@@ -746,10 +746,79 @@ started nothing else.
 **Interventions**: none outside the designed one: the stop is the checkpoint the
 success bar asks for. No permission prompt, no terminal command.
 
+### 5.7 Confirmation run, issue 1385: the condition, checked, for $2.62
+
+The verdict's condition (§6.3) is to loosen the permissions the runs tripped on.
+This run checks that it is met, with what the team released for it.
+
+**Before the run** (2026-12-18): pfb-sdld 1.4.0 (ai-toolkit#33), with the
+loosened settings (ai-toolkit#29) and the hand-over to `/pfb-review`
+(ai-toolkit#30, #32); the checkout's `.claude/settings.local.json` overwritten
+with `just sync-claude-settings <project> force`; a stale local-scope install of
+1.3.0 for the checkout removed, after checking that every session of the run
+loaded 1.4.0's skills. Otherwise the setup of §4.1, on `main` at `86b9bc1`.
+
+**What ran**: `/pfb-implement` on #1385 (`bna -v run-with compose` never shows
+docker compose's output, filed by run 3's review) in session `2f139a26`,
+08:57–09:00 CST; `/code-review high` on the branch, started by hand, in session
+`4f88c219`, 09:02–09:05; `/pfb-review` on draft #1401 in session `546aef69`,
+09:19–09:23, with a forked `/code-review high --include-pre-existing`.
+
+**Brief**: no question. The runner accepted it in one minute.
+
+**Outcome**: draft #1401 (commit `7cc4c52`): `_verbose_callback` sets
+`run_with.verbose` each time `-v` is parsed, instead of a copy made at import; a
+regression test drives `root.app` with and without `-v`, checked to fail before
+the fix. One deviation, stated in the report: a type annotation in `run_with.py`
+instead of a `ty:ignore`. CI green. The runner pushed and ran `gh pr create`
+from a terminal, with `ai/assisted`.
+
+**Review**: both code reviews found nothing. `/pfb-review` triaged two older
+problems (an unused `verbose` in `run.py`, docker's stderr hidden without `-v`);
+the runner chose not to file them. Asked to post its summary (resumed, 09:30
+CST), the session posted a one-line "Reviewed at `7cc4c52`" comment on #1401
+with
+`gh pr comment 1401 --repo PeopleForBikes/brokenspoke-analyzer --body-file …`,
+which **asked for permission**: the shared settings allow `gh pr comment` but
+ask for `--repo` on purpose, since a rule cannot tell the current repository
+from another one. `pfb-review` gives no command for its comment, and passes
+`--repo` to all its reads, so the agent added it. Filed as ai-toolkit#34: the
+skill should spell out the command without `--repo`. `gh issue create` and
+`gh issue edit` did not run, since nothing was filed.
+
+**Labels**: asked for `ai/authored` and `review/human`, the implementing session
+declined both, citing `labels.yml`: a run whose brief a person approved is
+`ai/assisted`, and `review/human` waits for that person's review of every line.
+It was right; the request came from this spike's plan. But it also said "the
+sandbox blocks GitHub writes" without trying, which earlier runs disprove (their
+reviews ran `gh issue create` from the sandbox): an agent error. The runner
+added `review/human` from a terminal after reading the change, so the agent's
+token still has not labeled a pull request.
+
+**Run ends here**: a draft pull request with green CI and a clean review, for
+$2.62 (implementation $0.89, the code review by hand $0.63, `/pfb-review`
+$1.10), second only to run 1 ($2.28, §5.1). Runner's hands-on time: about 15
+minutes. Their verdict: it will be merged.
+
+**Interventions**: the brief (designed); from a terminal, the push and
+`gh pr create` (designed, §6.3); starting the reviews and resuming one to post
+its comment (relays). **`git switch -c`, `git add` and `git commit` ran without
+a prompt.** Three prompts remain: `pfb-review`'s comment with `--repo` (a skill
+wording bug, ai-toolkit#34), and two from `/code-review` started by hand:
+`git rev-parse … && git diff origin/HEAD...<branch>` (`git rev-parse` is not in
+the shared settings' allow list) and a `git diff` with `$(…)` (an ask rule kept
+on purpose, §8).
+
+**Acceptance check** (§4.3): not run. The change is in the CLI's verbosity
+handling, which no analysis output depends on.
+
 ## 6. Conclusion & Recommendation
 
-**Verdict: Conditional Go.** Build the factory in the order of `background.md`
-§7.2, on the conditions in §6.3.
+**Verdict: Go** (2026-12-18), after a Conditional Go on 2026-12-14. Build the
+factory in the order of `background.md` §7.2. The condition, loosening the
+permissions the runs tripped on (§6.3), is met: pfb-sdld 1.4.0 releases it, and
+the confirmation run on #1385 (§5.7) reached a clean draft pull request for
+$2.62 with no prompt for creating the branch or committing.
 
 ### 6.1 The answer
 
@@ -805,20 +874,30 @@ most of it reading reviews and the issues they filed.
    - **permission prompts** (`git switch -c`, `git commit`, `git add` with a
      variable, `gh issue create`, `gh issue edit`, `gh pr comment`) and **the
      token's scope**: no §6.1 addition removes them. The team accepts loosening
-     the permissions, which is the condition of this verdict.
+     the permissions, which was the condition of the Conditional Go.
+
+   **Condition met** (2026-12-18, §5.7): ai-toolkit#29, released in pfb-sdld
+   1.4.0, allows those steps. In the confirmation run, `git switch -c`,
+   `git add` and `git commit` ran without a prompt; `pfb-review`'s comment
+   prompted only because the agent added `--repo` (ai-toolkit#34, a skill fix,
+   no permission to widen). Not exercised yet: `gh issue create` and
+   `gh issue edit` (nothing was filed), and labeling with the agent's token.
 
 ## 7. Still Open
 
-- Merge without rework: #1365, #1372, #1376, #1382 and #1392 wait for their
-  human review (most go to the two GIS teammates), after the spike ends.
+- Merge without rework: #1365, #1372, #1376, #1382, #1392 and #1401 wait for
+  their human review (most go to the two GIS teammates), after the spike ends.
 - The push in autonomous mode: allowed, or allowed once at the end of a run.
 - Which permissions to loosen: answered by ai-toolkit#29 (§8, item 1), which
   allows the steps the runs tripped on, keeps asking for their risky forms, and
   records in `SECURITY.md` what an injected agent can now do without a prompt.
-  Still open: a token that can set issue types.
+  Checked by the confirmation run (§5.7). Still open: a token that can set issue
+  types (filing ai-toolkit#34 failed on its type), and whether `gh issue create`
+  and `gh issue edit` run without a prompt, which no run has needed since 1.4.0.
 - Whether the agent's token can label pull requests, and not only issues
-  (`background.md` §7.3): no run labeled one, and the spike pull requests still
-  carry only their `size/*` label (§8, item 3).
+  (`background.md` §7.3): no run labeled one. In the confirmation run, the
+  implementing session declined, wrongly saying the sandbox blocks GitHub
+  writes, and the runner labeled #1401 from a terminal (§5.7, §8 item 3).
 - Running headless is not tested (§1): secrets in CI, untrusted input with no
   one watching, cost at volume. This verdict is not "ready for automatic
   triggers".
@@ -827,22 +906,26 @@ most of it reading reviews and the issues they filed.
 
 ## 8. Remaining Work
 
-In priority order, with the progress as of 2026-12-17:
+In priority order, with the progress as of 2026-12-18:
 
-1. **Loosen the permissions** the runs tripped on. **Done in the shared
-   settings, not released**: ai-toolkit#29 (closes #27) allows `git switch`,
-   `git commit`, `git rebase`, `git mv` and `git add` with a variable, and in
-   the current repository `gh issue create`, `gh issue edit`, `gh pr comment`,
-   `gh pr edit` and a draft `gh pr create`. It asks for their risky forms and
-   for any `gh api` write, and records the trade-off in `SECURITY.md`. Left:
+1. **Loosen the permissions** the runs tripped on. **Done, released in pfb-sdld
+   1.4.0** (ai-toolkit#33) and checked by the confirmation run (§5.7):
+   ai-toolkit#29 (closes #27) allows `git switch`, `git commit`, `git rebase`,
+   `git mv` and `git add` with a variable, and in the current repository
+   `gh issue create`, `gh issue edit`, `gh pr comment`, `gh pr edit` and a draft
+   `gh pr create`. It asks for their risky forms and for any `gh api` write, and
+   records the trade-off in `SECURITY.md`. Left:
    - each contributor runs `just sync-claude-settings <project> force`: merging
      only adds, so the old ask rules stay until then;
+   - `pfb-review` posts its comment with `--repo`, which asks: ai-toolkit#34;
+   - `/code-review` asks for `git rev-parse`, a read the shared settings do not
+     allow yet (§5.7); the ask rule for `$` in `git diff` stays on purpose;
    - a token that can set issue types: out of the scope of #29, and no issue
      tracks it.
-2. **Fix the hand-over. Done, not released**: ai-toolkit#30 (closes #26) for
-   `pfb-implement` and `github-output.md`, and ai-toolkit#32 (closes #31) for
-   `pfb-spec-implement`, which now also commits each task on the feature's
-   branch. Left: release `pfb-sdld`; the runs used 1.3.0, which has neither.
+2. **Fix the hand-over. Done, released in pfb-sdld 1.4.0** (ai-toolkit#33):
+   ai-toolkit#30 (closes #26) for `pfb-implement` and `github-output.md`, and
+   ai-toolkit#32 (closes #31) for `pfb-spec-implement`, which now also commits
+   each task on the feature's branch.
 3. **Set up the other repositories**. Done:
    - the `ai/*` and `review/*` labels in `labels.yml` (`background.md` §7.3,
      plus `ai/assisted` for work a person did with an agent, `ai/authored` on
@@ -865,9 +948,11 @@ In priority order, with the progress as of 2026-12-17:
    - call `check-labels` from brokenspoke-analyzer and ai-toolkit and make
      `labels / labels` a required status check: neither calls it yet, so the
      workflow has never run on GitHub;
-   - confirm the token can label a pull request, for example by labeling the
-     five spike pull requests `ai/authored` and `review/human`: they carry only
-     their `size/*` label today;
+   - confirm the agent's token can label a pull request: ask an agent session to
+     run `gh pr edit` itself. The spike's runs are `ai/assisted` (a person
+     approved the brief), not `ai/authored`, which is for autonomous mode, and
+     `review/human` comes only after a person read every line (§5.7). The five
+     earlier spike pull requests carry only their `size/*` label;
    - the other repositories (bna-api, bna-dashboard, bna-lambdas, bna-website,
      brokenspoke, scorecards, docker-postgis-bna) have no `ai/*` or `review/*`
      label yet, and nine keep a Kodiak file of their own that blocks on
@@ -881,5 +966,6 @@ In priority order, with the progress as of 2026-12-17:
    orchestrator. **Not started.**
 5. **In brokenspoke-analyzer**: file the 5-minute download cap (§5.1), and
    consider a non-US city in the e2e workflow. **Not filed yet.**
-6. **Record merge without rework** for the five pull requests once reviewed.
-   **Waiting**: #1365, #1372, #1376, #1382 and #1392 are still open drafts.
+6. **Record merge without rework** for the six pull requests once reviewed.
+   **Waiting**: #1365, #1372, #1376, #1382, #1392 and #1401 are still open
+   drafts; the runner expects #1401 to merge (§5.7).
