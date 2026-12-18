@@ -1,6 +1,7 @@
 ---
 name: pfb-spec-implement
-description: Implement a feature from its specification in specs/NNNN-feature-name/ by
+description:
+  Implement a feature from its specification in specs/NNNN-feature-name/ by
   executing tasks.md in order on the feature's own branch, checking off and
   committing each task as it is completed. Use when the user asks to build or
   implement a spec.

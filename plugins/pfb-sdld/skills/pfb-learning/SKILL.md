@@ -1,6 +1,7 @@
 ---
 name: pfb-learning
-description: Capture solved problems or durable team decisions as searchable learnings in
+description:
+  Capture solved problems or durable team decisions as searchable learnings in
   specs/learnings/<category>/, so future work (and future agents) can reuse
   them. Use after a non-obvious bug is fixed, a tricky investigation succeeds,
   the team settles a convention or tooling choice, or a feature is approved and
