@@ -94,6 +94,88 @@ class PfbReviewCommentTest(unittest.TestCase):
                 self.assertNotRegex(command, r"(?:^|\s)(?:--repo|-R)")
 
 
+# The two reads that tell whether the local base branch is already current
+# when `git fetch origin` is blocked. The shared settings allow both without a
+# prompt (`git log *`, `gh api repos/*`), and the sandbox lets them through.
+LOCAL_HASH = "git log -1 --format=%H origin/<base branch>"
+REMOTE_HASH = "gh api repos/<repo>/branches/<base branch> --jq .commit.sha"
+
+
+def numbered_rule(text: str, number: int) -> str:
+    """Return one top-level numbered rule of a reference, up to the next one.
+
+    >>> numbered_rule("1. **A.** a\\n\\n   more\\n2. **B.** b\\n", 1)
+    '1. **A.** a\\n\\n   more\\n'
+    >>> numbered_rule("1. **A.** a\\n", 1)
+    '1. **A.** a\\n'
+    >>> numbered_rule("1. **A.** a\\n", 2)
+    ''
+    """
+    match = re.search(rf"(?ms)^{number}\. .*?(?=^\d+\. |\Z)", text)
+    return match.group(0) if match else ""
+
+
+def paragraphs_mentioning(text: str, needle: str) -> list[str]:
+    """Return the blank-line-separated blocks of text that contain needle.
+
+    >>> paragraphs_mentioning("a fetch\\nb\\n\\nc\\n\\nfetch d", "fetch")
+    ['a fetch\\nb', 'fetch d']
+    """
+    return [block for block in re.split(r"\n\s*\n", text) if needle in block]
+
+
+def prose(text: str) -> str:
+    """Collapse whitespace, so a check does not depend on where lines wrap.
+
+    >>> prose("a\\n   b  c")
+    'a b c'
+    """
+    return " ".join(text.split())
+
+
+class BlockedFetchTest(unittest.TestCase):
+    """A blocked `git fetch origin` is handed over only when it is needed.
+
+    In the sandbox, an SSH `origin` cannot be fetched, though the local copy is
+    often current already: rule 3 of github-output.md compares the local and
+    GitHub hashes before handing the fetch over (rule 1).
+    """
+
+    reference = (SKILLS / "pfb-implement" / "references" / "github-output.md").read_text(
+        encoding="utf-8"
+    )
+
+    def test_rule_three_compares_the_hashes(self) -> None:
+        rule = prose(numbered_rule(self.reference, 3))
+        self.assertIn("git fetch origin", rule)
+        self.assertIn(LOCAL_HASH, rule)
+        self.assertIn(REMOTE_HASH, rule)
+        self.assertIn("compare again", rule)
+
+    def test_rule_one_allows_the_check(self) -> None:
+        rule = prose(numbered_rule(self.reference, 1))
+        self.assertIn("do not look for another way", rule)
+        self.assertIn("The check rule 3 makes", rule)
+
+    def test_skills_that_fetch_compare_first(self) -> None:
+        """Each SKILL.md step that runs `git fetch origin` compares or defers.
+
+        The step gives the comparison itself, or names rule 3 and the hashes,
+        so it cannot tell the agent to hand a blocked fetch over at once.
+        """
+        fetching = []
+        for path in sorted(SKILLS.glob("*/SKILL.md")):
+            text = path.read_text(encoding="utf-8")
+            for block in map(prose, paragraphs_mentioning(text, "git fetch origin")):
+                fetching.append(path.parent.name)
+                with self.subTest(skill=path.parent.name, block=block[:60]):
+                    compares = LOCAL_HASH in block and REMOTE_HASH in block
+                    defers = "rule 3" in block and "hashes" in block
+                    self.assertTrue(compares or defers, block)
+        self.assertIn("pfb-implement", fetching)
+        self.assertIn("pfb-spec-implement", fetching)
+
+
 
 def load_tests(
     loader: unittest.TestLoader, tests: unittest.TestSuite, pattern: str | None

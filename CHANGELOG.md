@@ -16,6 +16,8 @@ and this project adheres to
 ### Changed
 
 - `just fmt-md` runs Prettier 3.10.3, and `just ci` checks the formatting.
+- Skills hand a blocked `git fetch origin` over only when the base branch is
+  behind.
 
 [unreleased]:
   https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.4.0...HEAD
