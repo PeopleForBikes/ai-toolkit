@@ -25,8 +25,9 @@ See `README.md` for the full layout and user-facing documentation, and
 ## Commands
 
 - `just ci`: lint, validate and test. Run it before committing.
-- `just fmt-md`: format the Markdown with Prettier (`--prose-wrap always`). Run
-  it after editing any `.md` file; `just lint-md` must pass.
+- `just fmt-md`: format the Markdown with Prettier 3.10.3
+  (`--prose-wrap always`). Run it after editing any `.md` file; `just lint`,
+  which runs markdownlint and `just check-fmt-md`, must pass.
 - `just validate`: `claude plugin validate` on the marketplace and each plugin,
   `nono profile validate` on each profile.
 - `just test`: unit tests and doctests of the helper scripts (Python 3.10+,

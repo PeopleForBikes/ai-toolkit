@@ -13,6 +13,10 @@ and this project adheres to
 
 - `pfb-review` posts its summary comment without `--repo`, which prompted.
 
+### Changed
+
+- `just fmt-md` runs Prettier 3.10.3, and `just ci` checks the formatting.
+
 [unreleased]:
   https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.4.0...HEAD
 
