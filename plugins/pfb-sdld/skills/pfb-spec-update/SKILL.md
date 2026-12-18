@@ -61,7 +61,6 @@ concluded No-Go:
    For a spike, state the question it investigated, the verdict and the main
    reasons, and link to the sections of `spike.md` that hold the evidence, so
    teammates know why the team stopped and do not repeat the same investigation.
-
 4. Leave the existing documents (`spike.md`, `requirements.md`, `design.md`,
    `tasks.md`, `findings.md`) untouched.
 5. Search the repository for links to the old folder's full path (other specs,
