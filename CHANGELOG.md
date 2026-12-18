@@ -9,6 +9,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- `pfb-review` posts its summary comment without `--repo`, which prompted.
+
 [unreleased]: https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.4.0...HEAD
 
 ## [1.4.0] - 2026-12-18

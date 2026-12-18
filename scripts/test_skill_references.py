@@ -6,6 +6,8 @@ such as the filter that keeps text written outside the team away from the
 agent (see SECURITY.md), has to reach all of them.
 """
 
+import doctest
+import re
 import unittest
 from pathlib import Path
 
@@ -58,6 +60,47 @@ class SharedReferencesTest(unittest.TestCase):
         for reference, skills in SHARED_REFERENCES.items():
             holders = {path.parent.parent.name for path in SKILLS.glob(f"*/{reference}")}
             self.assertEqual(holders, set(skills), reference)
+
+
+
+def gh_pr_comment_commands(text: str) -> list[str]:
+    r"""Return each `gh pr comment` command in a SKILL.md, inline or in a block.
+
+    >>> gh_pr_comment_commands("Run `gh pr comment 1 --body-file f`.")
+    ['gh pr comment 1 --body-file f']
+    >>> gh_pr_comment_commands("```sh\ngh pr comment 1 \\\n  -R o/r\n```")
+    ['gh pr comment 1 \\\n  -R o/r']
+    """
+    return re.findall(r"gh pr comment\b(?:\\\n|[^`\n])*", text)
+
+
+class PfbReviewCommentTest(unittest.TestCase):
+    """`pfb-review` posts its summary with a command the shared settings allow.
+
+    They allow `gh pr comment *` but ask for `--repo` and `-R` (see
+    claude/settings/base.json), so the skill must not pass either.
+    """
+
+    text = (SKILLS / "pfb-review" / "SKILL.md").read_text(encoding="utf-8")
+
+    def test_names_the_command(self) -> None:
+        self.assertIn("gh pr comment <number> --body-file", self.text)
+
+    def test_no_repository_flag(self) -> None:
+        commands = gh_pr_comment_commands(self.text)
+        self.assertTrue(commands)
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertNotRegex(command, r"(?:^|\s)(?:--repo|-R)")
+
+
+
+def load_tests(
+    loader: unittest.TestLoader, tests: unittest.TestSuite, pattern: str | None
+) -> unittest.TestSuite:
+    """Add this module's doctests to unittest discovery."""
+    tests.addTests(doctest.DocTestSuite())
+    return tests
 
 
 if __name__ == "__main__":
