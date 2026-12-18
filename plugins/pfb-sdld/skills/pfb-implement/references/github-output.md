@@ -11,7 +11,10 @@ agreed to the action; they never replace asking.
      push), or GitHub refuses the agent's token (`401`, `403`
      `Resource not accessible by personal access token`, a `FORBIDDEN` GraphQL
      error, or nono's `503` `credential_unavailable`);
-   - do not look for another way: no other command, token, host or protocol;
+   - do not look for another way: no other command, token, host or protocol. The
+     check rule 3 makes before handing over a blocked `git fetch origin` is not
+     another way: it fetches nothing and changes nothing, it only tells whether
+     the hand-over is needed;
    - give the user the exact commands to run in a terminal outside the sandbox,
      in order, complete (absolute paths, no placeholders left), each with one
      line saying what it does;
@@ -38,12 +41,59 @@ agreed to the action; they never replace asking.
 
 3. **One branch per pull request, from the default branch.** Look it up with
    `gh repo view <repo> --json defaultBranchRef --jq .defaultBranchRef.name`
-   (`main` in PeopleForBikes repositories), then `git fetch origin` and
-   `git switch -c <branch> origin/<default branch>`. When the work needs another
-   pull request that is not merged yet, stack it instead: create the branch from
-   that pull request's branch, target it with `--base <that branch>`, and say in
-   the description which pull request must merge first. Never add commits to a
-   branch that belongs to another pull request unless the user asks.
+   (`main` in PeopleForBikes repositories), bring it up to date, then
+   `git switch -c <branch> --no-track origin/<default branch>`. Without
+   `--no-track`, the new branch would track its base, and a plain `git push`
+   could go there. Never add commits to a branch that belongs to another pull
+   request unless the user asks.
+
+   When the work needs another pull request that is not merged yet, stack it
+   instead:
+   - look up that pull request's branch, which prints `(fork)` when it lives in
+     a fork:
+
+     ```sh
+     gh pr view <number> --repo <repo> --json isCrossRepository,headRefName \
+       --jq 'if .isCrossRepository then "(fork)" else .headRefName end'
+     ```
+
+     A fork's branch is not on `origin`, where the same name can be an unrelated
+     branch: do not stack on it, stop and ask the user. Use the name in a
+     command only when it holds nothing but letters, digits, `.`, `_`, `-` and
+     `/`; otherwise stop and ask the user;
+
+   - bring `origin/<that branch>` up to date, then look for local commits that
+     are not pushed: `git log --oneline origin/<that branch>..<that branch>`. If
+     it lists any, show them and ask the user whether to push them first or
+     leave them out. An `unknown revision` error means there is no local copy,
+     so nothing is missing;
+   - create the branch from `origin/<that branch>`, never from a local copy:
+     `git switch -c <branch> --no-track origin/<that branch>`;
+   - target it with `--base <that branch>`, and say in the description which
+     pull request must merge first.
+
+   To bring the base branch up to date (the default branch, or the branch you
+   stack on), run `git fetch origin`. When the fetch is blocked (an SSH `origin`
+   in the sandbox, for example), check whether the local copy is already current
+   before handing it over, by comparing these two hashes:
+
+   ```sh
+   git log -1 --format=%H origin/<base branch>
+   gh api repos/<repo>/branches/<base branch> --jq .commit.sha
+   ```
+
+   `<repo>` is the repository of `origin` (`git remote get-url origin`). When
+   the hashes match, branch without handing anything over. When they differ, or
+   either read fails, hand `git fetch origin` over (rule 1), then compare again
+   once the user has run it:
+   - the hashes match, or only the GitHub read fails and the user confirms that
+     the fetch succeeded: the base is current, go on;
+   - anything else: do not hand the fetch over again: stop, tell the user what
+     each read returned, and ask how to go on.
+
+   Without a successful fetch or matching hashes, branch only if the user, told
+   that the base may be out of date, decides to.
+
 4. **Pull requests open with their intent.** The body starts with one short
    paragraph, before any heading, that says what the change is for: the problem
    it solves or the outcome it delivers, and why, in plain words a teammate

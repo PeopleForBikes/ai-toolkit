@@ -60,12 +60,15 @@ has a `spike.md` or a `findings.md` from earlier work, read them too.
 Before the first task, **create the feature's branch**, following rule 3 of
 `references/github-output.md`: a new branch, named after the spec folder (for
 example `0006-direct-osm-download`), from the up-to-date default branch
-(`git fetch origin`, then `git switch -c <branch> origin/<default branch>`).
-When the fetch is blocked, hand it over (rule 1) rather than branching from a
-stale local copy. Branch from somewhere else only when the feature depends on a
-pull request that is not merged yet: then stack it on that pull request's
-branch. Remember the base you used (for example `origin/main`): the review at
-Finish covers what the branch adds to it.
+(`git fetch origin`, then
+`git switch -c <branch> --no-track origin/<default branch>`). When the fetch is
+blocked, compare the local and GitHub hashes of the base branch as rule 3 says,
+and hand the fetch over (rule 1) only when they differ or a read fails, rather
+than branching from a stale local copy. Branch from somewhere else only when the
+feature depends on a pull request that is not merged yet: then follow rule 3's
+steps to stack it on `origin/<that branch>`, never on a local copy. Remember the
+base you used (for example `origin/main`): the review at Finish covers what the
+branch adds to it.
 
 - When resuming a feature whose branch already exists, switch to it instead, and
   ask the user for its base if you do not know it.
