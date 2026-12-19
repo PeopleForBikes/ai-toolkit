@@ -188,6 +188,9 @@ agreed to the action; they never replace asking.
    | Autonomous stop on a size signal               | add `ai/needs-spec`, remove `ai/ready` and `ai/in-progress`  |                                                                |
    | Any other autonomous stop                      | add `ai/needs-human`, remove `ai/ready` and `ai/in-progress` |                                                                |
    | `pfb-review` ends                              |                                                              | add `review/agent` if nothing is left to fix, else remove it   |
+
+   How to apply them:
+
    - `ai/assisted` means that a person approved the text, the brief or the
      specification; `ai/authored`, that an agent worked alone. Never put both on
      the same issue or pull request.
