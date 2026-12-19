@@ -226,6 +226,44 @@ class BlockedFetchTest(unittest.TestCase):
         self.assertIn("pfb-spec-implement", fetching)
 
 
+class LabelRuleTest(unittest.TestCase):
+    """Rule 9 of github-output.md: the labels that say how an agent took part."""
+
+    rule = prose(
+        numbered_rule(
+            (SKILLS / "pfb-implement/references/github-output.md").read_text("utf-8"),
+            9,
+        )
+    )
+
+    def test_reads_every_label_first(self) -> None:
+        self.assertIn("gh label list --limit 200 --json name", self.rule)
+
+    def test_names_the_labels_of_the_organization(self) -> None:
+        """Every label of the rule is one the repository syncs."""
+        synced = re.findall(
+            r'(?m)^  - name: "((?:ai|review)/[a-z-]+)"',
+            (ROOT / ".github" / "labels.yml").read_text(encoding="utf-8"),
+        )
+        self.assertTrue(synced)
+        named = set(re.findall(r"`((?:ai|review)/[a-z-]+)`", self.rule))
+        self.assertEqual(named, set(synced))
+
+    def test_missing_or_refused_label(self) -> None:
+        """A label never blocks the work, and is never created."""
+        self.assertIn("go on without it", self.rule)
+        self.assertIn("Do not create it", self.rule)
+        self.assertIn("the labels are not synced", self.rule)
+        self.assertIn("look first whether it created", self.rule)
+        self.assertIn("run the command again without the labels", self.rule)
+
+    def test_limits(self) -> None:
+        self.assertIn("Never put both on the same issue or pull request", self.rule)
+        self.assertIn("Never add or remove `review/human`", self.rule)
+        self.assertIn("Leave every label this rule does not name as it is", self.rule)
+        self.assertIn("**Another organization's repository**", self.rule)
+        self.assertIn("**A command you hand over** (rule 1) carries", self.rule)
+
 
 def load_tests(
     loader: unittest.TestLoader, tests: unittest.TestSuite, pattern: str | None

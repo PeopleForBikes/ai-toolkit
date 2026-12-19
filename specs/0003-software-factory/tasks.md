@@ -70,7 +70,7 @@ commands, and records the results.
   - _Requirements: 11.1, 11.2, 11.3, 11.6_
 
 - [ ] 4. Apply the labels in interactive runs
-  - [ ] 4.1 Add rule 9, on labels, to `references/github-output.md`: the table
+  - [x] 4.1 Add rule 9, on labels, to `references/github-output.md`: the table
         of design §5, the check that the repository has a label, the labels in
         the commands handed to the user, what to do when GitHub refuses one, and
         no label in another organization's repository. Keep the four copies
