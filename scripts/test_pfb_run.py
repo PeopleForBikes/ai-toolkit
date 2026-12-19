@@ -120,6 +120,16 @@ class RunScriptTestCase(unittest.TestCase):
         """Return the content of a run's run.json."""
         return json.loads((self.run_folder(run) / "run.json").read_text("utf-8"))
 
+    def save(self, run: str, result: Any) -> subprocess.CompletedProcess[str]:
+        """Write a result to a file and save it."""
+        path = self.temporary / "result.json"
+        path.write_text(json.dumps(result), encoding="utf-8")
+        return self.run_script("save", run, "--file", str(path))
+
+    def names(self, run: str) -> list[str]:
+        """List the files of a run."""
+        return sorted(path.name for path in self.run_folder(run).iterdir())
+
 
 class StartTest(RunScriptTestCase):
     def test_creates_the_run(self) -> None:
@@ -268,6 +278,333 @@ class BranchTest(RunScriptTestCase):
             with self.subTest(content=content):
                 path.write_text(content, "utf-8")
                 self.assert_exit(self.run_script("branch", run, "main"), 2, "run.json")
+
+
+COMMIT = "7cc4c52" + "0" * 33
+
+
+def a_decision(question: str = "Where is the case ignored?") -> dict[str, Any]:
+    """Return a valid decision."""
+    return {
+        "question": question,
+        "why": "The issue does not say where.",
+        "options": ["at lookup", "on input"],
+        "chosen": "at lookup",
+        "reason": "It keeps the names as given.",
+        "confidence": "high",
+        "reversal_cost": "low",
+        "would_change_if": "Names are compared elsewhere too.",
+        "where": "src/cities.py:42",
+    }
+
+
+def a_finding(**changes: Any) -> dict[str, Any]:
+    """Return a valid finding."""
+    return {
+        "title": "The empty name matches every city",
+        "class": "branch",
+        "where": "src/cities.py:42",
+        "scenario": "An empty --city.",
+        "expected": "An error.",
+        "vulnerability": False,
+        "status": "open",
+        **changes,
+    }
+
+
+def a_criterion(**changes: Any) -> dict[str, Any]:
+    """Return a valid criterion."""
+    return {
+        "id": "1",
+        "text": "--city ignores case.",
+        "method": "Run the command with AUSTIN.",
+        "expected": "The same output as with austin.",
+        "observed": "The same output.",
+        "result": "passed",
+        **changes,
+    }
+
+
+def a_result(step: str = "implement", **changes: Any) -> dict[str, Any]:
+    """Return a valid result of a step that is done."""
+    result: dict[str, Any] = {
+        "schema": 1,
+        "step": step,
+        "outcome": "done",
+        "commit": COMMIT,
+        "decisions": [],
+        "findings": [],
+        "criteria": [],
+        "open": [],
+        "learnings": [],
+    }
+    if step == "implement":
+        result["brief"] = "**Goal**: ignore the case of --city."
+        result["quality"] = {"command": "just ci", "result": "passed"}
+    return {**result, **changes}
+
+
+def a_stop(step: str = "implement", **changes: Any) -> dict[str, Any]:
+    """Return a valid result of a step that reached a hard stop."""
+    stop = {"reason": "scope", "message": "Another module needs the change."}
+    return a_result(step, **{"outcome": "stopped", "stop": stop, **changes})
+
+
+def without(value: dict[str, Any], name: str) -> dict[str, Any]:
+    """Return a copy without one field."""
+    return {key: item for key, item in value.items() if key != name}
+
+
+class ResultFormTest(unittest.TestCase):
+    """The form of the results, which later phases read without changing it."""
+
+    def assert_problem(self, result: Any, field: str) -> None:
+        """Check that a result is refused for one field, and only that one."""
+        problems = pfb_run.result_problems(result)
+        self.assertEqual([line.split(":")[0] for line in problems], [field], problems)
+
+    def test_valid_forms(self) -> None:
+        valid = {
+            "implement": a_result(decisions=[a_decision()], learnings=["A trap."]),
+            "review": a_result("review", findings=[a_finding()], open=["A question."]),
+            "fix": a_result(
+                "fix",
+                findings=[
+                    a_finding(status="fixed"),
+                    a_finding(status="disputed", reason="It is deliberate."),
+                ],
+            ),
+            "verify": a_result(
+                "verify",
+                criteria=[
+                    a_criterion(),
+                    a_criterion(result="failed"),
+                    a_criterion(result="not-run", observed="", reason="No database."),
+                ],
+            ),
+            "stopped": a_stop(),
+            "stopped before the brief": a_stop(brief=None, quality=None),
+            "stopped on quality": a_stop(
+                quality={"command": "just ci", "result": "failed"}
+            ),
+            "stopped review": a_stop("review"),
+        }
+        for name, result in valid.items():
+            with self.subTest(name=name):
+                self.assertEqual(pfb_run.result_problems(result), [])
+        for reason in pfb_run.STOP_REASONS:
+            with self.subTest(reason=reason):
+                result = a_stop(stop={"reason": reason, "message": "Why."})
+                self.assertEqual(pfb_run.result_problems(result), [])
+
+    def test_every_field_is_needed(self) -> None:
+        for name in a_stop():
+            with self.subTest(field=name):
+                self.assert_problem(without(a_stop(), name), name)
+
+    def test_every_nested_field_is_needed(self) -> None:
+        nested = {
+            "decisions": a_decision(),
+            "findings": a_finding(status="disputed", reason="It is deliberate."),
+            "criteria": a_criterion(result="not-run", reason="No database."),
+        }
+        for place, value in nested.items():
+            for name in value:
+                if name in ("status", "result"):
+                    continue  # Below: without it, "reason" is not expected either.
+                with self.subTest(place=place, field=name):
+                    result = a_result(**{place: [without(value, name)]})
+                    self.assert_problem(result, f"{place}[0].{name}")
+        for place, value in (
+            ("findings", without(a_finding(), "status")),
+            ("criteria", without(a_criterion(), "result")),
+        ):
+            with self.subTest(place=place):
+                problems = pfb_run.result_problems(a_result(**{place: [value]}))
+                self.assertEqual(len(problems), 1, problems)
+        for name in ("reason", "message"):
+            with self.subTest(place="stop", field=name):
+                result = a_stop()
+                result["stop"] = without(result["stop"], name)
+                self.assert_problem(result, f"stop.{name}")
+        for name in ("command", "result"):
+            with self.subTest(place="quality", field=name):
+                result = a_result()
+                result["quality"] = without(result["quality"], name)
+                self.assert_problem(result, f"quality.{name}")
+
+    def test_wrong_values(self) -> None:
+        wrong = {
+            "schema": a_result(schema=2),
+            "step": {**a_result("review"), "step": "publish"},
+            "outcome": a_result(outcome="passed"),
+            "commit": a_result(commit="7cc4c52"),
+            "decisions": a_result(decisions={}),
+            "open": a_result(open="nothing"),
+            "open[0]": a_result(open=[" "]),
+            "learnings[1]": a_result(learnings=["A trap.", 3]),
+            "brief": a_result(brief=None),
+            "quality": a_result(quality=None),
+            "stop.reason": a_stop(stop={"reason": "tired", "message": "Why."}),
+            "decisions[0]": a_result(decisions=["at lookup"]),
+            "decisions[0].options": a_result(
+                decisions=[{**a_decision(), "options": ["at lookup"]}]
+            ),
+            "decisions[0].confidence": a_result(
+                decisions=[{**a_decision(), "confidence": "certain"}]
+            ),
+            "decisions[0].reversal_cost": a_result(
+                decisions=[{**a_decision(), "reversal_cost": 1}]
+            ),
+            "findings[0].class": a_result(findings=[a_finding(**{"class": "mine"})]),
+            "findings[0].vulnerability": a_result(
+                findings=[a_finding(vulnerability="no")]
+            ),
+            "findings[0].status": a_result(findings=[a_finding(status="closed")]),
+            "criteria[0].result": a_result(criteria=[a_criterion(result="ok")]),
+            "criteria[0].observed": a_result(criteria=[a_criterion(observed="")]),
+        }
+        for field, result in wrong.items():
+            with self.subTest(field=field):
+                self.assert_problem(result, field)
+        for schema in (True, None, "1"):
+            with self.subTest(schema=schema):
+                self.assert_problem(a_result(schema=schema), "schema")
+
+    def test_unexpected_fields(self) -> None:
+        """A field in the wrong place is refused rather than ignored."""
+        self.assert_problem(a_result(notes="x"), "notes")
+        self.assert_problem(a_result(saved_at="2026-12-19T10:00:00Z"), "saved_at")
+        self.assert_problem(a_result(stop=a_stop()["stop"]), "stop")
+        self.assert_problem(a_result("review", brief="x"), "brief")
+        self.assert_problem(
+            a_result(findings=[a_finding(reason="x")]), "findings[0].reason"
+        )
+
+    def test_done_means_the_quality_command_passed(self) -> None:
+        quality = {"command": "just ci", "result": "failed"}
+        self.assert_problem(a_result(quality=quality), "quality.result")
+
+
+class SaveTest(RunScriptTestCase):
+    def test_numbers_the_results(self) -> None:
+        run = self.start()
+        for step in ("implement", "review", "fix", "review"):
+            self.assert_exit(self.save(run, a_result(step)), 0)
+        self.assertEqual(
+            self.names(run),
+            ["01-implement.json", "02-review.json", "03-fix.json", "04-review.json"]
+            + ["run.json"],
+        )
+        saved = json.loads((self.run_folder(run) / "03-fix.json").read_text("utf-8"))
+        self.assertRegex(saved.pop("saved_at"), r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
+        self.assertEqual(saved, a_result("fix"))
+
+    def test_invalid_result(self) -> None:
+        run = self.start()
+        done = self.save(run, a_result(commit="HEAD", brief=""))
+        self.assert_exit(done, 2, "commit: ")
+        self.assertIn("brief: ", done.stderr)
+        self.assert_exit(self.save(run, "done"), 2)
+        path = self.temporary / "result.json"
+        path.write_text("{", encoding="utf-8")
+        self.assert_exit(self.run_script("save", run, "--file", str(path)), 2, "read")
+        missing = str(self.temporary / "missing.json")
+        self.assert_exit(self.run_script("save", run, "--file", missing), 2, "read")
+        self.assertEqual(self.names(run), ["run.json"])
+
+    def test_unknown_run(self) -> None:
+        self.assert_exit(self.save("20261218-201500-a1b2", a_result()), 2, "no run")
+
+    def test_three_decisions_in_the_whole_run(self) -> None:
+        run = self.start()
+        first = a_result(decisions=[a_decision("A?"), a_decision("B?")])
+        self.assert_exit(self.save(run, first), 0)
+        third = a_result("fix", decisions=[a_decision("C?")])
+        self.assert_exit(self.save(run, third), 0)
+        fourth = a_result("fix", decisions=[a_decision("D?")])
+        self.assert_exit(self.save(run, fourth), 4, "4 decisions")
+        self.assertEqual(
+            self.names(run), ["01-implement.json", "02-fix.json", "run.json"]
+        )
+        # The stop itself can still be saved, without the fourth decision.
+        stop = {"reason": "decision", "message": "D?"}
+        self.assert_exit(self.save(run, a_stop("fix", stop=stop)), 0)
+
+    def test_four_decisions_in_one_step(self) -> None:
+        run = self.start()
+        result = a_result(decisions=[a_decision(f"{name}?") for name in "ABCD"])
+        self.assert_exit(self.save(run, result), 4)
+        self.assertEqual(self.names(run), ["run.json"])
+
+    def test_a_step_saved_again_repeats_its_decisions(self) -> None:
+        run = self.start()
+        result = a_result(decisions=[a_decision(f"{name}?") for name in "ABC"])
+        self.assert_exit(self.save(run, result), 0)
+        self.assert_exit(self.save(run, result), 0)
+
+    def test_decisions_of_another_run_do_not_count(self) -> None:
+        result = a_result(decisions=[a_decision(f"{name}?") for name in "ABC"])
+        self.assert_exit(self.save(self.start(), result), 0)
+        other = a_result(decisions=[a_decision("D?")])
+        self.assert_exit(self.save(self.start(), other), 0)
+
+
+class LoadTest(RunScriptTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.git("switch", "--quiet", "-c", "city-case")
+        self.head = self.commit({"src/cities.py": "x = 1\n"})
+
+    def test_prints_the_result(self) -> None:
+        run = self.start()
+        self.save(run, a_result(commit=self.head, brief="First, with an é."))
+        self.save(run, a_result(commit=self.head, brief="Second."))
+        self.save(run, a_result("review", commit=self.head))
+        done = self.run_script("load", run, "implement")
+        self.assert_exit(done, 0)
+        self.assertEqual(json.loads(done.stdout)["brief"], "Second.")
+
+    def test_missing_result(self) -> None:
+        run = self.start()
+        self.save(run, a_result(commit=self.head))
+        self.assert_exit(self.run_script("load", run, "review"), 5, "no review result")
+
+    def test_outdated_result(self) -> None:
+        run = self.start()
+        self.save(run, a_result(commit=self.head))
+        self.commit({"src/cities.py": "x = 2\n"})
+        done = self.run_script("load", run, "implement")
+        self.assert_exit(done, 5, self.head)
+        self.assertEqual(done.stdout, "")
+
+    def test_by_branch(self) -> None:
+        run = self.start()
+        self.assert_exit(self.run_script("branch", run, "city-case"), 0)
+        self.save(run, a_result(commit=self.head))
+        other = self.start()
+        self.assert_exit(self.run_script("branch", other, "city-case"), 0)
+        self.save(other, a_result("review", commit=self.head))
+        done = self.run_script("load", "implement", "--branch", "city-case")
+        self.assert_exit(done, 0)
+        self.assertEqual(json.loads(done.stdout)["step"], "implement")
+        done = self.run_script("load", "implement", "--branch", "main")
+        self.assert_exit(done, 5)
+        done = self.run_script("load", "verify", "--branch", "city-case")
+        self.assert_exit(done, 5)
+
+    def test_run_or_branch(self) -> None:
+        run = self.start()
+        self.assert_exit(self.run_script("load", "implement"), 2, "either")
+        done = self.run_script("load", run, "implement", "--branch", "main")
+        self.assert_exit(done, 2, "either")
+
+    def test_unknown_result_schema(self) -> None:
+        run = self.start()
+        self.save(run, a_result(commit=self.head))
+        path = self.run_folder(run) / "01-implement.json"
+        path.write_text(json.dumps(a_result(schema=2, commit=self.head)), "utf-8")
+        self.assert_exit(self.run_script("load", run, "implement"), 2, "schema")
 
 
 class OldPythonTest(unittest.TestCase):

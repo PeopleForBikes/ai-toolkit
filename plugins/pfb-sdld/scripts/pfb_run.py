@@ -12,8 +12,12 @@ Usage::
 
     python3 -I pfb_run.py start --data DIR --skill S --source ISSUE_OR_SPEC --base REF
     python3 -I pfb_run.py branch RUN BRANCH --data DIR
+    python3 -I pfb_run.py save RUN --file RESULT.json --data DIR
+    python3 -I pfb_run.py load RUN STEP --data DIR
+    python3 -I pfb_run.py load STEP --branch BRANCH --data DIR
 
-Exit codes: 0 fine; 2 wrong use, or the script cannot run.
+Exit codes: 0 fine; 2 wrong use, or the script cannot run; 4 too many decisions
+in the run; 5 the result is missing, or is not for the current commit.
 """
 
 from __future__ import annotations
@@ -27,20 +31,45 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional, Sequence
+from typing import Any, Callable, Iterator, Optional, Sequence
 
 SCHEMA = 1
 MIN_PYTHON = (3, 10)
+MAX_DECISIONS = 3
 
 EXIT_OK = 0
 EXIT_USAGE = 2
+EXIT_DECISIONS = 4
+EXIT_RESULT = 5
 
 SKILLS = ("pfb-implement", "pfb-spec-implement")
+STEPS = ("implement", "review", "fix", "verify")
+STOP_REASONS = (
+    "size",
+    "decision",
+    "sensitive",
+    "scope",
+    "requirement",
+    "covered",
+    "dependency",
+    "quality",
+    "cost",
+    "findings",
+    "no-result",
+)
+LEVELS = ("low", "medium", "high")
 
 RUN_ID = re.compile(r"\d{8}-\d{6}-[0-9a-f]{4}")
 ISSUE = re.compile(r"#?([1-9][0-9]*)")
 SPEC = re.compile(r"(?:[\w.-]+/)*specs/[0-9]{4}-[\w.-]+")
+COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+RESULT_FILE = re.compile(r"([0-9]{2,})-([a-z]+)\.json")
 REMOTE = re.compile(r"(?:.*[/:])?([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
+
+
+# A check reads a value of a result and yields each problem it finds, naming the
+# field: an agent corrects the form of its result from this list.
+Check = Callable[[Any, str], Iterator[str]]
 
 
 class RunError(Exception):
@@ -159,6 +188,230 @@ def parse_source(text: str) -> dict[str, str]:
     raise RunError(f"{text!r} is neither an issue number nor a specs/NNNN-name folder")
 
 
+def text(value: Any, where: str) -> Iterator[str]:
+    """Check for a text that is not empty."""
+    if not isinstance(value, str) or not value.strip():
+        yield f"{where}: a text is needed"
+
+
+def flag(value: Any, where: str) -> Iterator[str]:
+    """Check for true or false."""
+    if not isinstance(value, bool):
+        yield f"{where}: true or false is needed"
+
+
+def commit(value: Any, where: str) -> Iterator[str]:
+    """Check for the full hash of a commit."""
+    if not isinstance(value, str) or COMMIT.fullmatch(value) is None:
+        yield f"{where}: the full hash of a commit is needed"
+
+
+def one_of(*choices: str) -> Check:
+    """Make a check for one of a few words."""
+
+    def check(value: Any, where: str) -> Iterator[str]:
+        if not isinstance(value, str) or value not in choices:
+            yield f"{where}: one of {', '.join(choices)} is needed"
+
+    return check
+
+
+def list_of(item: Check) -> Check:
+    """Make a check for a list, which can be empty, of values of one form."""
+
+    def check(value: Any, where: str) -> Iterator[str]:
+        if not isinstance(value, list):
+            yield f"{where}: a list is needed"
+            return
+        for index, entry in enumerate(value):
+            yield from item(entry, f"{where}[{index}]")
+
+    return check
+
+
+def fields(value: Any, where: str, needed: dict[str, Check]) -> Iterator[str]:
+    """Check an object that has exactly the needed fields."""
+    if not isinstance(value, dict):
+        yield f"{where or 'result'}: an object is needed"
+        return
+    prefix = f"{where}." if where else ""
+    for name in value.keys() - needed.keys():
+        yield f"{prefix}{name}: not expected here"
+    for name, check in needed.items():
+        if name in value:
+            yield from check(value[name], prefix + name)
+        else:
+            yield f"{prefix}{name}: missing"
+
+
+def get(value: Any, name: str) -> Any:
+    """Read a field of something that may not be an object."""
+    return value.get(name) if isinstance(value, dict) else None
+
+
+def decision(value: Any, where: str) -> Iterator[str]:
+    """Check a decision the run made alone."""
+    needed: dict[str, Check] = {
+        "question": text,
+        "why": text,
+        "options": list_of(text),
+        "chosen": text,
+        "reason": text,
+        "confidence": one_of(*LEVELS),
+        "reversal_cost": one_of(*LEVELS),
+        "would_change_if": text,
+        "where": text,
+    }
+    yield from fields(value, where, needed)
+    options = get(value, "options")
+    if isinstance(options, list) and len(options) < 2:
+        yield f"{where}.options: at least two options are needed"
+
+
+def finding(value: Any, where: str) -> Iterator[str]:
+    """Check a finding of a review; a disputed one gives its reason."""
+    needed: dict[str, Check] = {
+        "title": text,
+        "class": one_of("branch", "older", "dependency", "none", "unclear"),
+        "where": text,
+        "scenario": text,
+        "expected": text,
+        "vulnerability": flag,
+        "status": one_of("open", "fixed", "disputed"),
+    }
+    if get(value, "status") == "disputed":
+        needed["reason"] = text
+    yield from fields(value, where, needed)
+
+
+def anything(value: Any, where: str) -> Iterator[str]:
+    """Check for any text, even an empty one."""
+    if not isinstance(value, str):
+        yield f"{where}: a text is needed"
+
+
+def criterion(value: Any, where: str) -> Iterator[str]:
+    """Check an acceptance criterion; one that was not run gives its reason."""
+    not_run = get(value, "result") == "not-run"
+    needed: dict[str, Check] = {
+        "id": text,
+        "text": text,
+        "method": text,
+        "expected": text,
+        "observed": anything if not_run else text,
+        "result": one_of("passed", "failed", "not-run"),
+    }
+    if not_run:
+        needed["reason"] = text
+    yield from fields(value, where, needed)
+
+
+def stop(value: Any, where: str) -> Iterator[str]:
+    """Check the reason of a hard stop."""
+    yield from fields(value, where, {"reason": one_of(*STOP_REASONS), "message": text})
+
+
+def quality(value: Any, where: str) -> Iterator[str]:
+    """Check the quality command and its last result."""
+    needed = {"command": text, "result": one_of("passed", "failed")}
+    yield from fields(value, where, needed)
+
+
+def or_null(check: Check) -> Check:
+    """Make a check that also accepts null."""
+    return lambda value, where: iter(()) if value is None else check(value, where)
+
+
+def result_problems(result: Any) -> list[str]:
+    """
+    List what is wrong in the form of a step's result.
+
+    Parameters
+    ----------
+    result : Any
+        The result, as read from JSON.
+
+    Returns
+    -------
+    list[str]
+        One line per problem, which names the field; empty for a valid result.
+
+    Examples
+    --------
+    >>> result_problems({"schema": 2})[0]
+    'schema: 2 is not known, 1 is'
+    >>> result_problems([])
+    ['result: an object is needed']
+    """
+    schema = get(result, "schema")
+    if isinstance(result, dict) and (schema != SCHEMA or isinstance(schema, bool)):
+        return [f"schema: {schema!r} is not known, {SCHEMA} is"]
+    # The step and the outcome say which other fields are needed.
+    kind: dict[str, Check] = {
+        "step": one_of(*STEPS),
+        "outcome": one_of("done", "stopped"),
+    }
+    if isinstance(result, dict):
+        known = {name: result[name] for name in kind if name in result}
+        problems = list(fields(known, "", kind))
+        if problems:
+            return problems
+    stopped = get(result, "outcome") == "stopped"
+    needed: dict[str, Check] = {
+        **kind,
+        "schema": lambda value, where: iter(()),
+        "commit": commit,
+        "decisions": list_of(decision),
+        "findings": list_of(finding),
+        "criteria": list_of(criterion),
+        "open": list_of(text),
+        "learnings": list_of(text),
+    }
+    if stopped:
+        needed["stop"] = stop
+    if get(result, "step") == "implement":
+        # A run can stop before it wrote the brief or ran the quality command.
+        needed["brief"] = or_null(text) if stopped else text
+        needed["quality"] = or_null(quality) if stopped else quality
+    problems = list(fields(result, "", needed))
+    failed = get(get(result, "quality"), "result") == "failed"
+    if failed and not stopped and "quality" in needed:
+        problems.append("quality.result: a step that is done passed this command")
+    return problems
+
+
+def count_decisions(results: Sequence[dict[str, Any]]) -> int:
+    """
+    Count the decisions of a run's results, each question once.
+
+    A step saved again, for a new commit, repeats its decisions: they are not
+    new ones.
+
+    Parameters
+    ----------
+    results : Sequence[dict[str, Any]]
+        Valid results.
+
+    Returns
+    -------
+    int
+        The number of different questions, spacing and case aside.
+
+    Examples
+    --------
+    >>> first = {"decisions": [{"question": "Which case?"}]}
+    >>> again = {"decisions": [{"question": "which  case?"}, {"question": "Where?"}]}
+    >>> count_decisions([first, again])
+    2
+    """
+    questions = {
+        " ".join(entry["question"].split()).casefold()
+        for result in results
+        for entry in result["decisions"]
+    }
+    return len(questions)
+
+
 def read_record(path: Path) -> dict[str, Any]:
     """Read a JSON file this script wrote, and refuse a schema it does not know."""
     try:
@@ -223,6 +476,27 @@ class Store:
             raise RunError(f"the run cannot be stored: {error}") from error
         write_record(folder / "run.json", record)
 
+    def result_files(self, run: str) -> list[tuple[int, str, Path]]:
+        """List the saved results of a run: number, step and file, in order."""
+        found = []
+        for path in self.run_folder(run).iterdir():
+            match = RESULT_FILE.fullmatch(path.name)
+            if match is not None:
+                found.append((int(match[1]), match[2], path))
+        return sorted(found)
+
+    def runs_of_branch(self, name: str) -> list[str]:
+        """List the runs recorded for a branch, the latest first."""
+        found = []
+        for path in self.folder.glob("*/run.json"):
+            try:
+                record = read_record(path)
+            except RunError:
+                continue  # Written by another version: it has no result to give.
+            if record.get("branch") == name and record.get("id") == path.parent.name:
+                found.append(path.parent.name)
+        return sorted(found, reverse=True)
+
 
 def start(store: Store, options: argparse.Namespace) -> int:
     """Create a run and print its ID."""
@@ -259,6 +533,63 @@ def branch(store: Store, options: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def save(store: Store, options: argparse.Namespace) -> int:
+    """Check a step's result, store it and print the name of its file."""
+    store.read_run(options.run)
+    try:
+        result = json.loads(Path(options.file).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise RunError(f"the result cannot be read: {error}") from error
+    problems = result_problems(result)
+    if problems:
+        raise RunError("the result is not valid:\n- " + "\n- ".join(problems))
+    files = store.result_files(options.run)
+    earlier = [read_record(path) for _, _, path in files]
+    decisions = count_decisions([*earlier, result])
+    if decisions > MAX_DECISIONS:
+        raise RunError(
+            f"this makes {decisions} decisions in the run, and {MAX_DECISIONS} is the "
+            "most: the result is not saved, and the run must stop",
+            EXIT_DECISIONS,
+        )
+    number = files[-1][0] + 1 if files else 1
+    name = f"{number:02}-{result['step']}.json"
+    saved_at = f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%SZ}"
+    write_record(
+        store.run_folder(options.run) / name, {**result, "saved_at": saved_at}
+    )
+    print(name)
+    return EXIT_OK
+
+
+def load(store: Store, options: argparse.Namespace) -> int:
+    """Print the last result of a step, if it covers the current commit."""
+    if (options.run is None) == (options.branch is None):
+        raise RunError("give either the ID of a run or --branch")
+    if options.run is not None:
+        store.read_run(options.run)
+        runs = [options.run]
+    else:
+        runs = store.runs_of_branch(options.branch)
+    for run in runs:
+        files = store.result_files(run)
+        paths = [path for _, step, path in files if step == options.step]
+        if paths:
+            break
+    else:
+        raise RunError(f"there is no {options.step} result", EXIT_RESULT)
+    result = read_record(paths[-1])
+    head = resolve_commit("HEAD")
+    if result.get("commit") != head:
+        raise RunError(
+            f"the last {options.step} result covers {result.get('commit')}, "
+            f"and the current commit is {head}",
+            EXIT_RESULT,
+        )
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Describe the commands and their arguments."""
     common = argparse.ArgumentParser(add_help=False)
@@ -278,6 +609,17 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("run")
     command.add_argument("branch")
     command.set_defaults(action=branch)
+
+    command = commands.add_parser("save", parents=[common], help="store a result")
+    command.add_argument("run")
+    command.add_argument("--file", required=True, help="the result, in JSON")
+    command.set_defaults(action=save)
+
+    command = commands.add_parser("load", parents=[common], help="print a result")
+    command.add_argument("run", nargs="?")
+    command.add_argument("step", choices=STEPS)
+    command.add_argument("--branch", help="look in the runs of this branch instead")
+    command.set_defaults(action=load)
     return parser
 
 

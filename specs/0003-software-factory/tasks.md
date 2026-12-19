@@ -43,7 +43,7 @@ commands, and records the results.
         path, runs its doctests, and covers both commands, wrong arguments, and
         an unknown schema.
     - _Requirements: 20.1, 20.4_
-  - [ ] 2.2 Add `save` and `load`: validate every form of the design's "Data
+  - [x] 2.2 Add `save` and `load`: validate every form of the design's "Data
         Models", number the results, refuse a fourth decision in the run (exit
         4), and refuse a missing result or one whose commit is not `HEAD` (exit
         5). Test each valid form, each missing or wrong field, the fourth

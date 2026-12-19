@@ -231,7 +231,7 @@ Every command also takes `--data "${CLAUDE_PLUGIN_DATA}"`.
 | `start --skill <s> --source <issue or spec> --base <ref>` | 1     | Creates the run, records the session and the time of the command, prints the run's ID |
 | `branch <run> <branch>`                                   | 1     | Records the run's branch                                                              |
 | `save <run> --file <result.json>`                         | 1     | Validates a step's result and stores it                                               |
-| `load <run or --branch b> <step>`                         | 1     | Prints a result if it covers `HEAD`                                                   |
+| `load <run> <step>`, or `load <step> --branch <b>`        | 1     | Prints the last result of a step if it covers `HEAD`                                  |
 | `sensitive --base <ref>`                                  | 1     | Lists the security-sensitive files the branch changes                                 |
 | `start … --limit <usd>\|none`                             | 2     | Also checks that the session's transcript and the prices of its model are found       |
 | `cost <run>`                                              | 2     | Prints the cost so far and the limit                                                  |
@@ -390,6 +390,9 @@ suspected vulnerability, and it is never posted as it is.
 }
 ```
 
+`branch` is `null` until the branch is recorded, and `limit_usd` is `null` when
+there is no limit, as in phase 1.
+
 **`NN-<step>.json`**, one per saved result, numbered in order; `step` is
 `implement`, `review`, `fix` or `verify`:
 
@@ -410,9 +413,19 @@ suspected vulnerability, and it is never posted as it is.
 - `outcome`: `done` or `stopped`; `stopped` also has `stop` with a `reason` (one
   of `size`, `decision`, `sensitive`, `scope`, `requirement`, `covered`,
   `dependency`, `quality`, `cost`, `findings`, `no-result`) and a `message`.
-- `implement` also has `brief` and `quality` (the command and its result).
+- `implement` also has `brief`, the text of the brief or the path of the
+  specification, and `quality` (the command and its result). Both can be `null`
+  when the step stopped before it had them. A step that is `done` passed its
+  quality command.
+- The script adds `saved_at` when it stores a result. Phase 2 needs it to tell
+  which API calls belong to which step.
+- The script refuses a field that is missing, wrong or not expected, and names
+  each one, so that the agent can correct the form.
 - A **decision** has `question`, `why`, `options`, `chosen`, `reason`,
-  `confidence`, `reversal_cost`, `would_change_if` and `where`.
+  `confidence`, `reversal_cost`, `would_change_if` and `where`. `confidence` and
+  `reversal_cost` are `low`, `medium` or `high`. A step saved again for a new
+  commit repeats its decisions, so the limit counts each `question` once per
+  run.
 - A **finding** has `title`, `class` (`branch`, `older`, `dependency`, `none` or
   `unclear`), `where`, `scenario`, `expected`, `vulnerability`, and `status`
   (`open`, `fixed`, `disputed` with its `reason`).
