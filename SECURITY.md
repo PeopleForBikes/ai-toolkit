@@ -86,8 +86,8 @@ Before installing, review what you are opting into:
       (`specs/0003-software-factory`). An agent steered by injected text could
       use it to comment on any issue of the current repository, under the
       contributor's name, with anything it can read. When the contributor is a
-      member, the other skills then read that comment as trusted text: delete any
-      comment from your account that you did not expect.
+      member, the other skills then read that comment as trusted text: delete
+      any comment from your account that you did not expect.
   - **`gh api` reads** of `repos/…` paths, such as the author check below, the
     milestones and the inline review comments. Any `gh api` that writes asks:
     `-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input` (the last

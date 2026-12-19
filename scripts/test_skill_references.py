@@ -264,6 +264,62 @@ class LabelRuleTest(unittest.TestCase):
         self.assertIn("**Another organization's repository**", self.rule)
         self.assertIn("**A command you hand over** (rule 1) carries", self.rule)
 
+def gh_commands(text: str) -> list[str]:
+    r"""Return each `gh` command in a Markdown file, inline or in a block.
+
+    A line that ends with a backslash goes on with the next one, and an inline
+    command can be wrapped.
+
+    >>> gh_commands("Run `gh issue create --title\n  x`, then `git push`.")
+    ['gh issue create --title x']
+    >>> gh_commands("```sh\ngh pr create --draft \\\n  --label a\ngh pr view\n```")
+    ['gh pr create --draft --label a', 'gh pr view']
+    """
+    commands = []
+    blocks = re.compile(r"(?ms)^ *```.*?^ *```")
+    for block in blocks.findall(text):
+        joined = re.sub(r"\\\n", " ", block)
+        commands += re.findall(r"(?m)^ *(gh .*)$", joined)
+    commands += re.findall(r"`(gh [^`]*)`", blocks.sub("", text))
+    return [prose(command) for command in commands]
+
+
+class LabelCommandsTest(unittest.TestCase):
+    """The commands the skills give follow the label rule."""
+
+    commands = [
+        (path.relative_to(SKILLS), command)
+        for path in sorted(SKILLS.rglob("*.md"))
+        for command in gh_commands(path.read_text(encoding="utf-8"))
+    ]
+
+    def test_created_issues_and_pull_requests_are_labeled(self) -> None:
+        """A command with options is one to run; a bare name is only a mention."""
+        creating = [
+            (path, command)
+            for path, command in self.commands
+            if re.match(r"gh (?:issue|pr) create .*--", command)
+        ]
+        here = [entry for entry in creating if "--repo" not in entry[1]]
+        elsewhere = [entry for entry in creating if "--repo" in entry[1]]
+        self.assertGreaterEqual(len(here), 4)
+        self.assertTrue(elsewhere)
+        for path, command in here:
+            with self.subTest(path=str(path), command=command):
+                self.assertRegex(command, r"--label ai/(?:assisted|authored)\b")
+                self.assertFalse(
+                    "ai/assisted" in command and "ai/authored" in command, command
+                )
+        for path, command in elsewhere:
+            with self.subTest(path=str(path), command=command):
+                self.assertIn("--repo <upstream>", command)
+                self.assertNotIn("--label", command)
+
+    def test_no_command_names_the_human_review(self) -> None:
+        for path, command in self.commands:
+            with self.subTest(path=str(path), command=command):
+                self.assertNotIn("review/human", command)
+
 
 def load_tests(
     loader: unittest.TestLoader, tests: unittest.TestSuite, pattern: str | None

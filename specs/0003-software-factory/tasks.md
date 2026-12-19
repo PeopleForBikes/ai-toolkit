@@ -69,7 +69,7 @@ commands, and records the results.
     could do with it.
   - _Requirements: 11.1, 11.2, 11.3, 11.6_
 
-- [ ] 4. Apply the labels in interactive runs
+- [x] 4. Apply the labels in interactive runs
   - [x] 4.1 Add rule 9, on labels, to `references/github-output.md`: the table
         of design §5, the check that the repository has a label, the labels in
         the commands handed to the user, what to do when GitHub refuses one, and
@@ -99,7 +99,7 @@ commands, and records the results.
         `headRefOid` is still the reviewed commit, and name the findings the
         user chose to leave.
     - _Requirements: 9.1, 9.2, 9.3, 9.5, 9.6_
-  - [ ] 4.6 In `scripts/test_skill_references.py`, check that every
+  - [x] 4.6 In `scripts/test_skill_references.py`, check that every
         `gh pr create` and `gh issue create` in the skills passes a label,
         except those for another repository, and that no skill names
         `review/human` in a command.
