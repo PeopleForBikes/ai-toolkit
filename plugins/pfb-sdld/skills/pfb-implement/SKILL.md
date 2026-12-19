@@ -113,6 +113,10 @@ you learned, for example:
 /pfb-spike https://github.com/org/repo/issues/123 is streaming faster?
 ```
 
+When the request is an issue of the current repository, offer to replace its
+label `ai/ready` with `ai/needs-spec`, following rule 9 of
+`references/github-output.md`, and do it only if the user agrees.
+
 ## Step 5: Brief, and confirm
 
 Show the user a short brief:
@@ -123,9 +127,17 @@ Show the user a short brief:
 - **Acceptance criteria**: 1 to 5 testable statements.
 - **Plan**: the files to change and the tests to add or update.
 - **Out of scope**: what this change deliberately does not do.
+- **Label**, when the request is an issue of the current repository: confirming
+  the brief labels it `ai/in-progress`, so that nobody else starts on it.
 
 Wait for the user to confirm or correct it. The brief is the contract for the
 rest of the work and makes a good pull request description.
+
+Once the user confirms it, label the issue, following rule 9 of
+`references/github-output.md`:
+`gh issue edit <number> --add-label ai/in-progress`. If the run then ends
+without a pull request (the user drops the change, or Step 6 stops it), remove
+the label.
 
 ## Step 6: Implement
 
@@ -167,7 +179,7 @@ rest of the work and makes a good pull request description.
 - Suggest a review with `/pfb-review`, not `/code-review`. The user runs it in a
   new session (or after `/clear`): only the user can invoke it, and it refuses
   to review from the session that wrote the change. It reviews a pull request,
-  so give the steps to get one, and offer to run the first two yourself (last
+  so give the steps to get one, and offer to run the first three yourself (last
   bullet). First write the pull request description to a file in the scratch or
   temporary directory, following `references/github-output.md`: open with the
   intent from the brief's goal, and close each issue the change resolves with a
@@ -176,9 +188,11 @@ rest of the work and makes a good pull request description.
   you based the change on in Step 6 as `<base>` (`main` for `origin/main`), a
   title, and the file's absolute path:
   1. `git push -u origin <branch>`;
-  2. `gh pr create --draft --base <base> --head <branch>`, with
-     `--title "<title>"` and `--body-file <path>`;
-  3. `/pfb-review <pull request URL>`, in a new session.
+  2. `gh pr create --draft --base <base> --head <branch> --label ai/assisted`,
+     with `--title "<title>"` and `--body-file <path>`;
+  3. `gh issue edit <number> --remove-label ai/in-progress`, when the change
+     started from an issue;
+  4. `/pfb-review <pull request URL>`, in a new session.
 
   `/pfb-review` is a Claude Code command: with another agent, ask the user to
   run it from Claude Code. `pfb-spec-review` does not apply: there is no spec.
@@ -188,5 +202,6 @@ rest of the work and makes a good pull request description.
   `/pfb-learning <one-line context>` so the next person finds it.
 - If the user asks for a pull request, follow `references/github-output.md`: try
   the push and hand the commands over if it is blocked, create the pull request
-  as a draft with the description file written above, then give the user
+  as a draft with the description file written above and the label
+  `ai/assisted`, remove `ai/in-progress` from the issue, then give the user
   `/pfb-review <pull request URL>` to run in a new session (or after `/clear`).

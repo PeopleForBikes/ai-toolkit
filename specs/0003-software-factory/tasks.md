@@ -83,7 +83,7 @@ commands, and records the results.
         the case of an `ai/authored` issue; apply them in Step 5; post a
         restatement in the current repository without `--repo`.
     - _Requirements: 7.1, 8.1, 8.2, 8.3, 8.4_
-  - [ ] 4.3 In `plugins/pfb-sdld/skills/pfb-implement/SKILL.md`, say in the
+  - [x] 4.3 In `plugins/pfb-sdld/skills/pfb-implement/SKILL.md`, say in the
         brief that confirming it labels the issue `ai/in-progress` (Step 5),
         offer the label swap when redirecting (Step 4), and create the pull
         request with `--label ai/assisted`, then remove `ai/in-progress` (Step
