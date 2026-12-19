@@ -121,8 +121,10 @@ it refuses (1.4):
    then gives the labels and `linked_prs`.
 4. **Specification**: `git diff origin/<default> -- <folder>` and `git status`
    show no difference, `tasks.md` has an unchecked box, no document holds an
-   open question, and neither `gh api repos/<repo>/branches/<folder name>` nor
-   `gh pr list --head <folder name>` finds existing work.
+   open question, and neither `git log -1 <folder name> --` (a local branch, all
+   that a run cut short leaves), `gh api repos/<repo>/branches/<folder name>`
+   nor `gh pr list --head <folder name>` finds existing work. If it names its
+   issue, only the state and the labels of that issue are read, never its text.
 5. **Checkout**: `git status --porcelain` is empty.
 6. **Base**: rule 3 of `github-output.md`. This is the one check that may hand a
    command to the user and wait, since the person is still there. It waits with
@@ -226,24 +228,25 @@ allowed-tools: Bash(python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" *)
 
 Every command also takes `--data "${CLAUDE_PLUGIN_DATA}"`.
 
-| Command                                                   | Phase | Does                                                                                  |
-| :-------------------------------------------------------- | :---- | :------------------------------------------------------------------------------------ |
-| `start --skill <s> --source <issue or spec> --base <ref>` | 1     | Creates the run, records the session and the time of the command, prints the run's ID |
-| `branch <run> <branch>`                                   | 1     | Records the run's branch                                                              |
-| `save <run> --file <result.json>`                         | 1     | Validates a step's result and stores it                                               |
-| `load <run> <step>`, or `load <step> --branch <b>`        | 1     | Prints the last result of a step if it covers `HEAD`                                  |
-| `sensitive --base <ref>`                                  | 1     | Lists the security-sensitive files the branch changes                                 |
-| `start … --limit <usd>\|none`                             | 2     | Also checks that the session's transcript and the prices of its model are found       |
-| `cost <run>`                                              | 2     | Prints the cost so far and the limit                                                  |
-| `report <run>`                                            | 2     | Prints the run report in Markdown                                                     |
+| Command                                                   | Phase | Does                                                                              |
+| :-------------------------------------------------------- | :---- | :-------------------------------------------------------------------------------- |
+| `start --skill <s> --source <issue or spec> --base <ref>` | 1     | Creates the run, records the session and the time it started, prints the run's ID |
+| `branch <run> <branch>`                                   | 1     | Records the run's branch                                                          |
+| `save <run> --file <result.json>`                         | 1     | Validates a step's result and stores it                                           |
+| `load <run> <step>`, or `load <step> --branch <b>`        | 1     | Prints the last result of a step if it covers `HEAD`                              |
+| `sensitive --base <ref>`                                  | 1     | Lists the security-sensitive files the branch changes                             |
+| `start … --limit <usd>\|none`                             | 2     | Also checks that the session's transcript and the prices of its model are found   |
+| `cost <run>`                                              | 2     | Prints the cost so far and the limit                                              |
+| `report <run>`                                            | 2     | Prints the run report in Markdown                                                 |
 
 Exit codes: 0 fine; 2 wrong use or cannot run; 3 limit passed; 4 too many
 decisions; 5 result missing or not for `HEAD`; 6 sensitive files found.
 
 **Measuring.** The script reads `<config>/projects/*/<session>.jsonl` and every
 `*.jsonl` under that session's `subagents/`, keeps the records after the run
-started, and counts each API call once, by message ID. It takes the model,
-effort and Claude Code version from the same records, and counts as user
+started (for the duration, it looks for the command before them, see
+`findings.md` §1.1), and counts each API call once, by message ID. It takes the
+model, effort and Claude Code version from the same records, and counts as user
 messages those whose `origin.kind` is `human`, in the main session only. A
 prototype gave the spike's published cost, to the cent, for the five sessions
 compared (`d9403d28`, `265509d3`, `9deed111`, `2f139a26`, `4f88c219`).

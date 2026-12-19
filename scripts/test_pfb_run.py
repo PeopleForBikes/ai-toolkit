@@ -10,6 +10,7 @@ import doctest
 import importlib.util
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -484,6 +485,35 @@ class ResultFormTest(unittest.TestCase):
     def test_done_means_the_quality_command_passed(self) -> None:
         quality = {"command": "just ci", "result": "failed"}
         self.assert_problem(a_result(quality=quality), "quality.result")
+
+
+class DocumentedFormTest(unittest.TestCase):
+    """The agents write their results from references/run-results.md."""
+
+    text = (
+        ROOT / "plugins/pfb-sdld/skills/pfb-implement/references/run-results.md"
+    ).read_text(encoding="utf-8")
+
+    def test_the_example_is_valid(self) -> None:
+        example = re.search(r"(?s)```json\n(\{\n.*?\n\})\n```", self.text)
+        assert example is not None
+        result = json.loads(example[1])
+        self.assertEqual(pfb_run.result_problems(result), [])
+        stop = re.search(r'(?m)^"stop": (\{.*\})$', self.text)
+        assert stop is not None
+        result = {**result, "outcome": "stopped", "stop": json.loads(stop[1])}
+        self.assertEqual(pfb_run.result_problems(result), [])
+
+    def test_every_word_the_script_accepts_is_named(self) -> None:
+        for word in (*pfb_run.STEPS, *pfb_run.STOP_REASONS, *pfb_run.LEVELS):
+            with self.subTest(word=word):
+                self.assertIn(f"`{word}`", self.text)
+
+    def test_every_command_is_listed(self) -> None:
+        listed = re.findall(r"(?m)^\| `<run script> ([a-z]+) ", self.text)
+        for name in ("start", "branch", "save", "load", "sensitive"):
+            with self.subTest(command=name):
+                self.assertIn(name, listed)
 
 
 class SaveTest(RunScriptTestCase):

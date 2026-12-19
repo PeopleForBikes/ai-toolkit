@@ -105,8 +105,8 @@ commands, and records the results.
         `review/human` in a command.
     - _Requirements: 7.1, 7.4, 9.6, 10.4_
 
-- [ ] 5. Add the autonomous mode
-  - [ ] 5.1 Write `references/autonomous.md` (start gate, work without waiting,
+- [x] 5. Add the autonomous mode
+  - [x] 5.1 Write `references/autonomous.md` (start gate, work without waiting,
         decisions, hard stops, publication; design §2 to §4, checks 7 and the
         cost part of 8 left to their phases) and `references/run-results.md`
         (the form of the results and the script's commands). Put both in
@@ -114,14 +114,14 @@ commands, and records the results.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 3.1, 3.3, 3.4, 4.1, 4.2,
       4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 6.1, 6.2, 6.3,
       6.4, 6.5, 6.6, 7.2, 8.5, 8.9, 20.1, 20.4, 20.5_
-  - [ ] 5.2 In the same commit, add `--auto` to
+  - [x] 5.2 In the same commit, add `--auto` to
         `plugins/pfb-sdld/skills/pfb-implement/SKILL.md`: `argument-hint`, the
         `allowed-tools` of design §6, the full script command, the branch to
         `autonomous.md` at Step 1, the brief shown without waiting, "in an
         interactive run" in the hard rule on the brief, and the result saved at
         Step 7. The mode never changes during a run.
     - _Requirements: 1.7, 1.8, 3.1, 3.2, 3.3, 3.5, 12.1, 12.3, 20.2_
-  - [ ] 5.3 Add `--auto` to
+  - [x] 5.3 Add `--auto` to
         `plugins/pfb-sdld/skills/pfb-spec-implement/SKILL.md` the same way, with
         copies of `autonomous.md`, `run-results.md` and `github-input.md` in its
         `references/`: the gate for a specification, a deviation counted as a
@@ -129,7 +129,7 @@ commands, and records the results.
         named.
     - _Requirements: 1.8, 2.1, 2.2, 2.3, 3.3, 4.2, 5.9, 8.5, 8.8, 12.1, 12.3,
       20.2_
-  - [ ] 5.4 In `scripts/test_skill_references.py`, list the new copies (with 5.2
+  - [x] 5.4 In `scripts/test_skill_references.py`, list the new copies (with 5.2
         and 5.3, so that each commit passes), check that both skills keep
         `disable-model-invocation: true`, and check with `decide` from
         `scripts/test_claude_settings.py` that the commands of `autonomous.md`

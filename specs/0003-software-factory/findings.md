@@ -9,6 +9,37 @@ Status: phase 1 in progress; keep it current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
+### 1.1 `started_at` is the end of the start gate, not the user's command
+
+The run script creates the run as the last check of the start gate, so that a
+refused run leaves nothing behind. `started_at` in `run.json` is therefore later
+than the command by the time the gate took, which can include a wait for a
+`git fetch` the user runs. Requirement 13.2 asks for the duration from the
+command: phase 2 has to read the time of the command from the session's
+transcript, the last message of the user before `started_at`, and not from
+`run.json`.
+
+**Caught by**: writing `start` (task 2.1) against the design, which said that it
+records the time of the command.
+
+### 1.2 A decision is counted by its question, once per run
+
+A step whose result is saved again, for a new commit, repeats its decisions.
+Counting every entry would turn two decisions into four and refuse the second
+save, so `count_decisions` in `plugins/pfb-sdld/scripts/pfb_run.py` counts each
+question once, spacing and case aside. The cost: an agent that rewords a
+question makes it count twice, which `references/run-results.md` warns about.
+
+**Caught by**: thinking through the publication, whose check saves the result
+again when the commit changed (`references/autonomous.md` §5).
+
+### 1.3 The stop on a fourth decision is saved without it
+
+`save` refuses a result that brings the run to four decisions, and that includes
+the result that reports the stop itself. The fourth one therefore goes in the
+message of the stop, not in `decisions`; otherwise the run would have no result
+at all.
+
 ## 2. Library and tooling traps
 
 ### 2.1 A skill's `allowed-tools` ends at the user's next message
@@ -57,4 +88,27 @@ From the sandbox, `gh pr edit --add-label` then `--remove-label` both worked on
 the draft PeopleForBikes/brokenspoke-analyzer#1392 (2026-12-19, gh 2.108.0),
 which answers the question `spike.md` §7 left open.
 
+### 2.4 Prettier and markdownlint disagree on a table before a list
+
+Inside a numbered rule, Prettier 3.10.3 removes the blank line between a table
+and a list that follows it, and markdownlint then reports MD058. A line of prose
+between the two satisfies both (rule 9 of `references/github-output.md`).
+
+**Caught by**: `just lint-md`, one commit late: the commit of task 4.1 fails the
+lint, and the next one fixes it.
+
 ## 3. Method — what actually worked
+
+### 3.1 Run the commands of the instructions through the permission matcher
+
+`AutonomousModeTest` in `scripts/test_skill_references.py` takes every `gh` and
+`git` command out of `references/autonomous.md` and the rules it relies on,
+fills the placeholders in, and checks them against `claude/settings/base.json`.
+Only the push may ask. A command added later that would leave an unattended run
+waiting fails `just ci`, and so does a placeholder the test does not know.
+
+### 3.2 Break the script on purpose
+
+19 broken copies of the run script (a dropped git option, a wrong limit, a
+skipped check) each made at least one test fail, as
+`specs/learnings/workflow/break-the-config-to-test-security-tests.md` suggests.

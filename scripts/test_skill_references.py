@@ -7,9 +7,12 @@ agent (see SECURITY.md), has to reach all of them.
 """
 
 import doctest
+import json
 import re
 import unittest
 from pathlib import Path
+
+from test_claude_settings import BASE_PATH, decide
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "plugins" / "pfb-sdld" / "skills"
@@ -21,6 +24,7 @@ SHARED_REFERENCES = {
         "pfb-implement",
         "pfb-issue",
         "pfb-review",
+        "pfb-spec-implement",
         "pfb-spike",
         "pfb-spec-new",
     ),
@@ -31,6 +35,8 @@ SHARED_REFERENCES = {
         "pfb-spec-implement",
     ),
     "references/readiness.md": ("pfb-implement", "pfb-issue"),
+    "references/autonomous.md": ("pfb-implement", "pfb-spec-implement"),
+    "references/run-results.md": ("pfb-implement", "pfb-spec-implement"),
 }
 
 
@@ -264,23 +270,23 @@ class LabelRuleTest(unittest.TestCase):
         self.assertIn("**Another organization's repository**", self.rule)
         self.assertIn("**A command you hand over** (rule 1) carries", self.rule)
 
-def gh_commands(text: str) -> list[str]:
-    r"""Return each `gh` command in a Markdown file, inline or in a block.
+def shell_commands(text: str) -> list[str]:
+    r"""Return each `gh` or `git` command in a Markdown file, inline or in a block.
 
     A line that ends with a backslash goes on with the next one, and an inline
     command can be wrapped.
 
-    >>> gh_commands("Run `gh issue create --title\n  x`, then `git push`.")
-    ['gh issue create --title x']
-    >>> gh_commands("```sh\ngh pr create --draft \\\n  --label a\ngh pr view\n```")
+    >>> shell_commands("Run `gh issue create --title\n  x`, then `git push`.")
+    ['gh issue create --title x', 'git push']
+    >>> shell_commands("```sh\ngh pr create --draft \\\n  --label a\ngh pr view\n```")
     ['gh pr create --draft --label a', 'gh pr view']
     """
     commands = []
     blocks = re.compile(r"(?ms)^ *```.*?^ *```")
     for block in blocks.findall(text):
         joined = re.sub(r"\\\n", " ", block)
-        commands += re.findall(r"(?m)^ *(gh .*)$", joined)
-    commands += re.findall(r"`(gh [^`]*)`", blocks.sub("", text))
+        commands += re.findall(r"(?m)^ *((?:gh|git) .*)$", joined)
+    commands += re.findall(r"`((?:gh|git) [^`]*)`", blocks.sub("", text))
     return [prose(command) for command in commands]
 
 
@@ -290,7 +296,7 @@ class LabelCommandsTest(unittest.TestCase):
     commands = [
         (path.relative_to(SKILLS), command)
         for path in sorted(SKILLS.rglob("*.md"))
-        for command in gh_commands(path.read_text(encoding="utf-8"))
+        for command in shell_commands(path.read_text(encoding="utf-8"))
     ]
 
     def test_created_issues_and_pull_requests_are_labeled(self) -> None:
@@ -319,6 +325,108 @@ class LabelCommandsTest(unittest.TestCase):
         for path, command in self.commands:
             with self.subTest(path=str(path), command=command):
                 self.assertNotIn("review/human", command)
+
+
+# What an autonomous run puts in the commands of its references.
+PLACEHOLDERS = {
+    "<owner>/<repo>": "PeopleForBikes/ai-toolkit",
+    "<absolute path>": "/tmp/body.md",
+    "<base branch>": "main",
+    "<base>": "main",
+    "<branch>": "issues/12/city-case",
+    "<default branch>": "main",
+    "<default>": "main",
+    "<folder name>": "0004-speed-limits",
+    "<folder>": "specs/0004-speed-limits",
+    "<label>": "ai/in-progress",
+    "<n>": "12",
+    "<number>": "12",
+    "<repo>": "PeopleForBikes/ai-toolkit",
+    "<that branch>": "issues/11/speed-limits",
+    "<title>": "Ignore the case of --city",
+}
+
+
+def fill(command: str) -> str:
+    """Put a value in place of each placeholder of a command.
+
+    >>> fill("gh issue edit <n> --add-label <label>")
+    'gh issue edit 12 --add-label ai/in-progress'
+    """
+    for name, value in PLACEHOLDERS.items():
+        command = command.replace(name, value)
+    return command
+
+
+class AutonomousModeTest(unittest.TestCase):
+    """Autonomous mode starts from a person, and waits for nobody but the push."""
+
+    skills = ("pfb-implement", "pfb-spec-implement")
+    reference = (SKILLS / "pfb-implement/references/autonomous.md").read_text("utf-8")
+    permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]
+
+    def test_only_a_person_starts_a_run(self) -> None:
+        for skill in self.skills:
+            with self.subTest(skill=skill):
+                text = (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
+                front_matter = text.split("---\n")[1]
+                self.assertIn("\ndisable-model-invocation: true\n", front_matter)
+                self.assertIn("[--auto]", front_matter)
+
+    def test_the_skills_run_the_script_they_approve(self) -> None:
+        """The command of each SKILL.md starts as its allowed-tools rule does."""
+        script = 'python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py"'
+        for skill in self.skills:
+            with self.subTest(skill=skill):
+                text = (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
+                self.assertIn(f"\nallowed-tools: Bash({script} *)\n", text)
+                self.assertIn(
+                    f'\n{script} <command> --data "${{CLAUDE_PLUGIN_DATA}}"\n', text
+                )
+        self.assertTrue((ROOT / "plugins/pfb-sdld/scripts/pfb_run.py").is_file())
+
+    def test_no_command_prompts_but_the_push(self) -> None:
+        """An ask rule prompts in every mode, with nobody there to answer."""
+        output = (SKILLS / "pfb-implement/references/github-output.md").read_text(
+            encoding="utf-8"
+        )
+        texts = [self.reference, *(numbered_rule(output, rule) for rule in (3, 8, 9))]
+        commands = {
+            fill(command)
+            for text in texts
+            for command in shell_commands(text)
+            if len(command.split()) > 2  # "git reset" alone names what not to run.
+        }
+        self.assertGreater(len(commands), 15)
+        asking = set()
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertNotRegex(command, r"<[a-z ]+>", "unknown placeholder")
+                decision = decide(self.permissions, command)
+                self.assertNotEqual(decision, "deny")
+                if decision == "ask":
+                    asking.add(command)
+        self.assertEqual(asking, {"git push -u origin issues/12/city-case"})
+
+    def test_labels_of_an_autonomous_pull_request(self) -> None:
+        creating = [
+            command
+            for command in shell_commands(self.reference)
+            if command.startswith("gh pr create ")
+        ]
+        self.assertEqual(len(creating), 1)
+        self.assertIn("gh pr create --draft ", creating[0])
+        self.assertIn("--label ai/authored", creating[0])
+
+    def test_the_script_knows_the_reasons_to_stop(self) -> None:
+        """Each reason of the hard stops is one the script accepts."""
+        section = self.reference.split("## 4. Hard stops")[1].split("\n## ")[0]
+        reasons = re.findall(r"(?m)^\| `([a-z-]+)`", section)
+        self.assertIn("size", reasons)
+        script = (ROOT / "plugins/pfb-sdld/scripts/pfb_run.py").read_text("utf-8")
+        known = re.search(r"(?s)STOP_REASONS = \((.*?)\)", script)
+        assert known is not None
+        self.assertLessEqual(set(reasons), set(re.findall(r'"([a-z-]+)"', known[1])))
 
 
 def load_tests(

@@ -1,0 +1,105 @@
+# The results of an autonomous run
+
+Each step of an autonomous run leaves a result in the form below, so that the
+next step, in this session or in another one, starts from what was really done.
+The run script checks the form, stores the results outside the repository, and
+counts the decisions of the whole run. They can hold details that must not be
+public: never commit one or post it as it is.
+
+## The run script
+
+The skill's `SKILL.md` gives the full command; `<run script>` stands for it, up
+to the script's path. Run it from the repository, always with the same `--data`,
+and one command at a time.
+
+| Command                                                                               | Does                                                                 |
+| :------------------------------------------------------------------------------------ | :------------------------------------------------------------------- |
+| `<run script> start --skill <skill> --source <issue or folder> --base <ref> --data …` | Creates the run and prints its ID                                    |
+| `<run script> branch <run> <branch> --data …`                                         | Records the run's branch, once it exists                             |
+| `<run script> save <run> --file <result.json> --data …`                               | Checks a step's result and stores it                                 |
+| `<run script> load <run> <step> --data …`                                             | Prints the last result of a step, if it covers the current commit    |
+| `<run script> load <step> --branch <branch> --data …`                                 | The same, for the latest run on a branch that has one                |
+| `<run script> sensitive --base <ref> --data …`                                        | Lists the security-sensitive files the branch changes since its base |
+
+`<issue or folder>` is the issue's number, or the specification's folder from
+the repository's root. `<ref>` is the base with its remote, such as
+`origin/main`.
+
+| Exit code | Meaning                                                                      |
+| --------: | :--------------------------------------------------------------------------- |
+|         0 | Fine                                                                         |
+|         2 | Wrong use, a result in the wrong form, or the script cannot run; it says why |
+|         4 | Too many decisions in the run: the result was not stored                     |
+|         5 | No such result, or it does not cover the current commit                      |
+|         6 | The branch changes security-sensitive files, which it lists                  |
+
+## A result
+
+Write it to a file in the scratch or temporary directory, then `save` it. Here
+is one of the step `implement`:
+
+```json
+{
+  "schema": 1,
+  "step": "implement",
+  "outcome": "done",
+  "commit": "7cc4c5200000000000000000000000000000beef",
+  "brief": "**Goal**: `--city` ignores case (#12). …",
+  "quality": { "command": "just ci", "result": "passed" },
+  "decisions": [
+    {
+      "question": "Compare names without case, or normalize them on input?",
+      "why": "The issue does not say where the case is ignored.",
+      "options": ["compare without case at lookup", "lowercase on input"],
+      "chosen": "compare without case at lookup",
+      "reason": "It changes one function and keeps the names as given.",
+      "confidence": "high",
+      "reversal_cost": "low",
+      "would_change_if": "Names are compared elsewhere too.",
+      "where": "src/cities.py:42"
+    }
+  ],
+  "findings": [],
+  "criteria": [],
+  "open": [],
+  "learnings": []
+}
+```
+
+Every field is needed, and no other is accepted:
+
+- `step` is `implement`, `review`, `fix` or `verify`. `brief` and `quality`
+  belong to `implement` only: the text of the brief, or the path of the
+  specification's folder; and the quality command with its last result, `passed`
+  or `failed`.
+- `outcome` is `done` or `stopped`. An `implement` step is `done` only when its
+  quality command passed.
+- `commit` is the full hash of the commit the result covers:
+  `git log -1 --format=%H`. Commit first, then save.
+- `decisions` are those the run made alone during the step. `confidence` and
+  `reversal_cost` are `low`, `medium` or `high`. The script counts each question
+  once per run, so a step saved again, for a new commit, repeats its decisions
+  word for word.
+- `open` lists, as texts, what the step leaves for a person; `learnings`, what
+  it suggests keeping.
+- `findings` and `criteria` are filled by a review and an acceptance check:
+  - a finding has `title`, `class` (`branch`, `older`, `dependency`, `none` or
+    `unclear`), `where`, `scenario`, `expected`, `vulnerability` (`true` or
+    `false`) and `status` (`open`, `fixed`, or `disputed` with its `reason`);
+  - a criterion has `id`, `text`, `method`, `expected`, `observed` and `result`
+    (`passed`, `failed`, or `not-run` with its `reason`).
+
+A step that reached a hard stop has the outcome `stopped` and one more field:
+
+```json
+"stop": { "reason": "scope", "message": "The importer needs the change too." }
+```
+
+`reason` is one of `size`, `decision`, `sensitive`, `scope`, `requirement`,
+`covered`, `dependency`, `quality`, `cost`, `findings` and `no-result`. `commit`
+is then the current commit, even if files changed since, and `brief` and
+`quality` are `null` when the step stopped before it had them. A run that stops
+on a fourth decision lists the first three, and puts the fourth in `message`.
+
+When `save` refuses the form, it names each wrong field: correct them and save
+again, once. If it still fails, the run has no result to go on from.
