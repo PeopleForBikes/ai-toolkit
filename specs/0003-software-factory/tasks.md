@@ -94,7 +94,7 @@ commands, and records the results.
         the first task, remove `ai/needs-spec`, create the pull request with
         `--label ai/assisted`, then remove `ai/in-progress`.
     - _Requirements: 7.1, 7.4, 8.7, 8.8, 8.9, 12.2_
-  - [ ] 4.5 In `plugins/pfb-sdld/skills/pfb-review/SKILL.md`, Step 7, propose
+  - [x] 4.5 In `plugins/pfb-sdld/skills/pfb-review/SKILL.md`, Step 7, propose
         with the summary to add or remove `review/agent`, after checking that
         `headRefOid` is still the reviewed commit, and name the findings the
         user chose to leave.
