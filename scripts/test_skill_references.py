@@ -418,6 +418,16 @@ class AutonomousModeTest(unittest.TestCase):
                 command = f"git {name} origin/main"
                 self.assertEqual(decide(self.permissions, command), "ask")
 
+    def test_the_gate_names_labels_that_exist(self) -> None:
+        """A label with another name would never stop a run."""
+        gate = self.reference.split("## 1. Start gate")[1].split("\n## ")[0]
+        labels = set(re.findall(r"`((?:ai|status)/[a-z-]+)`", gate))
+        self.assertLessEqual({"ai/ready", "ai/in-progress", "status/claimed"}, labels)
+        known = (ROOT / ".github/labels.yml").read_text(encoding="utf-8")
+        for label in labels:
+            with self.subTest(label=label):
+                self.assertIn(f'- name: "{label}"', known)
+
     def test_labels_of_an_autonomous_pull_request(self) -> None:
         creating = [
             command

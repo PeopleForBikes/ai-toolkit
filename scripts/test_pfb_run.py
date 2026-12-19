@@ -111,7 +111,24 @@ class RunScriptTestCase(unittest.TestCase):
             "start", "--skill", "pfb-implement", "--source", source, "--base", "main"
         )
         self.assert_exit(done, 0)
-        return done.stdout.strip()
+        return done.stdout.splitlines()[0]
+
+    def record_branch(
+        self, run: str, name: str = "main", brief: str | None = "**Goal**: an é."
+    ) -> subprocess.CompletedProcess[str]:
+        """Record the branch of a run, with its brief if there is one."""
+        options = []
+        if brief is not None:
+            path = self.temporary / "brief.md"
+            path.write_text(brief, encoding="utf-8")
+            options = ["--brief", str(path)]
+        return self.run_script("branch", run, name, *options)
+
+    def start_on_branch(self, name: str = "main") -> str:
+        """Start a run whose branch and brief are recorded, and return its ID."""
+        run = self.start()
+        self.assert_exit(self.record_branch(run, name), 0)
+        return run
 
     def run_folder(self, run: str) -> Path:
         """Return the folder that holds a run."""
@@ -147,10 +164,26 @@ class StartTest(RunScriptTestCase):
                 "repository": "PeopleForBikes/demo",
                 "base": "main",
                 "branch": None,
+                "brief": None,
                 "sessions": ["2f139a26-0000-4000-8000-000000000000"],
                 "limit_usd": None,
             },
         )
+
+    def test_prints_the_start_message(self) -> None:
+        """Agents do not write it themselves, whatever the instructions say."""
+        head = self.git("rev-parse", "HEAD")
+        for source, name in {"12": "#12", "specs/0004-a": "specs/0004-a"}.items():
+            with self.subTest(source=source):
+                done = self.run_script(
+                    *("start", "--skill", "pfb-implement"),
+                    *("--source", source, "--base", "main"),
+                )
+                run, blank, message = done.stdout.split("\n", 2)
+                self.assertRegex(run, r"^\d{8}-\d{6}-[0-9a-f]{4}$")
+                self.assertEqual(blank, "")
+                self.assertIn(f"{run}, on {name}, based on main at {head[:7]}.", message)
+                self.assertIn("No cost limit applies", message)
 
     def test_only_the_owner_can_read_it(self) -> None:
         """A result can hold a suspected vulnerability."""
@@ -242,14 +275,33 @@ class BranchTest(RunScriptTestCase):
         run = self.start()
         before = self.read_run(run)
         self.git("switch", "--quiet", "-c", "issues/12/city-case")
-        self.assert_exit(self.run_script("branch", run, "issues/12/city-case"), 0)
-        self.assertEqual(
-            self.read_run(run), {**before, "branch": "issues/12/city-case"}
-        )
+        done = self.record_branch(run, "issues/12/city-case", "\n## Brief\n\nAn é.\n")
+        self.assert_exit(done, 0)
+        self.assertEqual(done.stdout, "## Brief\n\nAn é.\n")
+        recorded = {"branch": "issues/12/city-case", "brief": "## Brief\n\nAn é."}
+        self.assertEqual(self.read_run(run), {**before, **recorded})
+
+    def test_an_issue_needs_its_brief(self) -> None:
+        run = self.start()
+        self.assert_exit(self.record_branch(run, brief=None), 2, "--brief is needed")
+        self.assert_exit(self.record_branch(run, brief=" \n"), 2, "empty")
+        missing = str(self.temporary / "missing.md")
+        done = self.run_script("branch", run, "main", "--brief", missing)
+        self.assert_exit(done, 2, "the brief cannot be read")
+        self.assertIsNone(self.read_run(run)["branch"])
+
+    def test_a_specification_is_its_own_brief(self) -> None:
+        run = self.start("specs/0004-speed-limits")
+        self.assert_exit(self.record_branch(run), 2, "--brief is for an issue")
+        self.assertIsNone(self.read_run(run)["branch"])
+        done = self.record_branch(run, brief=None)
+        self.assert_exit(done, 0)
+        self.assertEqual(done.stdout, "")
+        self.assertEqual(self.read_run(run)["branch"], "main")
 
     def test_unknown_branch(self) -> None:
         run = self.start()
-        self.assert_exit(self.run_script("branch", run, "missing"), 2)
+        self.assert_exit(self.record_branch(run, "missing"), 2, "rev-parse")
         self.assertIsNone(self.read_run(run)["branch"])
 
     def test_unknown_run(self) -> None:
@@ -518,7 +570,7 @@ class DocumentedFormTest(unittest.TestCase):
 
 class SaveTest(RunScriptTestCase):
     def test_numbers_the_results(self) -> None:
-        run = self.start()
+        run = self.start_on_branch()
         for step in ("implement", "review", "fix", "review"):
             self.assert_exit(self.save(run, a_result(step)), 0)
         self.assertEqual(
@@ -531,7 +583,7 @@ class SaveTest(RunScriptTestCase):
         self.assertEqual(saved, a_result("fix"))
 
     def test_invalid_result(self) -> None:
-        run = self.start()
+        run = self.start_on_branch()
         done = self.save(run, a_result(commit="HEAD", brief=""))
         self.assert_exit(done, 2, "commit: ")
         self.assertIn("brief: ", done.stderr)
@@ -546,8 +598,16 @@ class SaveTest(RunScriptTestCase):
     def test_unknown_run(self) -> None:
         self.assert_exit(self.save("20261218-201500-a1b2", a_result()), 2, "no run")
 
-    def test_three_decisions_in_the_whole_run(self) -> None:
+    def test_work_is_not_done_without_a_branch(self) -> None:
+        """Otherwise a run can skip the brief, which the branch command shows."""
         run = self.start()
+        self.assert_exit(self.save(run, a_result()), 2, "the run has no branch")
+        self.assertEqual(self.names(run), ["run.json"])
+        # A run can stop before it has one.
+        self.assert_exit(self.save(run, a_stop()), 0)
+
+    def test_three_decisions_in_the_whole_run(self) -> None:
+        run = self.start_on_branch()
         first = a_result(decisions=[a_decision("A?"), a_decision("B?")])
         self.assert_exit(self.save(run, first), 0)
         third = a_result("fix", decisions=[a_decision("C?")])
@@ -562,22 +622,22 @@ class SaveTest(RunScriptTestCase):
         self.assert_exit(self.save(run, a_stop("fix", stop=stop)), 0)
 
     def test_four_decisions_in_one_step(self) -> None:
-        run = self.start()
+        run = self.start_on_branch()
         result = a_result(decisions=[a_decision(f"{name}?") for name in "ABCD"])
         self.assert_exit(self.save(run, result), 4)
         self.assertEqual(self.names(run), ["run.json"])
 
     def test_a_step_saved_again_repeats_its_decisions(self) -> None:
-        run = self.start()
+        run = self.start_on_branch()
         result = a_result(decisions=[a_decision(f"{name}?") for name in "ABC"])
         self.assert_exit(self.save(run, result), 0)
         self.assert_exit(self.save(run, result), 0)
 
     def test_decisions_of_another_run_do_not_count(self) -> None:
         result = a_result(decisions=[a_decision(f"{name}?") for name in "ABC"])
-        self.assert_exit(self.save(self.start(), result), 0)
+        self.assert_exit(self.save(self.start_on_branch(), result), 0)
         other = a_result(decisions=[a_decision("D?")])
-        self.assert_exit(self.save(self.start(), other), 0)
+        self.assert_exit(self.save(self.start_on_branch(), other), 0)
 
 
 class LoadTest(RunScriptTestCase):
@@ -587,7 +647,7 @@ class LoadTest(RunScriptTestCase):
         self.head = self.commit({"src/cities.py": "x = 1\n"})
 
     def test_prints_the_result(self) -> None:
-        run = self.start()
+        run = self.start_on_branch()
         self.save(run, a_result(commit=self.head, brief="First, with an é."))
         self.save(run, a_result(commit=self.head, brief="Second."))
         self.save(run, a_result("review", commit=self.head))
@@ -596,12 +656,12 @@ class LoadTest(RunScriptTestCase):
         self.assertEqual(json.loads(done.stdout)["brief"], "Second.")
 
     def test_missing_result(self) -> None:
-        run = self.start()
+        run = self.start_on_branch()
         self.save(run, a_result(commit=self.head))
         self.assert_exit(self.run_script("load", run, "review"), 5, "no review result")
 
     def test_outdated_result(self) -> None:
-        run = self.start()
+        run = self.start_on_branch()
         self.save(run, a_result(commit=self.head))
         self.commit({"src/cities.py": "x = 2\n"})
         done = self.run_script("load", run, "implement")
@@ -609,11 +669,11 @@ class LoadTest(RunScriptTestCase):
         self.assertEqual(done.stdout, "")
 
     def test_by_branch(self) -> None:
-        run = self.start()
-        self.assert_exit(self.run_script("branch", run, "city-case"), 0)
+        run = self.start_on_branch()
+        self.assert_exit(self.record_branch(run, "city-case"), 0)
         self.save(run, a_result(commit=self.head))
         other = self.start()
-        self.assert_exit(self.run_script("branch", other, "city-case"), 0)
+        self.assert_exit(self.record_branch(other, "city-case"), 0)
         self.save(other, a_result("review", commit=self.head))
         done = self.run_script("load", "implement", "--branch", "city-case")
         self.assert_exit(done, 0)
@@ -624,13 +684,13 @@ class LoadTest(RunScriptTestCase):
         self.assert_exit(done, 5)
 
     def test_run_or_branch(self) -> None:
-        run = self.start()
+        run = self.start_on_branch()
         self.assert_exit(self.run_script("load", "implement"), 2, "either")
         done = self.run_script("load", run, "implement", "--branch", "main")
         self.assert_exit(done, 2, "either")
 
     def test_unknown_result_schema(self) -> None:
-        run = self.start()
+        run = self.start_on_branch()
         self.save(run, a_result(commit=self.head))
         path = self.run_folder(run) / "01-implement.json"
         path.write_text(json.dumps(a_result(schema=2, commit=self.head)), "utf-8")

@@ -156,9 +156,11 @@ Show the user a short brief:
 - **Label**, when the request is an issue of the current repository: confirming
   the brief labels it `ai/in-progress`, so that nobody else starts on it.
 
-Wait for the user to confirm or correct it; an autonomous run shows the same
-brief, without the label, and goes on. The brief is the contract for the rest of
-the work and makes a good pull request description.
+Wait for the user to confirm or correct it. The brief is the contract for the
+rest of the work and makes a good pull request description.
+
+An autonomous run writes the same brief, without the label, to a file, and does
+not wait: the run script shows it when it records the branch (Step 6).
 
 Once the user confirms it, label the issue, following rule 9 of
 `references/github-output.md`:
@@ -180,6 +182,8 @@ the label.
   `origin/<that branch>`, never on a local copy. Remember the base you used, for
   Step 7. If `git status` shows changes you did not make, ask the user what to
   do with them before switching: they would follow you onto the new branch.
+- An autonomous run then records the branch with the run script's `branch`
+  command and the brief, before it changes any file.
 - Write the tests with the code: a regression test that fails before the fix for
   a bug; tests for the main flow and the failure cases for a feature.
 - Write production-quality code: no placeholders, no TODOs, full typing where

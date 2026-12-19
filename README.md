@@ -179,10 +179,15 @@ settle a gap, or name a pull request to stack on.
 refuses with every reason when it may not. An issue must be open, in the
 checkout's repository, opened by an owner, a member or a collaborator, labeled
 `ai/ready`, without another `ai/*` state (`ai/authored`, `ai/in-progress`,
-`ai/needs-human`, `ai/needs-spec`) and without a linked pull request. A
+`ai/needs-human`, `ai/needs-spec`), without a linked pull request, and not
+labeled `status/claimed`: before removing that label to give the issue to an
+agent, a maintainer checks that whoever claimed it no longer works on it. A
 specification must be on the default branch, unchanged in the checkout, with an
 unchecked task, no open question, and no branch or pull request yet. The
 checkout must have no uncommitted change, and its base must be up to date.
+
+**The run shows its base, then its brief,** in the output of its commands
+(`Ctrl+O` expands it), and does not wait: write to it at any time to correct it.
 
 **During the run**, the skill does the same work as in an interactive run, with
 the same tests and the same quality command. It makes at most three decisions

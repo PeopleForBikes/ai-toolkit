@@ -33,6 +33,9 @@ condition that failed and how to meet it, and give the same command without
    - carry `ai/ready`, with which a member vouches for it;
    - carry none of `ai/authored`, `ai/in-progress`, `ai/needs-human` and
      `ai/needs-spec`;
+   - not carry `status/claimed`: someone said they would do it. A maintainer can
+     remove the label after checking with that person that they no longer work
+     on it. Do not remove it yourself, and say so in the refusal;
    - have no linked pull request.
 
    `ai/in-progress` can be left over from a run that was cut short. Say so, and
@@ -51,8 +54,9 @@ condition that failed and how to meet it, and give the same command without
      answers `404`, and `gh pr list --head <folder name> --json number,url`
      prints an empty list;
    - if it names the issue it comes from, in this repository, that issue is open
-     and carries neither `ai/in-progress` nor `ai/needs-human`. Step 2 of
-     `references/github-input.md` gives its state. Read its labels with
+     and carries none of `ai/in-progress`, `ai/needs-human` and
+     `status/claimed`. Step 2 of `references/github-input.md` gives its state.
+     Read its labels with
      `gh api repos/<repo>/issues/<n> --jq '[.labels[].name]'`, the one command
      this file adds to that procedure, and nothing else: the specification is
      what you implement, not the issue's text.
@@ -70,17 +74,14 @@ condition that failed and how to meet it, and give the same command without
    script's pre-approval. If the base still cannot be confirmed afterwards, the
    check fails. If the base moved, make check 4 again.
 
-7. **Run script.** Create the run with its `start` command, and keep the ID it
-   prints. The check fails if the script is missing or returns anything but 0.
+7. **Run script.** Create the run with its `start` command, and keep the ID on
+   the first line it prints. The check fails if the script is missing or returns
+   anything but 0.
 
 When everything passed:
 
-- Tell the user, in one message, that the gate passed, what the run is based on,
-  that no cost limit applies, and that you will ask nothing more until the push.
-  Unless you know that the session skips permission prompts, add that a command
-  the settings do not allow would make the run wait for them, and that
-  `just nono-claude-danger`, from the ai-toolkit repository, starts a session
-  that does not.
+- The `start` command has shown the user the start message, with what the run is
+  based on. Do not repeat it.
 - Label the issue, the first thing the run writes, following rule 9 of
   `references/github-output.md`: `gh issue edit <n> --add-label ai/in-progress`,
   with `--remove-label ai/needs-spec` for the issue of a specification.
@@ -92,8 +93,7 @@ From here to the push, ask nothing and wait for no confirmation.
 - **Where the skill says to ask the user**, look for the answer in the request,
   in the user's text and in the code. If they leave it open, make a decision
   (§3) or stop (§4).
-- **Where the skill says to show something and wait**, such as the brief, show
-  it and go on.
+- **Where the skill says to show something and wait**, show it and go on.
 - **Write commands that do not prompt.** The shared settings ask about some
   commands even in a session that skips permission prompts, and the run then
   waits for a person. Before the push:
@@ -105,7 +105,12 @@ From here to the push, ask nothing and wait for no confirmation.
     see what a branch adds, use `git diff <base>...<branch>`;
   - do not use `git merge`, `git reset`, `git restore` or `git checkout`.
 - **Commit** when the quality command passes, without asking.
-- **Once the branch exists**, record it with the run script's `branch` command.
+- **Record the branch as soon as it exists, before you change a file**, with the
+  run script's `branch` command. For an issue, write the brief of the skill's
+  Step 5 to a file in the scratch or temporary directory first: the command
+  takes it with `--brief`, shows it to the user, who may be there to correct it,
+  and refuses without it. Without a recorded branch, no finished work can be
+  saved or published.
 - **Do not hand a command over** (rule 1 of `references/github-output.md`)
   before the publication. When one is blocked, do without it if the work does
   not need it; otherwise stop (§4), with the reason `requirement`.

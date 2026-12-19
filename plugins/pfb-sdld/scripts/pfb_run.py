@@ -8,10 +8,13 @@ Everything is stored under the folder given by ``--data``, outside any
 repository, in ``runs/<owner>-<name>/<run ID>/``: ``run.json``, then one
 ``NN-<step>.json`` per saved result.
 
+``start`` and ``branch`` also print what the user must see, the start message and
+the brief: agents skip a message that no later step needs.
+
 Usage::
 
     python3 -I pfb_run.py start --data DIR --skill S --source ISSUE_OR_SPEC --base REF
-    python3 -I pfb_run.py branch RUN BRANCH --data DIR
+    python3 -I pfb_run.py branch RUN BRANCH --brief BRIEF.md --data DIR
     python3 -I pfb_run.py save RUN --file RESULT.json --data DIR
     python3 -I pfb_run.py load RUN STEP --data DIR
     python3 -I pfb_run.py load STEP --branch BRANCH --data DIR
@@ -92,6 +95,16 @@ COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 RESULT_FILE = re.compile(r"([0-9]{2,})-([a-z]+)\.json")
 REMOTE = re.compile(r"(?:.*[/:])?([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
 
+
+START_MESSAGE = """
+**The run has started.** {run}, on {source}, based on {base} at {commit:.7}.
+
+- Nothing more is asked until the push. Write at any time to correct the run or
+  to end it.
+- No cost limit applies.
+- If this session does not skip permission prompts, a command that the settings
+  do not allow makes the run wait. `just nono-claude-danger`, from the ai-toolkit
+  repository, starts a session that does not wait."""
 
 # A check reads a value of a result and yields each problem it finds, naming the
 # field: an agent corrects the form of its result from this list.
@@ -468,6 +481,17 @@ def is_sensitive(path: str) -> bool:
     return any(part.startswith(".env.") for part in folded.split("/"))
 
 
+def read_text(path: str, name: str) -> str:
+    """Read a file the agent wrote, which must hold some text."""
+    try:
+        content = Path(path).read_text(encoding="utf-8").strip()
+    except (OSError, ValueError) as error:
+        raise RunError(f"{name} cannot be read: {error}") from error
+    if not content:
+        raise RunError(f"{name} is empty")
+    return content
+
+
 def read_record(path: Path) -> dict[str, Any]:
     """Read a JSON file this script wrote, and refuse a schema it does not know."""
     try:
@@ -555,11 +579,12 @@ class Store:
 
 
 def start(store: Store, options: argparse.Namespace) -> int:
-    """Create a run and print its ID."""
+    """Create a run, then print its ID and the start message."""
     session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     if not session:
         raise RunError("CLAUDE_CODE_SESSION_ID is not set: run this from Claude Code")
-    resolve_commit(options.base)
+    base = resolve_commit(options.base)
+    source = parse_source(options.source)
     now = datetime.now(timezone.utc)
     run = f"{now:%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"
     store.create_run(
@@ -567,38 +592,59 @@ def start(store: Store, options: argparse.Namespace) -> int:
             "schema": SCHEMA,
             "id": run,
             "skill": options.skill,
-            "source": parse_source(options.source),
+            "source": source,
             "repository": store.repository,
             "base": options.base,
             "branch": None,
+            "brief": None,
             "sessions": [session],
             "started_at": f"{now:%Y-%m-%dT%H:%M:%SZ}",
             "limit_usd": None,
         }
     )
+    name = f"#{source['ref']}" if source["kind"] == "issue" else source["ref"]
     print(run)
+    print(START_MESSAGE.format(run=run, source=name, base=options.base, commit=base))
     return EXIT_OK
 
 
 def branch(store: Store, options: argparse.Namespace) -> int:
-    """Record the branch of a run."""
+    """Record the branch of a run, with the brief of an issue, and print the brief."""
     record = store.read_run(options.run)
     resolve_commit(f"refs/heads/{options.branch}")
+    brief = None
+    if record["source"]["kind"] == "issue":
+        if options.brief is None:
+            raise RunError(
+                "--brief is needed: write the brief of the issue to a file, before "
+                "any code"
+            )
+        brief = read_text(options.brief, "the brief")
+    elif options.brief is not None:
+        raise RunError("--brief is for an issue: a specification is its own brief")
     record["branch"] = options.branch
+    record["brief"] = brief
     write_record(store.run_folder(options.run) / "run.json", record)
+    if brief is not None:
+        print(brief)
     return EXIT_OK
 
 
 def save(store: Store, options: argparse.Namespace) -> int:
     """Check a step's result, store it and print the name of its file."""
-    store.read_run(options.run)
+    record = store.read_run(options.run)
     try:
-        result = json.loads(Path(options.file).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
+        result = json.loads(read_text(options.file, "the result"))
+    except ValueError as error:
         raise RunError(f"the result cannot be read: {error}") from error
     problems = result_problems(result)
     if problems:
         raise RunError("the result is not valid:\n- " + "\n- ".join(problems))
+    if result["outcome"] == "done" and record["branch"] is None:
+        raise RunError(
+            "the run has no branch: record it with the branch command, which also "
+            "shows the user the brief of an issue"
+        )
     files = store.result_files(options.run)
     earlier = [read_record(path) for _, _, path in files]
     decisions = count_decisions([*earlier, result])
@@ -679,6 +725,7 @@ def build_parser() -> argparse.ArgumentParser:
     command = commands.add_parser("branch", parents=[common], help="record the branch")
     command.add_argument("run")
     command.add_argument("branch")
+    command.add_argument("--brief", help="the brief of the issue, in Markdown")
     command.set_defaults(action=branch)
 
     command = commands.add_parser("save", parents=[common], help="store a result")

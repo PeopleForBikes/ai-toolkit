@@ -5,10 +5,10 @@ looks like a bug unless you know it is deliberate, traps in the libraries and
 tools, and what worked. Each entry says what the rule is, how it was caught, and
 what it cost.
 
-Status: complete for tasks 1 to 7 (`just ci` passes, 124 tests). Task 8, the
+Status: complete for tasks 1 to 7 (`just ci` passes, 129 tests). Task 8, the
 real runs of phase 1 with a person, is in progress (§3.4): a run that ends with
-a draft pull request and a specification implemented in this mode are left, and
-§2.8 is open. Keep this file current as the code changes.
+a draft pull request and a specification implemented in this mode are left. Keep
+this file current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -165,11 +165,15 @@ with every command that writes on GitHub denied, gave the same result:
 | The exact text to write, and "the brief comes before the branch" in both files | missing       | never | $1.02 |
 
 Both wordings were removed again. What an agent must not skip has to be
-something the next step needs, such as an output or an input of the run script.
+something the next step needs, so the run script now does it: `start` prints the
+start message, and `branch` prints the brief of an issue and refuses the branch
+without it. `save` refuses finished work in a run with no recorded branch, so
+that the step cannot be left out either.
 
-**Open**: requirement 3.2 is not met. Either the run script prints the start
-message and asks for the brief, or the requirement accepts the brief in the pull
-request's description.
+A third trial, with the script, showed both, and the brief came before the first
+change to a file ($0.91). The user reads them in the output of the commands, not
+as messages. One limit: nothing forces the agent to record the branch before it
+changes a file; the instructions ask for it.
 
 The same trials tested §2.6 and §2.7: no command would have prompted, apart from
 the two denied on purpose.
@@ -227,6 +231,10 @@ GitHub:
 - **What did not**: the prompts (§2.6) and the skipped messages (§2.8). The run
   on #1384 also looked at the dependency before it set `ai/in-progress`, so the
   label never appeared; the stop left the right labels all the same.
-- **What the gate does not see**: #1391 carries `status/claimed`, and a member
-  had told a contributor "It is yours!". The gate does not look at claims, so
-  the run went on and only mentioned it at the end.
+- **What the gate did not see**: #1391 carries `status/claimed`, and a member
+  had told a contributor "It is yours!". The run went on and only mentioned it
+  at the end. The gate now refuses a claimed issue (requirements 1.2 and 2.3),
+  which a trial on #1391 confirmed ($0.34), and its work will not be published.
+- **What to choose for a run**: most open issues of that project need a city
+  database to prove the result. The sandbox cannot start one, so a run that
+  finds none running writes the change and then stops.

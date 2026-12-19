@@ -118,7 +118,9 @@ it refuses (1.4):
 3. **Issue**: steps 1 and 2 of `github-input.md` give the author, the
    association and the state before any text is read. An untrusted author fails
    the gate: the "user agreed" path does not exist in autonomous mode. Step 4
-   then gives the labels and `linked_prs`.
+   then gives the labels and `linked_prs`. `status/claimed`, a label of the
+   organization, fails it too: an unattended run cannot ask the person who
+   claimed the issue.
 4. **Specification**: `git diff origin/<default> -- <folder>` and `git status`
    show no difference, `tasks.md` has an unchecked box, no document holds an
    open question, and neither `git log -1 <folder name> --` (a local branch, all
@@ -137,10 +139,13 @@ it refuses (1.4):
 
 `pfb-review-local-fix` runs only checks 2, 5 and 8, on the branch it is given.
 
-The gate then says which limit applies and that nothing more will be asked. When
-the session's permission mode can prompt, it also warns that an unlisted command
-would make the run wait, and names the sandboxed recipe
-(`just nono-claude-danger`).
+The script's `start` command then prints the start message: what the run is
+based on, which limit applies, that nothing more will be asked, and that an
+unlisted command makes a session that can prompt wait, with the sandboxed recipe
+(`just nono-claude-danger`). The brief is shown the same way, by the `branch`
+command, which refuses the branch of an issue without it. Both come from the
+script because agents skipped them as messages, whatever the instructions said
+(`findings.md` §2.8).
 
 Comments and edits made after `ai/ready` are read. `background.md` §7.3 proposed
 to ignore them; since the gate only accepts a trusted author and the filter only
@@ -228,16 +233,16 @@ allowed-tools: Bash(python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" *)
 
 Every command also takes `--data "${CLAUDE_PLUGIN_DATA}"`.
 
-| Command                                                   | Phase | Does                                                                              |
-| :-------------------------------------------------------- | :---- | :-------------------------------------------------------------------------------- |
-| `start --skill <s> --source <issue or spec> --base <ref>` | 1     | Creates the run, records the session and the time it started, prints the run's ID |
-| `branch <run> <branch>`                                   | 1     | Records the run's branch                                                          |
-| `save <run> --file <result.json>`                         | 1     | Validates a step's result and stores it                                           |
-| `load <run> <step>`, or `load <step> --branch <b>`        | 1     | Prints the last result of a step if it covers `HEAD`                              |
-| `sensitive --base <ref>`                                  | 1     | Lists the security-sensitive files the branch changes                             |
-| `start … --limit <usd>\|none`                             | 2     | Also checks that the session's transcript and the prices of its model are found   |
-| `cost <run>`                                              | 2     | Prints the cost so far and the limit                                              |
-| `report <run>`                                            | 2     | Prints the run report in Markdown                                                 |
+| Command                                                   | Phase | Does                                                                                                    |
+| :-------------------------------------------------------- | :---- | :------------------------------------------------------------------------------------------------------ |
+| `start --skill <s> --source <issue or spec> --base <ref>` | 1     | Creates the run, records the session and the time it started, prints the run's ID and the start message |
+| `branch <run> <branch> [--brief <file>]`                  | 1     | Records the run's branch and the brief of an issue, which it requires, and prints the brief             |
+| `save <run> --file <result.json>`                         | 1     | Validates a step's result and stores it; refuses finished work in a run with no branch                  |
+| `load <run> <step>`, or `load <step> --branch <b>`        | 1     | Prints the last result of a step if it covers `HEAD`                                                    |
+| `sensitive --base <ref>`                                  | 1     | Lists the security-sensitive files the branch changes                                                   |
+| `start … --limit <usd>\|none`                             | 2     | Also checks that the session's transcript and the prices of its model are found                         |
+| `cost <run>`                                              | 2     | Prints the cost so far and the limit                                                                    |
+| `report <run>`                                            | 2     | Prints the run report in Markdown                                                                       |
 
 Exit codes: 0 fine; 2 wrong use or cannot run; 3 limit passed; 4 too many
 decisions; 5 result missing or not for `HEAD`; 6 sensitive files found.
@@ -387,14 +392,16 @@ suspected vulnerability, and it is never posted as it is.
   "repository": "PeopleForBikes/brokenspoke-analyzer",
   "base": "origin/main",
   "branch": "issues/1385/run-with-verbose",
+  "brief": "**Goal**: …",
   "sessions": ["2f139a26-…"],
   "started_at": "2026-12-18T20:15:00Z",
   "limit_usd": 10
 }
 ```
 
-`branch` is `null` until the branch is recorded, and `limit_usd` is `null` when
-there is no limit, as in phase 1.
+`branch` and `brief` are `null` until the branch is recorded, `brief` stays
+`null` for a specification, and `limit_usd` is `null` when there is no limit, as
+in phase 1.
 
 **`NN-<step>.json`**, one per saved result, numbered in order; `step` is
 `implement`, `review`, `fix` or `verify`:
