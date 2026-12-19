@@ -136,7 +136,7 @@ commands, and records the results.
         match no ask rule except `git push`.
     - _Requirements: 1.8, 3.1, 11.3, 11.4_
 
-- [ ] 6. Document phase 1
+- [x] 6. Document phase 1
   - `SECURITY.md`: add an "Autonomous runs" section with the content listed
     under the design's "Integration", and correct the two passages saying that
     nothing changes before the brief and nothing is posted before approval.

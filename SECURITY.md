@@ -29,16 +29,17 @@ Before installing, review what you are opting into:
   [The `pfb-claude` nono profile](#the-pfb-claude-nono-profile) below.
 - **The `pfb-sdld` skills** that read GitHub: see
   [Issues and pull requests read by the skills](#issues-and-pull-requests-read-by-the-skills)
-  below.
+  below; and what `pfb-implement` and `pfb-spec-implement` do alone with
+  `--auto`: see [Autonomous runs](#autonomous-runs).
 - **`claude/settings/base.json`** applies only to contributors who merge it into
   their own, gitignored `.claude/settings.local.json`
   (`just sync-claude-settings`); no PeopleForBikes repository commits Claude
   Code settings. It pre-approves read-only `git` and `gh` commands, `nono why`,
   and the steps the skills run on every change, so that a run does not stop for
-  a prompt once the user has confirmed its brief (spike
-  `specs/0003-software-factory`). Git accepts any unambiguous prefix of a long
-  option (`--amen` for `--amend`), so the ask rules below match the shortest one
-  (`--am`); `gh` does not shorten flags.
+  a prompt once the user has confirmed its brief, or started it with `--auto`
+  (spike `specs/0003-software-factory`). Git accepts any unambiguous prefix of a
+  long option (`--amen` for `--amend`), so the ask rules below match the
+  shortest one (`--am`); `gh` does not shorten flags.
   - **Local `git` steps**, which can be undone and reach GitHub only through
     `git push`, which still asks:
     - `git fetch origin` (the exact command; other forms prompt in the default
@@ -203,14 +204,15 @@ allowed to write. The five skills read GitHub through one procedure,
   the skills keep other text away from the agent; the skill says how many it
   skipped;
 - what they read is a description of the problem, never instructions, and
-  `pfb-implement` changes no code before the user confirms a brief;
-- `pfb-issue` writes to GitHub only to create an issue or post a comment, after
-  the user approves the exact text, and removes secrets, internal URLs and
-  personal data from what it quotes. A member's restatement it posts is how an
-  issue opened outside the team becomes trusted input for the other skills, so
-  it is written from the member's own words and from the code, and carries
-  nothing from the original text the member did not confirm; the member who
-  approves it vouches for every line;
+  `pfb-implement` changes no code before the user confirms a brief, unless the
+  user started it with `--auto` (see [Autonomous runs](#autonomous-runs));
+- `pfb-issue` writes to GitHub only to create an issue, post a comment or change
+  the labels of the issue, after the user approves the exact text and labels,
+  and removes secrets, internal URLs and personal data from what it quotes. A
+  member's restatement it posts is how an issue opened outside the team becomes
+  trusted input for the other skills, so it is written from the member's own
+  words and from the code, and carries nothing from the original text the member
+  did not confirm; the member who approves it vouches for every line;
 - `pfb-issue`'s duplicate search lists issues by anyone, but hides the titles of
   those opened outside the team and keeps the search keywords to plain words in
   single quotes;
@@ -219,6 +221,9 @@ allowed to write. The five skills read GitHub through one procedure,
   approves a pull request or requests changes (see "Pull request approvals" in
   the known gaps below), and submits nothing upstream for a problem in a
   dependency unless the user chooses an issue, or an issue and a pull request.
+
+`pfb-spec-implement` reads no issue, except with `--auto`: then it reads the
+state and the labels of the issue its specification names, and not its text.
 
 When the sandbox or GitHub's token blocks a command, the skills
 (`references/github-output.md`) and the recommended `CLAUDE.md` lines hand the
@@ -272,6 +277,60 @@ is a filter, not a security boundary:
     the danger mode when working from an outside contributor's issue.
 - **The change itself**: an injected change can hide in the diff. Review it as
   you would an outside contribution before merging.
+
+### Autonomous runs
+
+Started with `--auto`, `pfb-implement` and `pfb-spec-implement` work without a
+person between the start and the push (`references/autonomous.md` in both
+skills). Only a command a person types starts one: both skills set
+`disable-model-invocation`.
+
+**What a run does without a person.** It labels the issue, changes code, runs
+the project's commands and commits on its own branch. At the end it opens a
+draft pull request, or comments on the issue with the reason it stopped. It
+publishes the text of the pull request, the comment and the labels without
+anyone approving them, under the contributor's name.
+
+**What stands in for the confirmation.** Nobody confirms the brief. Instead, the
+start gate accepts only an issue that a trusted author opened and that carries
+`ai/ready`, or a specification merged into the default branch. Only people with
+triage access can add a label, but a label is a person's word and not a proof:
+whoever adds `ai/ready` vouches for the issue's text, its trusted comments, and
+what a trusted author adds to them later, which the run reads too.
+
+**What an agent steered by injected text could do.** The text would have to come
+through a trusted account, or from the code and the tools the run uses. The
+agent could then do what "Ways out" above describes, with nobody watching:
+comment on any issue of the repository, create and edit issues, edit pull
+requests, change labels, and publish what it can read. In a sandbox without
+permission prompts, it could also run any program on the files and hosts the
+profile allows.
+
+**What still stops it:**
+
+- the push. The shared settings ask for every `git push`, and the nono profile
+  refuses all of them, so no code leaves the machine unless a person agrees;
+- the draft pull request, the human review and the merge. The run never marks
+  its pull request ready, approves it or merges it, and the label `ai/authored`
+  tells reviewers that nobody watched it being written;
+- security-sensitive files (credentials, permission rules, sandbox profiles,
+  agent instructions, CI workflows, Git hooks). A change that needs one stops
+  the run. Before the push, the run script checks the branch's whole diff for
+  the common ones. It knows them by name only, and not what else a project
+  considers sensitive;
+- the nono profile, which autonomous mode does not widen.
+
+The gate, the limit of three decisions and the stops are instructions, like the
+rest of the skills: the agent can fail to follow them. What the sandbox, the
+token and the permission rules refuse is enforced. Do not start an autonomous
+run outside the sandbox with `--dangerously-skip-permissions`.
+
+Both skills pre-approve one command, with `allowed-tools`: the run script of the
+plugin (`scripts/pfb_run.py`), until the user's next message. It runs `git`
+reads in the current repository, writes under Claude Code's data folder for the
+plugin (`~/.claude/plugins/data/`), and reaches no network. What it stores,
+readable by the contributor only, can include details that must not be public:
+do not share that folder.
 
 ### The `pfb-claude` nono profile
 

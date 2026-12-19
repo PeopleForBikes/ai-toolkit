@@ -9,12 +9,21 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `pfb-implement` and `pfb-spec-implement` work alone with `--auto`, up to a
+  draft pull request or a stop that calls a person.
+- Skills apply the `ai/*` and `review/agent` labels.
+
 ### Fixed
 
 - `pfb-review` posts its summary comment without `--repo`, which prompted.
+- `pfb-issue` posts a restatement without `--repo`, which prompted.
 
 ### Changed
 
+- Shared settings allow `gh issue comment` in the current repository; sync them
+  again with `force`.
 - `just fmt-md` runs Prettier 3.10.3, and `just ci` checks the formatting.
 - Skills hand a blocked `git fetch origin` over only when the base branch is
   behind.

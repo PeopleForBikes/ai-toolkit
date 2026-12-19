@@ -69,6 +69,7 @@ Examples:
 /pfb-spec-implement specs/0006-version-flag
 /pfb-implement https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
 /pfb-implement make the --city option case-insensitive
+/pfb-implement --auto https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
 /pfb-issue the export fails when a city name contains an apostrophe
 /pfb-issue https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
 /pfb-review https://github.com/PeopleForBikes/brokenspoke-analyzer/pull/1359
@@ -138,7 +139,8 @@ default branch, or stacked; draft pull requests whose body, read from a Markdown
 file, opens with a short paragraph stating the intent and that close the issues
 they resolve with a closing keyword (`Closes #N`), followed by
 `/pfb-review <number>`, which they hand you to run in a new session; a milestone
-on each issue when one fits; prose in each body wrapped at 80 columns.
+on each issue when one fits; prose in each body wrapped at 80 columns; and the
+[labels](#labels) that say how an agent took part.
 
 `pfb-spike` and `pfb-spec-new` also accept an issue or pull request URL. All
 five read GitHub the same way: they check who wrote the issue or pull request
@@ -158,6 +160,80 @@ inferred from the branch, the review stops and lists the candidates. The report
 comes back to the main session when the subagent finishes. Other agents, such as
 Copilot, may ignore these frontmatter fields and run the review inline; start a
 new session before reviewing there.
+
+### Autonomous runs
+
+`pfb-implement` and `pfb-spec-implement` ask and wait by default. Started with
+`--auto`, they go from one command to a draft pull request on their own, or stop
+and call a person:
+
+```console
+/pfb-implement --auto https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
+/pfb-spec-implement --auto specs/0006-version-flag
+```
+
+Text after the issue or the folder is your own instruction to the run: it can
+settle a gap, or name a pull request to stack on.
+
+**Before anything else, a start gate** checks that the run may start, and
+refuses with every reason when it may not. An issue must be open, in the
+checkout's repository, opened by an owner, a member or a collaborator, labeled
+`ai/ready`, without another `ai/*` state (`ai/authored`, `ai/in-progress`,
+`ai/needs-human`, `ai/needs-spec`) and without a linked pull request. A
+specification must be on the default branch, unchanged in the checkout, with an
+unchecked task, no open question, and no branch or pull request yet. The
+checkout must have no uncommitted change, and its base must be up to date.
+
+**During the run**, the skill does the same work as in an interactive run, with
+the same tests and the same quality command. It makes at most three decisions
+alone, which the pull request lists, and never one about security, a public
+interface, the meaning of data or scores, or anything irreversible. When it
+meets one of these, a request that turns out too large, a security-sensitive
+file or a quality command it cannot get to pass, it stops: it comments on the
+issue with the reason and the question to answer, changes its labels, pushes
+nothing and leaves its work in your checkout.
+
+**At the end**, it tries to push once and opens a draft labeled `ai/authored`.
+The sandbox refuses every push, so there the run ends with one block of commands
+for you to run in a terminal outside it: the push, the pull request and the
+label to remove. Then review it with `/pfb-review`, as any other.
+
+To leave a run unattended:
+
+1. Synchronize the [shared settings](#claude-code-settings) again with
+   `just sync-claude-settings <project> force`, which also drops your own
+   entries. Settings synchronized before keep asking for `gh issue comment`,
+   which a run that stops needs.
+2. Start Claude Code in the sandbox without permission prompts, from the
+   project. Otherwise the run waits at each command no rule allows, such as the
+   project's quality command:
+
+   ```console
+   nono run --allow-cwd --profile pfb-claude -- claude --dangerously-skip-permissions
+   ```
+
+   In this repository, that is `just nono-claude-danger`.
+
+Autonomous mode needs Claude Code, the plugin and Python 3.10 or later. Read
+[what a run does without a person](SECURITY.md#autonomous-runs) first. Nothing
+limits what a run costs yet.
+
+### Labels
+
+The skills label the issues and pull requests they work on, when the repository
+has these labels. They never create one, and never touch `review/human`, which
+says that a person read every line.
+
+| Label            | Set when                                                                      |
+| :--------------- | :---------------------------------------------------------------------------- |
+| `ai/ready`       | `pfb-issue` finds the issue ready, and you approve                            |
+| `ai/needs-spec`  | The issue needs a spike or a specification first                              |
+| `ai/in-progress` | Work starts on the issue; removed when its pull request opens or the run ends |
+| `ai/needs-human` | An autonomous run stopped; the reason is in a comment                         |
+| `ai/assisted`    | A person approved the text, the brief or the specification                    |
+| `ai/authored`    | An autonomous run opened the pull request                                     |
+| `ai/assumptions` | The pull request lists decisions the run made alone, for you to check         |
+| `review/agent`   | `pfb-review` left nothing to fix, and you approve                             |
 
 ### Conventions the skills rely on
 
@@ -571,6 +647,7 @@ ai-toolkit/
 ├── .github/workflows/ci.yaml         # runs `just ci`
 ├── plugins/pfb-sdld/
 │   ├── .claude-plugin/plugin.json
+│   ├── scripts/pfb_run.py            # record of the autonomous runs
 │   └── skills/
 │       ├── pfb-spike/                # SKILL.md + assets/spike-template.md
 │       ├── pfb-spec-new/             # SKILL.md + assets/ (spec templates)
