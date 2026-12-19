@@ -89,7 +89,7 @@ commands, and records the results.
         request with `--label ai/assisted`, then remove `ai/in-progress` (Step
         7).
     - _Requirements: 7.1, 7.4, 8.6, 8.9, 8.10, 12.2_
-  - [ ] 4.4 In `plugins/pfb-sdld/skills/pfb-spec-implement/SKILL.md`, when the
+  - [x] 4.4 In `plugins/pfb-sdld/skills/pfb-spec-implement/SKILL.md`, when the
         specification names its issue, tell the user and set `ai/in-progress` at
         the first task, remove `ai/needs-spec`, create the pull request with
         `--label ai/assisted`, then remove `ai/in-progress`.

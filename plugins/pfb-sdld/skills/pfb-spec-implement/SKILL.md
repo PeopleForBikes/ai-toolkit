@@ -87,6 +87,17 @@ branch adds to it.
   ask the user what to do with them before switching: they would follow you onto
   the new branch.
 
+## Label the issue
+
+When the specification names the issue it comes from (usually in the
+introduction of `requirements.md`), and that issue is in the current repository,
+label it as you start the first task, so that nobody else starts on it. Tell the
+user first, then follow rule 9 of `references/github-output.md`:
+`gh issue edit <number> --add-label ai/in-progress --remove-label ai/needs-spec`.
+If the specification names several issues and does not say which one it
+implements, ask the user. If the run ends without a pull request, because the
+user stops the work, remove `ai/in-progress`.
+
 ## Execution loop
 
 For each task in `tasks.md`, in order:
@@ -166,11 +177,14 @@ infeasible:
   closing each issue the feature resolves with a closing keyword (`Closes #123`;
   `Part of #123` for one it only partly resolves), and show it. Then create the
   pull request as a draft, with every value filled in:
-  `gh pr create --draft --base <base> --head <branch>`, with `--title "<title>"`
-  and `--body-file <path>`, where `<base>` is the branch you based the feature
-  on, without the remote (`main` for `origin/main`, or the base pull request's
-  branch for a stacked feature), and `<path>` is the description file's absolute
-  path. Give the user `/pfb-review <pull request URL>` to run in a new session.
+  `gh pr create --draft --base <base> --head <branch> --label ai/assisted`, with
+  `--title "<title>"` and `--body-file <path>`, where `<base>` is the branch you
+  based the feature on, without the remote (`main` for `origin/main`, or the
+  base pull request's branch for a stacked feature), and `<path>` is the
+  description file's absolute path. Remove `ai/in-progress` from the
+  specification's issue, if you labeled it:
+  `gh issue edit <number> --remove-label ai/in-progress`. Give the user
+  `/pfb-review <pull request URL>` to run in a new session.
 - Tell the user that the last step, once the reviewer approves and before
   merging, is `/pfb-learning <spec folder>`: it goes through `findings.md` and
   proposes which entries to keep as learnings.
