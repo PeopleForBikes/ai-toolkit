@@ -147,7 +147,7 @@ commands, and records the results.
     line per change under `Unreleased`.
   - _Requirements: 11.5, 11.6, 12.1_
 
-- [ ] 7. Checkpoint - Phase 1
+- [x] 7. Checkpoint - Phase 1
   - Run `just fmt-md`, then `just ci`.
   - Check that `git diff origin/main -- nono/` is empty.
 
