@@ -15,9 +15,11 @@ Usage::
     python3 -I pfb_run.py save RUN --file RESULT.json --data DIR
     python3 -I pfb_run.py load RUN STEP --data DIR
     python3 -I pfb_run.py load STEP --branch BRANCH --data DIR
+    python3 -I pfb_run.py sensitive --base REF --data DIR
 
 Exit codes: 0 fine; 2 wrong use, or the script cannot run; 4 too many decisions
-in the run; 5 the result is missing, or is not for the current commit.
+in the run; 5 the result is missing, or is not for the current commit; 6 the
+branch changes security-sensitive files.
 """
 
 from __future__ import annotations
@@ -41,6 +43,7 @@ EXIT_OK = 0
 EXIT_USAGE = 2
 EXIT_DECISIONS = 4
 EXIT_RESULT = 5
+EXIT_SENSITIVE = 6
 
 SKILLS = ("pfb-implement", "pfb-spec-implement")
 STEPS = ("implement", "review", "fix", "verify")
@@ -58,6 +61,29 @@ STOP_REASONS = (
     "no-result",
 )
 LEVELS = ("low", "medium", "high")
+
+# The files that hold or control credentials, permissions, agent instructions, CI
+# or Git hooks in most repositories. A path is sensitive when one of these names
+# is a folder in it or its last part, at any depth and whatever the case: macOS
+# and Windows open claude.md as CLAUDE.md.
+SENSITIVE_NAMES = (
+    ".claude",
+    "CLAUDE.md",
+    "AGENTS.md",
+    "SKILL.md",
+    "skills",
+    "agents",
+    "claude/settings",
+    "nono",
+    ".github/workflows",
+    ".github/actions",
+    ".husky",
+    ".githooks",
+    "lefthook.yml",
+    ".pre-commit-config.yaml",
+    ".env",
+    "secrets",
+)
 
 RUN_ID = re.compile(r"\d{8}-\d{6}-[0-9a-f]{4}")
 ISSUE = re.compile(r"#?([1-9][0-9]*)")
@@ -412,6 +438,36 @@ def count_decisions(results: Sequence[dict[str, Any]]) -> int:
     return len(questions)
 
 
+def is_sensitive(path: str) -> bool:
+    """
+    Tell whether a path is one of the common security-sensitive files.
+
+    Parameters
+    ----------
+    path : str
+        A path from the repository's root, as git prints it.
+
+    Returns
+    -------
+    bool
+        True for a path that only a person may change.
+
+    Examples
+    --------
+    >>> is_sensitive("packages/lib/CLAUDE.md")
+    True
+    >>> is_sensitive("config/.env.production")
+    True
+    >>> is_sensitive("src/agents.py")
+    False
+    """
+    # Slashes on both sides, so that a name only matches whole parts of a path.
+    folded = f"/{path}/".casefold()
+    if any(f"/{name}/".casefold() in folded for name in SENSITIVE_NAMES):
+        return True
+    return any(part.startswith(".env.") for part in folded.split("/"))
+
+
 def read_record(path: Path) -> dict[str, Any]:
     """Read a JSON file this script wrote, and refuse a schema it does not know."""
     try:
@@ -590,6 +646,21 @@ def load(store: Store, options: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def sensitive(store: Store, options: argparse.Namespace) -> int:
+    """List the security-sensitive files the branch changes since its base."""
+    base = resolve_commit(options.base)
+    # A rename is a deletion and an addition, so that both paths are checked,
+    # and the user's own git configuration must not shorten the list.
+    changed = git(
+        *("diff", "--name-only", "-z", "--no-renames", "--no-relative"),
+        *("--ignore-submodules=none", f"{base}...HEAD"),
+    )
+    found = [path for path in changed.split("\0") if path and is_sensitive(path)]
+    for path in found:
+        print(path)
+    return EXIT_SENSITIVE if found else EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Describe the commands and their arguments."""
     common = argparse.ArgumentParser(add_help=False)
@@ -620,6 +691,12 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("step", choices=STEPS)
     command.add_argument("--branch", help="look in the runs of this branch instead")
     command.set_defaults(action=load)
+
+    command = commands.add_parser(
+        "sensitive", parents=[common], help="list the security-sensitive files changed"
+    )
+    command.add_argument("--base", required=True, help="the ref the branch starts from")
+    command.set_defaults(action=sensitive)
     return parser
 
 

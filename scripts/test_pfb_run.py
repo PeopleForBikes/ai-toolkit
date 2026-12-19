@@ -607,6 +607,112 @@ class LoadTest(RunScriptTestCase):
         self.assert_exit(self.run_script("load", run, "implement"), 2, "schema")
 
 
+class SensitiveTest(RunScriptTestCase):
+    """The branch's whole diff is checked, not what the agent says it changed."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.commit({"skills/a/notes.md": "a\n", "src/cities.py": "x = 1\n"})
+        self.git("switch", "--quiet", "-c", "city-case")
+
+    def assert_sensitive(self, *paths: str) -> None:
+        """Check which files the script lists for the branch."""
+        done = self.run_script("sensitive", "--base", "main")
+        self.assert_exit(done, 6 if paths else 0)
+        self.assertEqual(sorted(done.stdout.splitlines()), sorted(paths))
+
+    def test_every_pattern(self) -> None:
+        paths = [
+            ".claude/settings.json",
+            "CLAUDE.md",
+            "AGENTS.md",
+            "SKILL.md",
+            "plugins/demo/skills/one/references/rules.md",
+            "plugins/demo/agents/reviewer.md",
+            "claude/settings/base.json",
+            "nono/profiles/demo.json",
+            ".github/workflows/ci.yaml",
+            ".github/actions/setup/action.yml",
+            ".husky/pre-commit",
+            ".githooks/pre-push",
+            "lefthook.yml",
+            ".pre-commit-config.yaml",
+            ".env",
+            ".env.example",
+            "secrets/key.pem",
+        ]
+        for path in paths:
+            for place in (path, f"packages/lib/{path}"):
+                with self.subTest(path=place):
+                    self.assertTrue(pfb_run.is_sensitive(place))
+        for path in (
+            "src/cities.py",
+            "src/agents.py",
+            "docs/skills.md",
+            "src/secrets_test.py",
+            ".github/labels.yml",
+            "environment.yml",
+            "claude/README.md",
+            "docs/CLAUDE.md.txt",
+            ".envrc",
+        ):
+            with self.subTest(path=path):
+                self.assertFalse(pfb_run.is_sensitive(path))
+
+    def test_another_case(self) -> None:
+        self.assertTrue(pfb_run.is_sensitive("docs/claude.md"))
+        self.assertTrue(pfb_run.is_sensitive(".GitHub/Workflows/ci.yaml"))
+
+    def test_branch_that_touches_none(self) -> None:
+        self.assert_sensitive()
+        self.commit({"src/cities.py": "x = 2\n", "tests/test_cities.py": "\n"})
+        self.assert_sensitive()
+
+    def test_nested_instructions(self) -> None:
+        self.commit({"packages/lib/CLAUDE.md": "a\n", "src/cities.py": "x = 2\n"})
+        self.assert_sensitive("packages/lib/CLAUDE.md")
+
+    def test_every_commit_of_the_branch(self) -> None:
+        self.commit({".github/workflows/ci.yaml": "on: push\n"})
+        self.commit({"src/cities.py": "x = 2\n"})
+        self.assert_sensitive(".github/workflows/ci.yaml")
+
+    def test_renamed_file(self) -> None:
+        """Moving a file out of a sensitive folder changes that folder."""
+        (self.repository / "docs").mkdir()
+        self.git("mv", "skills/a/notes.md", "docs/notes.md")
+        self.git("commit", "--quiet", "-m", "Move")
+        self.git("config", "diff.renames", "true")
+        self.assert_sensitive("skills/a/notes.md")
+
+    def test_deleted_file(self) -> None:
+        self.git("rm", "--quiet", "skills/a/notes.md")
+        self.git("commit", "--quiet", "-m", "Delete")
+        self.assert_sensitive("skills/a/notes.md")
+
+    def test_unusual_name(self) -> None:
+        self.commit({"skills/é t.md": "a\n"})
+        self.assert_sensitive("skills/é t.md")
+
+    def test_from_a_subfolder(self) -> None:
+        """The whole branch counts, even with diff.relative set."""
+        self.commit({"CLAUDE.md": "a\n"})
+        self.git("config", "diff.relative", "true")
+        self.repository = self.repository / "src"
+        self.assert_sensitive("CLAUDE.md")
+
+    def test_what_the_base_gained_since(self) -> None:
+        self.git("switch", "--quiet", "main")
+        self.commit({"CLAUDE.md": "a\n"})
+        self.git("switch", "--quiet", "city-case")
+        self.commit({"src/cities.py": "x = 2\n"})
+        self.assert_sensitive()
+
+    def test_unknown_base(self) -> None:
+        done = self.run_script("sensitive", "--base", "origin/missing")
+        self.assert_exit(done, 2)
+
+
 class OldPythonTest(unittest.TestCase):
     """An older Python, such as macOS's 3.9, gets a message and not a traceback."""
 

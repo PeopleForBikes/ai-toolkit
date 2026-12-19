@@ -35,7 +35,7 @@ commands, and records the results.
     on.
   - _Requirements: 6.2, 6.3, 11.4, 11.5, 20.4_
 
-- [ ] 2. Write the run script
+- [x] 2. Write the run script
   - [x] 2.1 Create `plugins/pfb-sdld/scripts/pfb_run.py` with the commands
         `start` and `branch`, `run.json` (schema 1) under the folder given by
         `--data`, the exit codes of design §6, and a clear refusal below Python
@@ -49,7 +49,7 @@ commands, and records the results.
         5). Test each valid form, each missing or wrong field, the fourth
         decision spread over two steps, and an outdated commit.
     - _Requirements: 4.1, 4.3, 20.1, 20.3, 20.5_
-  - [ ] 2.3 Add `sensitive`: list the files of design §3 that the branch changes
+  - [x] 2.3 Add `sensitive`: list the files of design §3 that the branch changes
         compared with its base, renames and deletions included (exit 6). Test
         each pattern, a renamed file, a nested `CLAUDE.md`, and a branch that
         touches none.
