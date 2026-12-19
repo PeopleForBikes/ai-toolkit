@@ -334,6 +334,7 @@ PLACEHOLDERS = {
     "<base branch>": "main",
     "<base>": "main",
     "<branch>": "issues/12/city-case",
+    "<commit>": "7cc4c52",
     "<default branch>": "main",
     "<default>": "main",
     "<folder name>": "0004-speed-limits",
@@ -407,6 +408,15 @@ class AutonomousModeTest(unittest.TestCase):
                 if decision == "ask":
                     asking.add(command)
         self.assertEqual(asking, {"git push -u origin issues/12/city-case"})
+
+    def test_the_commands_to_avoid_do_prompt(self) -> None:
+        """Real runs waited on `git merge-base`, which only reads."""
+        working = self.reference.split("## 2. Work without waiting")[1].split("\n## ")[0]
+        for name in ("merge-base", "merge", "reset", "restore", "checkout"):
+            with self.subTest(name=name):
+                self.assertIn(f"`git {name}`", working)
+                command = f"git {name} origin/main"
+                self.assertEqual(decide(self.permissions, command), "ask")
 
     def test_labels_of_an_autonomous_pull_request(self) -> None:
         creating = [

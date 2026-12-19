@@ -5,9 +5,10 @@ looks like a bug unless you know it is deliberate, traps in the libraries and
 tools, and what worked. Each entry says what the rule is, how it was caught, and
 what it cost.
 
-Status: complete for tasks 1 to 7 (`just ci` passes, 123 tests). Task 8, the
-real runs of phase 1 with a person, is left; keep this file current as the code
-changes.
+Status: complete for tasks 1 to 7 (`just ci` passes, 124 tests). Task 8, the
+real runs of phase 1 with a person, is in progress (§3.4): a run that ends with
+a draft pull request and a specification implemented in this mode are left, and
+§2.8 is open. Keep this file current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -113,6 +114,66 @@ how the README says to leave a run unattended.
 of this repository and read its copies of the files instead, so they tested the
 right text.
 
+### 2.6 An ask rule for `git merge` also catches `git merge-base`
+
+`Bash(git merge*)` in `claude/settings/base.json` matches `git merge-base`,
+which only reads. Ask rules prompt even in a session that skips permission
+prompts, so two of the five real runs (§3.4) waited for a person in the middle
+of the unattended part or of the start gate, for a command no instruction
+mentions. The test of §3.1 cannot see this: it checks the commands the
+instructions give, not those an agent makes up.
+
+`references/autonomous.md` §2 now names the commands to avoid and gives
+`git log --oneline -1 <base>..<commit>` instead, which prints nothing when the
+base holds the commit. The rule itself is unchanged, since narrowing it would
+widen a permission.
+
+### 2.7 Variables, loops and subshells turn reads into prompts
+
+An interactive run asked three times for commands that only read, because of how
+they were written:
+
+| Command                                                        | Rule                 |
+| :------------------------------------------------------------- | :------------------- |
+| `gh api repos/…/issues/$n` in a `for` loop                     | `Bash(gh api *$*)`   |
+| `git diff --stat origin/main...origin/$B`                      | `Bash(git diff *$*)` |
+| `gh pr view …`, then a subshell that reads the names in `.env` | `Bash(gh *.env*)`    |
+
+In the third, the `gh` command itself does not mention `.env`. Claude Code seems
+to match a rule against the whole text when it cannot split it (here, a
+subshell), and against each part when it can: a run that joined `gh api …` and
+`echo "---"` with `;` did not prompt, though the whole text matches
+`Bash(gh api *"-*)`. This is deduced from the transcripts, not documented.
+
+`autonomous.md` §2 asks for commands written in full and kept apart. The
+interactive skills are unchanged: a person is there to answer, and the rules did
+their job on the third command.
+
+### 2.8 An agent skips a message that nothing depends on
+
+None of the three real runs that passed the gate said so, with the base, the
+missing cost limit and the advice on prompts. The one that wrote code never
+showed its brief, which requirement 3.2 asks for: the brief went straight into
+the saved result and the pull request's description.
+
+**Rewording does not fix it.** Two headless trials on #1381, in a scratch clone
+with every command that writes on GitHub denied, gave the same result:
+
+| Wording tried                                                                  | Start message | Brief |  Cost |
+| :----------------------------------------------------------------------------- | :------------ | :---- | ----: |
+| Each message has its place in the order of the work                            | missing       | never | $1.41 |
+| The exact text to write, and "the brief comes before the branch" in both files | missing       | never | $1.02 |
+
+Both wordings were removed again. What an agent must not skip has to be
+something the next step needs, such as an output or an input of the run script.
+
+**Open**: requirement 3.2 is not met. Either the run script prints the start
+message and asks for the brief, or the requirement accepts the brief in the pull
+request's description.
+
+The same trials tested §2.6 and §2.7: no command would have prompted, apart from
+the two denied on purpose.
+
 ## 3. Method — what actually worked
 
 ### 3.1 Run the commands of the instructions through the permission matcher
@@ -143,3 +204,29 @@ and changed nothing (2026-12-19, Claude Code 2.1.353):
 
 This does not replace task 8: no run went past the gate, so the labels, the stop
 comment, the decisions and the publication have not been tried for real.
+
+### 3.4 The real runs of phase 1
+
+Five sessions in PeopleForBikes/brokenspoke-analyzer (2026-12-19), started by a
+member with `claude --plugin-dir`, read back from their transcripts and from
+GitHub:
+
+| Started on                         | Ended                                                                                                             | Prompts            |
+| :--------------------------------- | :---------------------------------------------------------------------------------------------------------------- | :----------------- |
+| #1384, `--auto`                    | Stopped, `dependency`: the fix needs #1382, not merged. Comment posted, `ai/ready` replaced with `ai/needs-human` | none               |
+| #1383, `--auto`                    | Stopped, `size`: four members and a public option. Comment with the questions to settle, `ai/needs-spec`          | `git merge-base`   |
+| #1391, `--auto`                    | Refused first, without `ai/ready`; then implemented and committed in 3 minutes, no decision, `just ci` passed     | `git push`, wanted |
+| `specs/0001-cache-warmer-s3`, auto | Refused: the code is on `main`, though no task is ticked. Nothing written                                         | `git merge-base`   |
+| #1381, interactive                 | Brief shown, which announces the label `ai/in-progress`; nothing written before it is confirmed                   | three, see §2.7    |
+
+- **What worked**: the gate, the choice between stopping and going on, the stop
+  comments, the labels, the saved results, and the block of commands at the end.
+  The sandbox refused the push over SSH after the user approved it, as expected,
+  and the run handed over the push, the draft pull request and the removal of
+  the label.
+- **What did not**: the prompts (§2.6) and the skipped messages (§2.8). The run
+  on #1384 also looked at the dependency before it set `ai/in-progress`, so the
+  label never appeared; the stop left the right labels all the same.
+- **What the gate does not see**: #1391 carries `status/claimed`, and a member
+  had told a contributor "It is yours!". The gate does not look at claims, so
+  the run went on and only mentioned it at the end.
