@@ -64,21 +64,30 @@ Before installing, review what you are opting into:
       reflog keeps the commits a rebase replaces;
     - `git mv` (it asks for `-f` and `--force`, which overwrite a file).
   - **GitHub writes in the current repository**: `gh issue create`,
-    `gh issue edit`, `gh pr comment`, `gh pr edit`, and `gh pr create` of a
-    draft, written `gh pr create --draft …` as the skills do (it asks when
-    another flag comes first, and for `--draft=` with any value, so a pull
-    request that is not a draft prompts even with
+    `gh issue edit`, `gh issue comment`, `gh pr comment`, `gh pr edit`, and
+    `gh pr create` of a draft, written `gh pr create --draft …` as the skills do
+    (it asks when another flag comes first, and for `--draft=` with any value,
+    so a pull request that is not a draft prompts even with
     `--dangerously-skip-permissions`). Each asks when it names another
-    repository (`--repo`, `-R`, or any URL for `gh issue edit`, `gh pr edit` and
-    `gh pr comment`, since `gh` accepts a port or an uppercase host),
-    `gh pr create`, `gh issue create` and `gh pr comment` ask for the one-letter
-    switches `gh` bundles with the next flag (`-d`, `-e`, `-f` and `-w` before
-    `-R other/repo`), and `gh pr comment` asks for `--delete-last` and
-    `--edit-last`, which delete or rewrite a published comment. Any `gh` command
+    repository (`--repo`, `-R`, or any URL for `gh issue edit`, `gh pr edit`,
+    `gh issue comment` and `gh pr comment`, since `gh` accepts a port or an
+    uppercase host), `gh pr create`, `gh issue create`, `gh issue comment` and
+    `gh pr comment` ask for the one-letter switches `gh` bundles with the next
+    flag (`-d`, `-e`, `-f` and `-w` before `-R other/repo`), and
+    `gh issue comment` and `gh pr comment` ask for `--delete-last` and
+    `--edit-last`, which delete or rewrite a published comment.
+    `gh issue comment` also asks for `--editor` and `--web`. Any `gh` command
     that names `.env` or `secrets/` asks, since `gh` reads the files given to
     `--body-file`, `--attach` or `--template` itself, past the `Read` deny
     rules. They let the agent publish text without a prompt: see "Ways out"
     below.
+    - `gh issue comment` is allowed because an autonomous run that must stop
+      says why on its issue, when nobody may be there to answer a prompt
+      (`specs/0003-software-factory`). An agent steered by injected text could
+      use it to comment on any issue of the current repository, under the
+      contributor's name, with anything it can read. When the contributor is a
+      member, the other skills then read that comment as trusted text: delete any
+      comment from your account that you did not expect.
   - **`gh api` reads** of `repos/…` paths, such as the author check below, the
     milestones and the inline review comments. Any `gh api` that writes asks:
     `-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input` (the last
@@ -92,27 +101,27 @@ Before installing, review what you are opting into:
   It asks before the commands it lists that change a repository or GitHub in
   ways that are hard to undo or that the skills do not need (such as
   `git checkout`, which also discards changes to files, `git restore`,
-  `git push`, `git reset`, `gh issue comment`, `gh pr review` or `gh pr merge`),
-  and before `git difftool` and `git diff`, `git log` or `git show` with
-  `--output`, which run a program or write a file, and `git diff --no-index`,
-  which prints any file. Git also switches to that mode by itself when a path
-  points outside the working tree, so `git diff` asks for an absolute path, a
-  path in the home directory, a path with a `..` segment or a variable
-  (`$HOME`), written plainly or in quotes. It denies reading `.env.*` files
-  anywhere on the filesystem (`//**/.env.*`, such as `.env.local` or
-  `.env.production`, also in a parent folder when Claude starts in a subfolder)
-  and `secrets/` folders anywhere, and running `curl`, `wget` and `sudo`. It
-  allows reading `.env`, which agents need to find the development database:
-  keep only local development settings in it, never secrets, if you use these
-  rules. An ask rule prompts even when another settings file allows the same
-  command, which also covers the broader `Bash(git diff*)` rule (it matched
-  `git difftool`) that settings synced before keep, since syncing only adds by
-  default. For the same reason, settings synced before keep asking for the
-  commands above (`Bash(git commit*)`, `Bash(gh pr create*)`, …) until the
-  contributor overwrites them with `just sync-claude-settings <project> force`,
-  which also drops their own entries. It does not register the `pfb-plugins`
-  marketplace or enable the `pfb-sdld` plugin: the settings, the plugin and the
-  nono profile are independent.
+  `git push`, `git reset`, `gh pr review` or `gh pr merge`), and before
+  `git difftool` and `git diff`, `git log` or `git show` with `--output`, which
+  run a program or write a file, and `git diff --no-index`, which prints any
+  file. Git also switches to that mode by itself when a path points outside the
+  working tree, so `git diff` asks for an absolute path, a path in the home
+  directory, a path with a `..` segment or a variable (`$HOME`), written plainly
+  or in quotes. It denies reading `.env.*` files anywhere on the filesystem
+  (`//**/.env.*`, such as `.env.local` or `.env.production`, also in a parent
+  folder when Claude starts in a subfolder) and `secrets/` folders anywhere, and
+  running `curl`, `wget` and `sudo`. It allows reading `.env`, which agents need
+  to find the development database: keep only local development settings in it,
+  never secrets, if you use these rules. An ask rule prompts even when another
+  settings file allows the same command, which also covers the broader
+  `Bash(git diff*)` rule (it matched `git difftool`) that settings synced before
+  keep, since syncing only adds by default. For the same reason, settings synced
+  before keep asking for the commands above (`Bash(git commit*)`,
+  `Bash(gh issue comment*)`, …) until the contributor overwrites them with
+  `just sync-claude-settings <project> force`, which also drops their own
+  entries. It does not register the `pfb-plugins` marketplace or enable the
+  `pfb-sdld` plugin: the settings, the plugin and the nono profile are
+  independent.
   - **With `--dangerously-skip-permissions`** (`just nono-claude-danger`), the
     synced deny rules still block and ask rules still prompt (a run that cannot
     prompt, such as `claude -p`, refuses the command); a contributor who did not
@@ -235,17 +244,17 @@ is a filter, not a security boundary:
   copies from elsewhere, passes the filter.
 - **Ways out**: the agent's token can create issues, pull requests, comments and
   reviews. With the shared settings, `gh issue create`, `gh issue edit`,
-  `gh pr comment`, `gh pr edit` and `gh pr create` of a draft run without a
-  prompt in the current repository, in both permission modes, and so do the
-  reads that feed them (local files, `gh api`, `gh issue view -R`,
-  `gh pr view -R`): an injected agent can publish, under the contributor's name,
-  anything it can read, from the working tree or from any repository the token
-  reaches. Two conventions keep that to public data: the agent token reaches
-  only public repositories (the member token's selected repositories are the
-  public ones a member works on, and the classic token has `public_repo` only,
-  see [README.md](README.md#the-agents-github-token)), and `.env` holds only
-  local development settings, never secrets. `pfb-issue`'s approval of the exact
-  text is an instruction, not a prompt.
+  `gh issue comment`, `gh pr comment`, `gh pr edit` and `gh pr create` of a
+  draft run without a prompt in the current repository, in both permission
+  modes, and so do the reads that feed them (local files, `gh api`,
+  `gh issue view -R`, `gh pr view -R`): an injected agent can publish, under the
+  contributor's name, anything it can read, from the working tree or from any
+  repository the token reaches. Two conventions keep that to public data: the
+  agent token reaches only public repositories (the member token's selected
+  repositories are the public ones a member works on, and the classic token has
+  `public_repo` only, see [README.md](README.md#the-agents-github-token)), and
+  `.env` holds only local development settings, never secrets. `pfb-issue`'s
+  approval of the exact text is an instruction, not a prompt.
   - **The current repository may not be yours**: without `--repo`, `gh` writes
     to the repository `gh repo set-default` names, otherwise to the `upstream`
     remote before `origin`, so in a fork's clone the allowed commands post to
@@ -253,15 +262,14 @@ is a filter, not a security boundary:
     before their first write and ask the user when they differ
     (`references/github-output.md`, rule 8); run
     `gh repo set-default <owner>/<repo>` in any clone with more than one GitHub
-    remote. `gh issue comment`, `gh pr review`, `gh api` with a method, a field
-    or GraphQL, and the allowed commands aimed at another repository, are ask
-    rules, so they prompt even with `--dangerously-skip-permissions` (the same
-    program started another way is not matched). Other commands that write, such
-    as `gh label create`, `gh repo edit` or `gh release upload`, are not listed:
-    they prompt in the default mode and run without asking in the danger mode.
-    The allowed hosts, such as package registries, also receive URLs the agent
-    chooses. Do not use the danger mode when working from an outside
-    contributor's issue.
+    remote. `gh pr review`, `gh api` with a method, a field or GraphQL, and the
+    allowed commands aimed at another repository, are ask rules, so they prompt
+    even with `--dangerously-skip-permissions` (the same program started another
+    way is not matched). Other commands that write, such as `gh label create`,
+    `gh repo edit` or `gh release upload`, are not listed: they prompt in the
+    default mode and run without asking in the danger mode. The allowed hosts,
+    such as package registries, also receive URLs the agent chooses. Do not use
+    the danger mode when working from an outside contributor's issue.
 - **The change itself**: an injected change can hide in the diff. Review it as
   you would an outside contribution before merging.
 

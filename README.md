@@ -339,7 +339,7 @@ them, and external contributors are not bound by our choices. The rules are:
   included), `nono why`, and the steps the skills run on every change:
   `git fetch origin`, `git add`, `git switch`, `git commit`, `git rebase`,
   `git mv`, and in the current repository `gh issue create`, `gh issue edit`,
-  `gh pr comment`, `gh pr edit` and `gh pr create --draft`;
+  `gh issue comment`, `gh pr comment`, `gh pr edit` and `gh pr create --draft`;
 - **ask**: the risky forms of those commands (`git switch -f`,
   `git commit --amend`, `git rebase --exec`, `gh api` that writes, a `gh`
   command aimed at another repository, …), anything else that changes a

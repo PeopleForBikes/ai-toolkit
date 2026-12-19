@@ -55,7 +55,7 @@ commands, and records the results.
         touches none.
     - _Requirements: 5.1_
 
-- [ ] 3. Allow issue comments in the shared settings
+- [x] 3. Allow issue comments in the shared settings
   - In `claude/settings/base.json`, remove `Bash(gh issue comment*)` from the
     ask list, add `Bash(gh issue comment *)` to the allow list, and add the ask
     rules of design §12 in the forms `gh pr comment` uses.
