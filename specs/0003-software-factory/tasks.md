@@ -78,7 +78,7 @@ commands, and records the results.
         `pfb-review/` and `pfb-spec-implement/`. Test the rule's main statements
         in `scripts/test_skill_references.py`.
     - _Requirements: 7.3, 7.4, 8.9, 9.6, 10.1, 10.2, 10.3, 10.4, 10.5_
-  - [ ] 4.2 In `plugins/pfb-sdld/skills/pfb-issue/SKILL.md`, list the `ai/*`
+  - [x] 4.2 In `plugins/pfb-sdld/skills/pfb-issue/SKILL.md`, list the `ai/*`
         labels in the draft (Step 4), including the swap for a restatement and
         the case of an `ai/authored` issue; apply them in Step 5; post a
         restatement in the current repository without `--repo`.
