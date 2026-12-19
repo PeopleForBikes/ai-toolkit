@@ -19,7 +19,7 @@ commands, and records the results.
 
 ### Phase 1: Autonomous mode, decisions and labels
 
-- [ ] 1. Check the assumptions of phase 1 **(with a person)**
+- [x] 1. Check the assumptions of phase 1 **(with a person)**
   - With a throwaway plugin in the scratch directory, check in the default
     permission mode that a script pre-approved by `allowed-tools` still runs
     without a prompt after an agent reports back.

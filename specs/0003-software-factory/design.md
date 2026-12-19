@@ -125,7 +125,9 @@ it refuses (1.4):
    `gh pr list --head <folder name>` finds existing work.
 5. **Checkout**: `git status --porcelain` is empty.
 6. **Base**: rule 3 of `github-output.md`. This is the one check that may hand a
-   command to the user and wait, since the person is still there.
+   command to the user and wait, since the person is still there. It waits with
+   the blocking question tool, inside the turn: a new user message would end the
+   script's pre-approval (`findings.md` §2.1).
 7. **Repository checks** (`pfb-run` only, phase 5): each declared `Needs`
    command succeeds.
 8. **Run script**: `pfb_run.py start` succeeds, which from phase 2 also proves
@@ -541,6 +543,11 @@ in `findings.md` as the spike recorded its own:
 | The agent's token can label a pull request (open in `spike.md` §7)                           | 1     | The label command joins the block handed to the user                     |
 | `/code-review` on a local range runs no command that prompts (it did when run by hand, §5.7) | 4     | Document the prompt; do not widen the `git diff` rules                   |
 | An agent can be continued with `SendMessage` after it finished                               | 4     | Start a new implementer for each fix                                     |
+
+Phase 1's two assumptions were checked on 2026-12-19 (`findings.md` §2.1 to
+§2.3). The token can label a pull request. `allowed-tools` applies after an
+agent reports back, but not after the user's next message, hence the way check 6
+of the start gate waits.
 
 ## Deployment Considerations
 
