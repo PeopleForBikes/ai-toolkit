@@ -36,7 +36,7 @@ commands, and records the results.
   - _Requirements: 6.2, 6.3, 11.4, 11.5, 20.4_
 
 - [ ] 2. Write the run script
-  - [ ] 2.1 Create `plugins/pfb-sdld/scripts/pfb_run.py` with the commands
+  - [x] 2.1 Create `plugins/pfb-sdld/scripts/pfb_run.py` with the commands
         `start` and `branch`, `run.json` (schema 1) under the folder given by
         `--data`, the exit codes of design §6, and a clear refusal below Python
         3.10. Create `scripts/test_pfb_run.py`, which loads the script by its
