@@ -5,7 +5,9 @@ looks like a bug unless you know it is deliberate, traps in the libraries and
 tools, and what worked. Each entry says what the rule is, how it was caught, and
 what it cost.
 
-Status: phase 1 in progress; keep it current as the code changes.
+Status: complete for tasks 1 to 7 (`just ci` passes, 123 tests). Task 8, the
+real runs of phase 1 with a person, is left; keep this file current as the code
+changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -97,6 +99,20 @@ between the two satisfies both (rule 9 of `references/github-output.md`).
 **Caught by**: `just lint-md`, one commit late: the commit of task 4.1 fails the
 lint, and the next one fixes it.
 
+### 2.5 In the default permission mode, reading the skill's references can prompt
+
+With `claude --plugin-dir` and a plugin outside the project, a headless session
+in the default permission mode was refused the `Read` of the skill's own
+`references/`, since they are outside its working directory. A person at the
+keyboard gets a prompt, at the very start of the run. Not checked: whether an
+installed plugin, under `~/.claude/plugins/cache/`, prompts too. Like the other
+prompts, this one does not exist in a session that skips permissions, which is
+how the README says to leave a run unattended.
+
+**Caught by**: the trial of the start gate (§3.3). The sessions ran in a clone
+of this repository and read its copies of the files instead, so they tested the
+right text.
+
 ## 3. Method — what actually worked
 
 ### 3.1 Run the commands of the instructions through the permission matcher
@@ -112,3 +128,18 @@ waiting fails `just ci`, and so does a placeholder the test does not know.
 19 broken copies of the run script (a dropped git option, a wrong limit, a
 skipped check) each made at least one test fail, as
 `specs/learnings/workflow/break-the-config-to-test-security-tests.md` suggests.
+
+### 3.3 Try the start gate where it must refuse
+
+Three headless sessions, in a scratch clone with every command that writes on
+GitHub disallowed, each refused to start with the right reason, created no run
+and changed nothing (2026-12-19, Claude Code 2.1.353):
+
+| Command                                                       | Refused because               |  Cost |
+| :------------------------------------------------------------ | :---------------------------- | ----: |
+| `/pfb-implement --auto make the labels lowercase`             | a description is not an issue | $0.34 |
+| `/pfb-implement --auto #39`                                   | the issue is not `ai/ready`   | $0.52 |
+| `/pfb-spec-implement --auto specs/0001-agent-github-identity` | no unchecked task             | $0.57 |
+
+This does not replace task 8: no run went past the gate, so the labels, the stop
+comment, the decisions and the publication have not been tried for real.
