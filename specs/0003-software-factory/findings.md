@@ -42,6 +42,27 @@ the result that reports the stop itself. The fourth one therefore goes in the
 message of the stop, not in `decisions`; otherwise the run would have no result
 at all.
 
+### 1.4 The cost starts at the command, not when the run is created
+
+The design counted the API calls made after `started_at`, which leaves the start
+gate out. A run begins at the command (glossary of `requirements.md`), and the
+gate is not small: in the four real runs of phase 1 that passed it, it cost
+$0.41, $0.39, $0.09 and $0.43, up to 60% of what the session had cost in all. A
+limit that ignores it would also be passed without being seen. `measure` in
+`plugins/pfb-sdld/scripts/pfb_run.py` therefore counts from the command, and the
+design was corrected.
+
+**Caught by**: running the script on the runs of §3.4 (task 9).
+
+### 1.5 An unknown form is "not available", never zero
+
+The documentation does not describe the transcripts, so the script measures
+nothing at all when it meets an API call in a form it does not know, or a
+damaged line other than the last, which Claude Code can be writing at that
+moment. Skipping the record would show a cost that is too low without saying so.
+None of the 258 transcripts on the machine where this was written has such a
+line.
+
 ## 2. Library and tooling traps
 
 ### 2.1 A skill's `allowed-tools` ends at the user's next message
@@ -188,6 +209,30 @@ changes a file; the instructions ask for it.
 The same trials tested §2.6 and §2.7: no command would have prompted, apart from
 the two denied on purpose.
 
+### 2.9 What a transcript holds that its first records do not show
+
+Read from 258 transcripts (Claude Code 2.1.346 to 2.1.353, 2026-12-19), each of
+these would have given a wrong figure without an error:
+
+- **A message typed while the agent works is not a `user` record.** It is an
+  `attachment` of type `queued_command`, with its own `origin`. Counting `user`
+  records alone misses exactly the messages that interrupt a run.
+- **With `claude -p`, the command has no `origin`**, so the script recognizes it
+  by its `<command-name>`, at the start of the text only: the summary that
+  replaces a long conversation can quote a command.
+- **Claude Code's own error messages look like API calls**, with the model
+  `<synthetic>` and no tokens. Without an exception, one of them would make the
+  price unknown and end the limit.
+- **A forked session copies earlier API calls**, with the same message IDs.
+- **`str.splitlines()` cuts JSON lines**: it also splits at U+2028, which JSON
+  leaves as it is inside a text. The script splits at line feeds only.
+
+### 2.10 Claude Haiku 5.5 has two prices
+
+Above 100,000 tokens of prompt, cache included, a call costs five times as much
+(pricing page, read on 2026-12-19). It is the only model with a price that
+depends on the length. The design planned one price per model.
+
 ## 3. Method — what actually worked
 
 ### 3.1 Run the commands of the instructions through the permission matcher
@@ -261,3 +306,19 @@ GitHub:
   one (the commit per task, the checkpoints, the stop on a wrong requirement) is
   untested. The run script, the decisions and the publication are the same as
   for an issue.
+
+### 3.5 Check the cost against figures computed another way
+
+`cost_of` in the run script, on the five sessions whose cost the spike published
+from its own script (2026-12-19, prices read the same day):
+
+| Session    | Published     | Run script    |
+| :--------- | :------------ | :------------ |
+| `d9403d28` | $1.23         | $1.23         |
+| `265509d3` | $0.27 + $0.79 | $0.27 + $0.79 |
+| `9deed111` | $0.46         | $0.46         |
+| `2f139a26` | $0.89         | $0.89         |
+| `4f88c219` | $0.63         | $0.63         |
+
+The second figure of `265509d3` is its agent's, which lives in a file of its
+own.

@@ -248,13 +248,16 @@ Exit codes: 0 fine; 2 wrong use or cannot run; 3 limit passed; 4 too many
 decisions; 5 result missing or not for `HEAD`; 6 sensitive files found.
 
 **Measuring.** The script reads `<config>/projects/*/<session>.jsonl` and every
-`*.jsonl` under that session's `subagents/`, keeps the records after the run
-started (for the duration, it looks for the command before them, see
-`findings.md` §1.1), and counts each API call once, by message ID. It takes the
-model, effort and Claude Code version from the same records, and counts as user
-messages those whose `origin.kind` is `human`, in the main session only. A
-prototype gave the spike's published cost, to the cent, for the five sessions
-compared (`d9403d28`, `265509d3`, `9deed111`, `2f139a26`, `4f88c219`).
+`*.jsonl` under that session's `subagents/`, keeps the records from the user's
+command on, the start gate included (`findings.md` §1.4), and counts each API
+call once, by message ID. The command is the last one for the run's skill before
+`started_at`. It takes the model, effort and Claude Code version from the same
+records, and counts as user messages those whose `origin.kind` is `human`, the
+ones sent while the agent works included, and never those of an agent's
+transcript. A session that records a branch or saves a result joins the run's
+`sessions`. The script gives the spike's published cost, to the cent, for the
+five sessions compared (`d9403d28`, `265509d3`, `9deed111`, `2f139a26`,
+`4f88c219`).
 
 Claude Code's own total was up to 6% higher in those sessions, because it
 includes small background calls the transcripts leave out. The report therefore
@@ -263,8 +266,9 @@ calls its figure an estimate that can be slightly low.
 **Prices** are a table in the script: per model, the price of input, output,
 cache reads, and 5-minute and 1-hour cache writes, with the date they were read
 from Anthropic's
-[pricing page](https://platform.claude.com/docs/en/about-claude/pricing). A
-model that is missing, or a call not made at standard speed, has no price.
+[pricing page](https://platform.claude.com/docs/en/about-claude/pricing). Claude
+Haiku 5.5 has a second price, for prompts above 100,000 tokens. A model that is
+missing, or a call not made at standard speed, tier and region, has no price.
 
 ### 7. Implementer (`agents/implementer.md`)
 

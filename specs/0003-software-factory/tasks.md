@@ -166,15 +166,15 @@ commands, and records the results.
 
 ### Phase 2: Run report and cost limit
 
-- [ ] 9. Measure a run
-  - [ ] 9.1 In `plugins/pfb-sdld/scripts/pfb_run.py`, read the transcripts as
+- [x] 9. Measure a run
+  - [x] 9.1 In `plugins/pfb-sdld/scripts/pfb_run.py`, read the transcripts as
         design §6 describes: every session of the run and its agents, records
         after the start only, each API call counted once, the user's messages
         from the main session only. Test on made-up transcripts in
         `scripts/test_pfb_run.py`: repeated message IDs, agents, a truncated
         last line, a message before the start, a missing transcript.
     - _Requirements: 13.3, 13.4, 13.5_
-  - [ ] 9.2 Add the price table, with prices and date read from Anthropic's
+  - [x] 9.2 Add the price table, with prices and date read from Anthropic's
         pricing page that day, and the command `cost`. Test each price type, an
         unknown model and a call not at standard speed. Compare the result with
         the spike's five published figures (design §6) and record it in

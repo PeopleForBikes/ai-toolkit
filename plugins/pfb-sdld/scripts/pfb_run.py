@@ -2,7 +2,8 @@
 """Keep the record of an autonomous run of the pfb-sdld skills.
 
 The skills hold the judgment; this script does what must be exact. It reads the
-repository of the current folder and reaches no network.
+repository of the current folder and the transcripts of the run's sessions, which
+Claude Code keeps under its configuration folder. It reaches no network.
 
 Everything is stored under the folder given by ``--data``, outside any
 repository, in ``runs/<owner>-<name>/<run ID>/``: ``run.json``, then one
@@ -19,6 +20,7 @@ Usage::
     python3 -I pfb_run.py load RUN STEP --data DIR
     python3 -I pfb_run.py load STEP --branch BRANCH --data DIR
     python3 -I pfb_run.py sensitive --base REF --data DIR
+    python3 -I pfb_run.py cost RUN --data DIR
 
 Exit codes: 0 fine; 2 wrong use, or the script cannot run; 4 too many decisions
 in the run; 5 the result is missing, or is not for the current commit; 6 the
@@ -34,9 +36,10 @@ import re
 import secrets
 import subprocess
 import sys
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterator, Optional, Sequence
+from typing import Any, Callable, Iterable, Iterator, NamedTuple, Optional, Sequence
 
 SCHEMA = 1
 MIN_PYTHON = (3, 10)
@@ -93,8 +96,57 @@ ISSUE = re.compile(r"#?([1-9][0-9]*)")
 SPEC = re.compile(r"(?:[\w.-]+/)*specs/[0-9]{4}-[\w.-]+")
 COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 RESULT_FILE = re.compile(r"([0-9]{2,})-([a-z]+)\.json")
+SESSION = re.compile(r"[\w-]+")
 REMOTE = re.compile(r"(?:.*[/:])?([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
 
+
+class Tokens(NamedTuple):
+    """The tokens of an API call, by type. A price has the same fields, in order."""
+
+    input: int
+    write_5m: int
+    write_1h: int
+    read: int
+    output: int
+
+
+class Price(NamedTuple):
+    """The price of a model, in US dollars per million tokens, by type."""
+
+    input: float
+    write_5m: float
+    write_1h: float
+    read: float
+    output: float
+
+
+# To update together, from https://platform.claude.com/docs/en/about-claude/pricing
+# (see CONTRIBUTING.md). A model that is not here has no price, and a run that uses
+# it needs --limit none.
+PRICES_DATE = "2026-12-19"
+PRICES = {
+    "claude-fable-5-2": Price(8, 10, 16, 0.20, 40),
+    "claude-fable-5-1": Price(10, 12.50, 20, 0.25, 50),
+    "claude-fable-5": Price(10, 12.50, 20, 1, 50),
+    "claude-opus-5-5": Price(4, 5, 8, 0.20, 20),
+    "claude-opus-5": Price(5, 6.25, 10, 0.50, 25),
+    "claude-opus-4-8": Price(5, 6.25, 10, 0.50, 25),
+    "claude-opus-4-7": Price(5, 6.25, 10, 0.50, 25),
+    "claude-opus-4-6": Price(5, 6.25, 10, 0.50, 25),
+    "claude-opus-4-5": Price(5, 6.25, 10, 0.50, 25),
+    "claude-sonnet-5-5": Price(2, 2.50, 4, 0.10, 10),
+    "claude-sonnet-5": Price(2, 2.50, 4, 0.20, 10),
+    "claude-sonnet-4-6": Price(3, 3.75, 6, 0.30, 15),
+    "claude-haiku-5-5": Price(0.10, 0.125, 0.20, 0.01, 0.50),
+    "claude-haiku-4-5": Price(1, 1.25, 2, 0.10, 5),
+}
+# The models that cost more for a call whose prompt, cache included, is longer than
+# a number of tokens.
+LONG_PROMPT_PRICES = {
+    "claude-haiku-5-5": (100_000, Price(0.50, 0.625, 1, 0.05, 2.50)),
+}
+# The models before the 4.6 generation have a date in their ID.
+MODEL_DATE = re.compile(r"-[0-9]{8}$")
 
 START_MESSAGE = """
 **The run has started.** {run}, on {source}, based on {base} at {commit:.7}.
@@ -117,6 +169,10 @@ class RunError(Exception):
     def __init__(self, message: str, code: int = EXIT_USAGE) -> None:
         super().__init__(message)
         self.code = code
+
+
+class Unmeasured(Exception):
+    """A figure of the run cannot be read from the records of its sessions."""
 
 
 def python_problem(version: Sequence[int]) -> Optional[str]:
@@ -481,6 +537,246 @@ def is_sensitive(path: str) -> bool:
     return any(part.startswith(".env.") for part in folded.split("/"))
 
 
+@dataclass(frozen=True)
+class Call:
+    """One call to the API, as a transcript records it."""
+
+    at: datetime
+    model: str
+    effort: Optional[str]
+    version: Optional[str]
+    tokens: Tokens
+    # False when something else than the tokens and the model changes its price.
+    standard: bool
+
+
+@dataclass(frozen=True)
+class Measurement:
+    """What the transcripts say of a run, from the user's command on."""
+
+    began: datetime
+    calls: list[Call]
+    messages: int
+
+
+def moment(value: Any) -> datetime:
+    """
+    Read a time in the form that the transcripts and the run's records use.
+
+    Parameters
+    ----------
+    value : Any
+        The time, in ISO 8601 with its zone.
+
+    Returns
+    -------
+    datetime
+        The time.
+
+    Examples
+    --------
+    >>> moment("2026-12-18T20:15:00.250Z").isoformat()
+    '2026-12-18T20:15:00.250000+00:00'
+    """
+    try:
+        found = datetime.fromisoformat(re.sub("Z$", "+00:00", value))
+    except (TypeError, ValueError) as error:
+        raise Unmeasured("a record has no valid time") from error
+    if found.tzinfo is None:
+        raise Unmeasured("a record has a time without its zone")
+    return found
+
+
+def read_transcript(path: Path) -> Iterator[dict[str, Any]]:
+    """
+    Read the records of a transcript, which Claude Code may still be writing.
+
+    The last line can therefore be cut short, and is then left out. Any other
+    damaged line could hide an API call: the transcript cannot be measured.
+    """
+    try:
+        # Not splitlines(), which also cuts at characters JSON leaves as they are.
+        lines = [line for line in path.read_bytes().split(b"\n") if line.strip()]
+    except OSError as error:
+        raise Unmeasured(f"a transcript cannot be read: {error.strerror}") from error
+    for number, line in enumerate(lines, start=1):
+        try:
+            record = json.loads(line)
+        except ValueError as error:
+            if number == len(lines):
+                return
+            raise Unmeasured("a transcript has a damaged line") from error
+        if isinstance(record, dict):
+            yield record
+
+
+def read_session(session: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return the records of a session's own transcripts, and of its agents'."""
+    config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    paths: list[Path] = []
+    if SESSION.fullmatch(session) is not None:
+        paths = sorted(config.glob(f"projects/*/{session}.jsonl"))
+    if not paths:
+        raise Unmeasured("the transcript of a session is not found")
+    agents = [
+        agent
+        for path in paths
+        for agent in sorted(path.with_suffix("").glob("subagents/**/*.jsonl"))
+    ]
+    return (
+        [record for path in paths for record in read_transcript(path)],
+        [record for path in agents for record in read_transcript(path)],
+    )
+
+
+def is_human(record: dict[str, Any]) -> bool:
+    """Tell whether a record is a message the user typed, a command included."""
+    if record.get("type") == "user":
+        origin = record.get("origin")
+    elif record.get("type") == "attachment":
+        # A message typed while the agent works is not a record of its own.
+        origin = get(record.get("attachment"), "origin")
+    else:
+        return False
+    return get(origin, "kind") == "human"
+
+
+def find_command(
+    records: Iterable[dict[str, Any]], skill: str, started: datetime
+) -> datetime:
+    """
+    Return the time of the command that started a run.
+
+    It is the last command of the run's skill before the start gate ended, or the
+    last message of the user, when the command was typed within a text.
+    """
+    # A session without a terminal records the command without an origin, and only
+    # the start of the text counts: a summary of the session can quote a command.
+    command = re.compile(
+        r"\s*(?:<command-message>[^<]*</command-message>\s*)?"
+        rf"<command-name>/(?:[\w-]+:)?{re.escape(skill)}</command-name>"
+    )
+    commands, messages = [], []
+    for record in records:
+        content = get(record.get("message"), "content")
+        named = isinstance(content, str) and command.match(content) is not None
+        named = named and record.get("type") == "user"
+        if not named and not is_human(record):
+            continue
+        at = moment(record.get("timestamp"))
+        if at.replace(microsecond=0) <= started:
+            (commands if named else messages).append(at)
+    if not commands and not messages:
+        raise Unmeasured("the command that started the run is not in the transcript")
+    return max(commands or messages)
+
+
+def read_call(record: dict[str, Any], at: datetime) -> Optional[Call]:
+    """Read an API call, or return ``None`` for a text Claude Code wrote itself."""
+    message = record.get("message")
+    model = get(message, "model")
+    if model == "<synthetic>":
+        return None
+    usage = get(message, "usage")
+    written = get(usage, "cache_creation")
+    tokens = Tokens(
+        input=get(usage, "input_tokens"),
+        write_5m=get(written, "ephemeral_5m_input_tokens"),
+        write_1h=get(written, "ephemeral_1h_input_tokens"),
+        read=get(usage, "cache_read_input_tokens"),
+        output=get(usage, "output_tokens"),
+    )
+    if not isinstance(model, str) or not all(type(n) is int for n in tokens):
+        raise Unmeasured("an API call is recorded in a form that is not known")
+    if tokens.write_5m + tokens.write_1h != get(usage, "cache_creation_input_tokens"):
+        raise Unmeasured("an API call writes to a cache that is not known")
+    effort, version = record.get("effort"), record.get("version")
+    return Call(
+        at=at,
+        model=model,
+        effort=effort if isinstance(effort, str) else None,
+        version=version if isinstance(version, str) else None,
+        tokens=tokens,
+        standard=(
+            get(usage, "speed") == "standard"
+            and get(usage, "service_tier") == "standard"
+            # The models that cannot be kept in a region say "not_available".
+            and get(usage, "inference_geo") in (None, "global", "not_available")
+            # The API bills each of its own web searches on top of the tokens.
+            and not get(get(usage, "server_tool_use"), "web_search_requests")
+        ),
+    )
+
+
+def measure(run: dict[str, Any]) -> Measurement:
+    """
+    Read what a run used from the transcripts of its sessions and their agents.
+
+    Parameters
+    ----------
+    run : dict[str, Any]
+        The ``skill``, the ``sessions`` and the ``started_at`` of ``run.json``.
+
+    Returns
+    -------
+    Measurement
+        The time of the user's command, then, from that time on, the API calls in
+        order and the number of messages the user sent.
+    """
+    sessions = [read_session(session) for session in run["sessions"]]
+    own, _ = sessions[0]
+    began = find_command(own, run["skill"], moment(run["started_at"]))
+    calls: dict[str, Call] = {}
+    messages = set()
+    for own, agents in sessions:
+        for record in own:
+            if is_human(record) and moment(record.get("timestamp")) > began:
+                messages.add(record["timestamp"])
+        for record in [*own, *agents]:
+            if record.get("type") != "assistant":
+                continue
+            at = moment(record.get("timestamp"))
+            if at < began:
+                continue
+            found = read_call(record, at)
+            if found is None:
+                continue
+            # A call has one record per part of its answer, each with the usage of
+            # the whole call, and a forked session copies those it starts from.
+            identifier = get(record.get("message"), "id")
+            if not isinstance(identifier, str):
+                raise Unmeasured("an API call has no ID")
+            calls[identifier] = found
+    if not calls:
+        raise Unmeasured("the transcript holds no API call of the run")
+    ordered = sorted(calls.values(), key=lambda found: found.at)
+    return Measurement(began=began, calls=ordered, messages=len(messages))
+
+
+def price_of(call: Call) -> Optional[Price]:
+    """Return the price that applies to a call, or ``None`` if it is not known."""
+    if not call.standard:
+        return None
+    model = MODEL_DATE.sub("", call.model)
+    if model in LONG_PROMPT_PRICES:
+        most, price = LONG_PROMPT_PRICES[model]
+        tokens = call.tokens
+        if tokens.input + tokens.write_5m + tokens.write_1h + tokens.read > most:
+            return price
+    return PRICES.get(model)
+
+
+def cost_of(calls: Iterable[Call]) -> float:
+    """Return the cost of some calls in US dollars, at API prices."""
+    total = 0.0
+    for call in calls:
+        price = price_of(call)
+        if price is None:
+            raise Unmeasured(f"the price of a call to {call.model} is not known")
+        total += sum(one * many for one, many in zip(price, call.tokens)) / 1_000_000
+    return total
+
+
 def read_text(path: str, name: str) -> str:
     """Read a file the agent wrote, which must hold some text."""
     try:
@@ -578,6 +874,13 @@ class Store:
         return sorted(found, reverse=True)
 
 
+def join(record: dict[str, Any]) -> None:
+    """Add the current session to a run it works on, if it is another one."""
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if session and session not in record["sessions"]:
+        record["sessions"].append(session)
+
+
 def start(store: Store, options: argparse.Namespace) -> int:
     """Create a run, then print its ID and the start message."""
     session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
@@ -624,6 +927,7 @@ def branch(store: Store, options: argparse.Namespace) -> int:
         raise RunError("--brief is for an issue: a specification is its own brief")
     record["branch"] = options.branch
     record["brief"] = brief
+    join(record)
     write_record(store.run_folder(options.run) / "run.json", record)
     if brief is not None:
         print(brief)
@@ -660,6 +964,8 @@ def save(store: Store, options: argparse.Namespace) -> int:
     write_record(
         store.run_folder(options.run) / name, {**result, "saved_at": saved_at}
     )
+    join(record)
+    write_record(store.run_folder(options.run) / "run.json", record)
     print(name)
     return EXIT_OK
 
@@ -707,6 +1013,18 @@ def sensitive(store: Store, options: argparse.Namespace) -> int:
     return EXIT_SENSITIVE if found else EXIT_OK
 
 
+def cost(store: Store, options: argparse.Namespace) -> int:
+    """Print what a run has cost so far."""
+    record = store.read_run(options.run)
+    try:
+        total = cost_of(measure(record).calls)
+    except Unmeasured as problem:
+        print(f"The cost so far cannot be measured: {problem}.")
+        return EXIT_OK
+    print(f"Cost so far: ${total:.2f}, estimated at the API prices of {PRICES_DATE}.")
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Describe the commands and their arguments."""
     common = argparse.ArgumentParser(add_help=False)
@@ -744,6 +1062,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     command.add_argument("--base", required=True, help="the ref the branch starts from")
     command.set_defaults(action=sensitive)
+
+    command = commands.add_parser("cost", parents=[common], help="print the cost")
+    command.add_argument("run")
+    command.set_defaults(action=cost)
     return parser
 
 

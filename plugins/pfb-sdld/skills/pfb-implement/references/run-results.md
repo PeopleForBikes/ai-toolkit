@@ -20,6 +20,7 @@ and one command at a time.
 | `<run script> load <run> <step> --data …`                                             | Prints the last result of a step, if it covers the current commit                     |
 | `<run script> load <step> --branch <branch> --data …`                                 | The same, for the latest run on a branch that has one                                 |
 | `<run script> sensitive --base <ref> --data …`                                        | Lists the security-sensitive files the branch changes since its base                  |
+| `<run script> cost <run> --data …`                                                    | Prints what the run has cost so far                                                   |
 
 `<issue or folder>` is the issue's number, or the specification's folder from
 the repository's root. `<ref>` is the base with its remote, such as

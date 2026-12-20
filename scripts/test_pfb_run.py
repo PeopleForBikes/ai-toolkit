@@ -16,9 +16,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import ModuleType
 from typing import Any
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "plugins" / "pfb-sdld" / "scripts" / "pfb_run.py"
@@ -35,6 +37,66 @@ def load_script() -> ModuleType:
 
 
 pfb_run = load_script()
+
+SESSION = "2f139a26-0000-4000-8000-000000000000"
+OTHER_SESSION = "4f88c219-0000-4000-8000-000000000000"
+MODEL = "claude-opus-5-5"
+
+
+def stamp(at: datetime) -> str:
+    """Write a time as a transcript does, with its milliseconds."""
+    return f"{at:%Y-%m-%dT%H:%M:%S}.{at.microsecond // 1000:03}Z"
+
+
+def a_command(at: datetime, skill: str = "pfb-implement") -> dict[str, Any]:
+    """Return the record of a command the user typed."""
+    content = (
+        f"<command-message>pfb-sdld:{skill}</command-message>\n"
+        f"<command-name>/pfb-sdld:{skill}</command-name>\n"
+        "<command-args>--auto #12</command-args>"
+    )
+    return {**a_message(at), "message": {"role": "user", "content": content}}
+
+
+def a_message(at: datetime, content: str = "Use the other file.") -> dict[str, Any]:
+    """Return the record of a message the user typed."""
+    return {
+        "type": "user",
+        "timestamp": stamp(at),
+        "origin": {"kind": "human"},
+        "message": {"role": "user", "content": content},
+    }
+
+
+def a_call(
+    at: datetime, identifier: str, model: str = MODEL, **usage: Any
+) -> dict[str, Any]:
+    """Return the record of an API call; the default one costs a cent."""
+    tokens = {"input_tokens": 0, "cache_read_input_tokens": 0, "output_tokens": 500}
+    written = {"ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 0}
+    written = {name: usage.pop(name, count) for name, count in written.items()}
+    return {
+        "type": "assistant",
+        "timestamp": stamp(at),
+        "effort": "high",
+        "version": "2.1.353",
+        "message": {
+            "id": identifier,
+            "model": model,
+            "role": "assistant",
+            "content": [{"type": "text", "text": "Done."}],
+            "usage": {
+                **tokens,
+                "cache_creation": written,
+                "cache_creation_input_tokens": sum(written.values()),
+                "server_tool_use": {"web_search_requests": 0},
+                "service_tier": "standard",
+                "inference_geo": "global",
+                "speed": "standard",
+                **usage,
+            },
+        },
+    }
 
 
 class RunScriptTestCase(unittest.TestCase):
@@ -56,11 +118,37 @@ class RunScriptTestCase(unittest.TestCase):
             "GIT_AUTHOR_EMAIL": "test@example.com",
             "GIT_COMMITTER_NAME": "Test",
             "GIT_COMMITTER_EMAIL": "test@example.com",
-            "CLAUDE_CODE_SESSION_ID": "2f139a26-0000-4000-8000-000000000000",
+            "CLAUDE_CODE_SESSION_ID": SESSION,
+            # Nor are the developer's own transcripts read.
+            "CLAUDE_CONFIG_DIR": str(self.temporary / "claude"),
         }
+        # The user typed the command a minute ago, and the start gate made a call.
+        self.now = datetime.now(timezone.utc)
+        self.records = [
+            a_command(self.ago(60)),
+            a_call(self.ago(50), "msg_gate", output_tokens=5_000),
+        ]
+        self.write_transcript(self.records)
         self.git("init", "--quiet", "--initial-branch=main")
         self.git("remote", "add", "origin", "git@github.com:PeopleForBikes/demo.git")
         self.commit({"README.md": "demo\n"})
+
+    def ago(self, seconds: float) -> datetime:
+        """Return a time before the test started."""
+        return self.now - timedelta(seconds=seconds)
+
+    def write_transcript(
+        self, records: list[Any], session: str = SESSION, agent: str | None = None
+    ) -> Path:
+        """Write the transcript of a session, or of one of its agents."""
+        folder = self.temporary / "claude" / "projects" / "-demo"
+        path = folder / f"{session}.jsonl"
+        if agent is not None:
+            path = folder / session / "subagents" / f"agent-{agent}.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        lines = [json.dumps(record, ensure_ascii=False) for record in records]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return path
 
     def git(self, *arguments: str) -> str:
         """Run git in the repository and return what it prints."""
@@ -165,7 +253,7 @@ class StartTest(RunScriptTestCase):
                 "base": "main",
                 "branch": None,
                 "brief": None,
-                "sessions": ["2f139a26-0000-4000-8000-000000000000"],
+                "sessions": [SESSION],
                 "limit_usd": None,
             },
         )
@@ -563,7 +651,7 @@ class DocumentedFormTest(unittest.TestCase):
 
     def test_every_command_is_listed(self) -> None:
         listed = re.findall(r"(?m)^\| `<run script> ([a-z]+) ", self.text)
-        for name in ("start", "branch", "save", "load", "sensitive"):
+        for name in ("start", "branch", "save", "load", "sensitive", "cost"):
             with self.subTest(command=name):
                 self.assertIn(name, listed)
 
@@ -801,6 +889,285 @@ class SensitiveTest(RunScriptTestCase):
     def test_unknown_base(self) -> None:
         done = self.run_script("sensitive", "--base", "origin/missing")
         self.assert_exit(done, 2)
+
+
+class MeasureTest(RunScriptTestCase):
+    """What the transcripts say of a run: nothing here is the agent's estimate."""
+
+    def measure(
+        self, sessions: tuple[str, ...] = (SESSION,), skill: str = "pfb-implement"
+    ) -> Any:
+        """Measure a run whose start gate ended 40 seconds ago."""
+        run = {
+            "skill": skill,
+            "sessions": list(sessions),
+            "started_at": f"{self.ago(40):%Y-%m-%dT%H:%M:%SZ}",
+        }
+        with mock.patch.dict(os.environ, self.environment, clear=True):
+            return pfb_run.measure(run)
+
+    def outputs(self, **options: Any) -> list[int]:
+        """Return the output tokens of each call that is counted, in order."""
+        return [call.tokens.output for call in self.measure(**options).calls]
+
+    def test_from_the_command_on(self) -> None:
+        """The start gate is part of the run, and what came before is not."""
+        self.write_transcript(
+            [
+                a_message(self.ago(90)),
+                a_call(self.ago(80), "msg_before", output_tokens=1),
+                *self.records,
+                a_call(self.ago(30), "msg_work", output_tokens=2),
+            ]
+        )
+        measured = self.measure()
+        self.assertEqual(self.outputs(), [5_000, 2])
+        self.assertEqual(stamp(measured.began), stamp(self.ago(60)))
+        self.assertEqual(measured.messages, 0)
+        call = measured.calls[0]
+        self.assertEqual(
+            (call.model, call.effort, call.version), (MODEL, "high", "2.1.353")
+        )
+
+    def test_repeated_calls_count_once(self) -> None:
+        """A transcript has one record per part of an answer."""
+        work = a_call(self.ago(30), "msg_work", output_tokens=2)
+        self.write_transcript([*self.records, work, work, work])
+        self.assertEqual(self.outputs(), [5_000, 2])
+
+    def test_agents(self) -> None:
+        for agent, output in {"a1": 3, "a2": 4}.items():
+            self.write_transcript(
+                [
+                    a_call(self.ago(80), f"msg_old_{agent}", output_tokens=1),
+                    a_message(self.ago(31), "The task of the agent."),
+                    a_call(self.ago(30 - output), f"msg_{agent}", output_tokens=output),
+                ],
+                agent=agent,
+            )
+        self.assertEqual(self.outputs(), [5_000, 3, 4])
+        self.assertEqual(self.measure().messages, 0)
+
+    def test_every_session(self) -> None:
+        self.write_transcript(
+            [
+                a_call(self.ago(80), "msg_old", output_tokens=1),
+                self.records[1],  # A forked session copies what it starts from.
+                a_message(self.ago(21)),
+                a_call(self.ago(20), "msg_other", output_tokens=3),
+            ],
+            session=OTHER_SESSION,
+        )
+        self.assertEqual(self.outputs(), [5_000])
+        both = (SESSION, OTHER_SESSION)
+        self.assertEqual(self.outputs(sessions=both), [5_000, 3])
+        self.assertEqual(self.measure(sessions=both).messages, 1)
+
+    def test_messages_of_the_user(self) -> None:
+        """Those sent while the agent works are recorded as attachments."""
+        queued = {
+            "type": "attachment",
+            "timestamp": stamp(self.ago(20)),
+            "attachment": {"type": "queued_command", "origin": {"kind": "human"}},
+        }
+        notified = {**a_message(self.ago(15)), "origin": {"kind": "task-notification"}}
+        result = {**a_message(self.ago(14)), "origin": None}
+        self.write_transcript(
+            [*self.records, a_message(self.ago(30)), queued, notified, result]
+        )
+        self.assertEqual(self.measure().messages, 2)
+
+    def test_which_command(self) -> None:
+        """The last one for the skill, before the start gate ended."""
+        headless = {**a_command(self.ago(55)), "origin": None}
+        later = a_command(self.ago(10))
+        other = a_command(self.ago(45), "pfb-spec-implement")
+        self.write_transcript([*self.records, headless, other, later])
+        self.assertEqual(stamp(self.measure().began), stamp(self.ago(55)))
+        self.assertEqual(self.measure().messages, 2)
+
+    def test_a_command_that_is_only_quoted(self) -> None:
+        command = a_command(self.ago(45))["message"]["content"]
+        summary = a_message(self.ago(45), f"The user typed {command}")
+        summary["origin"] = None
+        self.write_transcript([*self.records, summary])
+        self.assertEqual(stamp(self.measure().began), stamp(self.ago(60)))
+
+    def test_a_command_within_a_text(self) -> None:
+        self.write_transcript(
+            [
+                a_message(self.ago(70), "Hello."),
+                a_message(self.ago(60), "Please run /pfb-implement --auto #12"),
+                self.records[1],
+            ]
+        )
+        self.assertEqual(stamp(self.measure().began), stamp(self.ago(60)))
+
+    def test_truncated_last_line(self) -> None:
+        """Claude Code can be writing the line at that moment."""
+        path = self.write_transcript(self.records)
+        whole = path.read_text(encoding="utf-8")
+        work = json.dumps(a_call(self.ago(30), "msg_work"))
+        path.write_text(whole + work[: len(work) // 2], encoding="utf-8")
+        self.assertEqual(self.outputs(), [5_000])
+        path.write_text(whole + work, encoding="utf-8")
+        self.assertEqual(self.outputs(), [5_000, 500])
+
+    def test_line_separators_within_a_text(self) -> None:
+        self.write_transcript([*self.records, a_message(self.ago(30), "a\u2028b")])
+        self.assertEqual(self.measure().messages, 1)
+
+    def test_messages_that_are_not_calls(self) -> None:
+        """Claude Code records its own error messages as answers."""
+        error = a_call(self.ago(30), "an-error", "<synthetic>")
+        self.write_transcript([*self.records, error])
+        self.assertEqual(self.outputs(), [5_000])
+
+    def assert_unmeasured(self, message: str, **options: Any) -> None:
+        """Check that a run cannot be measured, and that the reason is given."""
+        with self.assertRaisesRegex(pfb_run.Unmeasured, message):
+            self.measure(**options)
+
+    def test_surprises(self) -> None:
+        """A transcript in another form is not measured, rather than half read."""
+        good = a_call(self.ago(30), "msg_work")
+        usage = good["message"]["usage"]
+        wrong: dict[str, list[Any]] = {
+            "form": [
+                {**good, "message": {"id": "msg_work", "model": MODEL}},
+                a_call(self.ago(30), "msg_work", output_tokens=None),
+                a_call(self.ago(30), "msg_work", cache_creation={}),
+                {**good, "message": {**good["message"], "model": None}},
+            ],
+            "cache": [a_call(self.ago(30), "m", cache_creation_input_tokens=9)],
+            "ID": [{**good, "message": {"model": MODEL, "usage": usage}}],
+            "time": [
+                {**good, "timestamp": None},
+                {**good, "timestamp": "yesterday"},
+                {**good, "timestamp": "2026-12-19T10:00:00"},
+            ],
+        }
+        for message, records in wrong.items():
+            for record in records:
+                with self.subTest(record=record):
+                    self.write_transcript([*self.records, record])
+                    self.assert_unmeasured(message)
+
+    def test_damaged_line(self) -> None:
+        path = self.write_transcript(self.records)
+        content = path.read_text(encoding="utf-8")
+        path.write_text('{"type": "assis\n' + content, encoding="utf-8")
+        self.assert_unmeasured("damaged")
+
+    def test_missing_transcript(self) -> None:
+        self.assert_unmeasured("not found", sessions=(SESSION, OTHER_SESSION))
+        self.assert_unmeasured("not found", sessions=("*",))
+
+    def test_no_command_and_no_call(self) -> None:
+        self.write_transcript(self.records[1:])
+        self.assert_unmeasured("command")
+        self.write_transcript(self.records[:1])
+        self.assert_unmeasured("no API call")
+
+
+class PriceTest(unittest.TestCase):
+    """The price of a call, at the prices of the script's table."""
+
+    at = datetime(2026, 12, 19, 10, tzinfo=timezone.utc)
+
+    def cost(self, model: str = MODEL, **usage: Any) -> float:
+        """Return the cost of one call that only has these tokens."""
+        record = a_call(self.at, "msg", model, **{"output_tokens": 0, **usage})
+        return pfb_run.cost_of([pfb_run.read_call(record, self.at)])
+
+    def test_each_type(self) -> None:
+        prices = {
+            "input_tokens": 4,
+            "ephemeral_5m_input_tokens": 5,
+            "ephemeral_1h_input_tokens": 8,
+            "cache_read_input_tokens": 0.2,
+            "output_tokens": 20,
+        }
+        for name, price in prices.items():
+            with self.subTest(type=name):
+                self.assertAlmostEqual(self.cost(**{name: 1_000_000}), price)
+        everything = dict.fromkeys(prices, 1_000_000)
+        self.assertAlmostEqual(self.cost(**everything), 37.2)
+
+    def test_the_table_follows_the_published_ratios(self) -> None:
+        """Writing to the cache costs 1.25 or 2 times the input, for every model."""
+        long = [(name, two[1]) for name, two in pfb_run.LONG_PROMPT_PRICES.items()]
+        for model, price in [*pfb_run.PRICES.items(), *long]:
+            with self.subTest(model=model):
+                self.assertAlmostEqual(price.write_5m, price.input * 1.25)
+                self.assertAlmostEqual(price.write_1h, price.input * 2)
+                self.assertAlmostEqual(price.output, price.input * 5)
+                self.assertLess(price.read, price.input)
+        self.assertRegex(pfb_run.PRICES_DATE, r"^\d{4}-\d\d-\d\d$")
+
+    def test_long_prompt(self) -> None:
+        """Claude Haiku 5.5 costs more above 100,000 tokens, cache included."""
+        model = "claude-haiku-5-5"
+        short = {"input_tokens": 1, "cache_read_input_tokens": 99_999}
+        self.assertAlmostEqual(self.cost(model, **short), 0.0010000, places=6)
+        long = {"input_tokens": 1, "cache_read_input_tokens": 100_000}
+        self.assertAlmostEqual(self.cost(model, **long), 0.0050005, places=6)
+
+    def test_model_with_a_date(self) -> None:
+        name = "claude-haiku-4-5-20251001"
+        self.assertAlmostEqual(self.cost(name, output_tokens=1_000_000), 5)
+
+    def test_no_price(self) -> None:
+        for model in ("claude-opus-9", "anthropic.claude-opus-5-5", "gpt"):
+            with self.subTest(model=model):
+                with self.assertRaisesRegex(pfb_run.Unmeasured, model):
+                    self.cost(model, output_tokens=1)
+        for usage in (
+            {"speed": "fast"},
+            {"speed": None},
+            {"service_tier": "priority"},
+            {"inference_geo": "us"},
+            {"server_tool_use": {"web_search_requests": 1}},
+        ):
+            with self.subTest(usage=usage):
+                with self.assertRaises(pfb_run.Unmeasured):
+                    self.cost(**usage)
+        for geography in (None, "not_available"):
+            self.assertEqual(self.cost(inference_geo=geography), 0)
+
+
+class CostTest(RunScriptTestCase):
+    def test_prints_the_cost(self) -> None:
+        run = self.start()
+        work = a_call(self.ago(-5), "msg_work", output_tokens=2_000)
+        self.write_transcript([*self.records, work])
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 0)
+        self.assertIn("Cost so far: $0.14,", done.stdout)
+        self.assertIn(pfb_run.PRICES_DATE, done.stdout)
+
+    def test_not_measured(self) -> None:
+        run = self.start()
+        self.write_transcript([])
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 0)
+        self.assertIn("cannot be measured", done.stdout)
+
+    def test_unknown_run(self) -> None:
+        self.assert_exit(self.run_script("cost", "20261218-201500-a1b2"), 2, "no run")
+
+    def test_a_session_that_takes_over_is_counted(self) -> None:
+        run = self.start_on_branch()
+        self.environment["CLAUDE_CODE_SESSION_ID"] = OTHER_SESSION
+        work = a_call(self.ago(-5), "msg_work", output_tokens=2_000)
+        self.write_transcript([work], session=OTHER_SESSION)
+        # Looking at the cost of a run is not working on it.
+        self.assertIn("$0.10,", self.run_script("cost", run).stdout)
+        self.assertEqual(self.read_run(run)["sessions"], [SESSION])
+        for _ in range(2):
+            self.assert_exit(self.save(run, a_result()), 0)
+        self.assertEqual(self.read_run(run)["sessions"], [SESSION, OTHER_SESSION])
+        self.assertIn("$0.14,", self.run_script("cost", run).stdout)
 
 
 class OldPythonTest(unittest.TestCase):
