@@ -389,8 +389,18 @@ class LimitTest(RunScriptTestCase):
 
     def test_no_start_without_a_cost(self) -> None:
         """A limit that cannot be enforced refuses the run, unless it is off."""
+        fast = a_call(self.ago(50), "msg_gate", speed="fast")
+        searched = a_call(
+            self.ago(45), "msg_search", server_tool_use={"web_search_requests": 1}
+        )
         for records, reason in (
             (self.records[:1], "no API call"),
+            # In fast mode, the limit would never stop the run.
+            (
+                [self.records[0], fast, searched],
+                "the price of a call to claude-opus-5-5 is not known, nor of any "
+                "other call of the start gate",
+            ),
             ([], "command"),
             (None, "not found"),
         ):

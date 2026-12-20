@@ -1302,9 +1302,14 @@ def start(store: Store, options: argparse.Namespace) -> int:
     limit = "No cost limit applies."
     if options.limit is not None:
         # A limit that could not be applied must not be promised. A call whose
-        # price is not known leaves it compared with the others, as in cost.
+        # price is not known leaves it compared with the others, as in cost, but
+        # a start gate without a priced call, as in fast mode, foretells a run
+        # whose limit would never stop it.
         try:
-            gate, unknown = known_cost(measure(record).calls)
+            calls = measure(record).calls
+            gate, unknown = known_cost(calls)
+            if all(price_of(call) is None for call in calls):
+                raise Unmeasured(f"{unknown}, nor of any other call of the start gate")
         except Unmeasured as problem:
             raise RunError(
                 f"the cost of the run cannot be measured: {problem}. Only a run "
