@@ -53,7 +53,7 @@ is `done` in a run without a recorded branch.
 | --------: | :--------------------------------------------------------------------------- |
 |         0 | Fine                                                                         |
 |         2 | Wrong use, a result in the wrong form, or the script cannot run; it says why |
-|         3 | The run has cost more than its limit                                         |
+|         3 | The run has cost more than its limit, or its work has no price               |
 |         4 | Too many decisions in the run: the result was not stored                     |
 |         5 | No such result, or it does not cover the current commit                      |
 |         6 | The branch changes security-sensitive files, which it lists                  |
