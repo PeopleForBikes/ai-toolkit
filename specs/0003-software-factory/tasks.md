@@ -212,7 +212,7 @@ commands, and records the results.
     script reads and what the report makes public. `CHANGELOG.md`.
   - _Requirements: 13.6, 14.1, 14.4_
 
-- [ ] 13. Checkpoint - Phase 2
+- [x] 13. Checkpoint - Phase 2
   - Run `just fmt-md`, then `just ci`.
 
 - [ ] 14. Run phase 2 for real **(with a person)**
@@ -270,7 +270,8 @@ commands, and records the results.
 - [ ] 20. Check the assumptions of phase 4 **(with a person)**
   - Check that `/code-review high --include-pre-existing <base>...<branch>` runs
     on a local branch without a prompt, and that a finished agent can be
-    continued with `SendMessage`. Record the results in
+    continued with `SendMessage`. Check that an agent's commands see the
+    `CLAUDE_CODE_SESSION_ID` of the main session. Record the results in
     `specs/0003-software-factory/findings.md` and apply the design's fallbacks
     if needed.
   - _Requirements: 3.1, 17.1, 17.3_

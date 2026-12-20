@@ -348,3 +348,12 @@ from its own script (2026-12-19, prices read the same day):
 
 The second figure of `265509d3` is its agent's, which lives in a file of its
 own.
+
+The script was also tried on the transcript of the session that wrote it, while
+Claude Code was writing it, from the `pfb-claude` sandbox: `start` found the
+command, and `cost` returned 3 for a limit of $2.
+
+Not checked: which `CLAUDE_CODE_SESSION_ID` an agent's commands see. If it is
+not the one of the main session, a result saved by an agent would add a session
+without a transcript to the run, and its cost would no longer be measured. No
+agent saves a result before phase 4, whose task 20 is the place to check it.
