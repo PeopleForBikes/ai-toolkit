@@ -112,7 +112,10 @@ From here to the push, ask nothing and wait for no confirmation.
     know whether a base holds a commit, use
     `git log --oneline -1 <base>..<commit>`: it prints nothing when it does. To
     see what a branch adds, use `git diff <base>...<branch>`;
-  - do not use `git merge`, `git reset`, `git restore` or `git checkout`.
+  - do not use `git merge`, `git reset`, `git restore` or `git checkout`;
+  - do not use `rm` with a shell variable in the path, such as
+    `rm -f "$LOGS"/*.log`: Claude Code itself asks about it, whatever the
+    settings say. Overwrite the files, or write to a new folder.
 - **Commit** when the quality command passes, without asking.
 - **Record the branch as soon as it exists, before you change a file**, with the
   run script's `branch` command. For an issue, write the brief of the skill's

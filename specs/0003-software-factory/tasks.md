@@ -215,7 +215,7 @@ commands, and records the results.
 - [x] 13. Checkpoint - Phase 2
   - Run `just fmt-md`, then `just ci`.
 
-- [ ] 14. Run phase 2 for real **(with a person)**
+- [x] 14. Run phase 2 for real **(with a person)**
   - One run whose report is compared with `/usage`, and one whose limit is low
     enough to stop it. Record both in `specs/0003-software-factory/findings.md`.
   - _Requirements: 13.1, 13.4, 14.3_

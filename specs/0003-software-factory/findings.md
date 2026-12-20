@@ -7,8 +7,8 @@ what it cost.
 
 Status: complete for phase 1, with one gap: no specification has been
 implemented in autonomous mode yet, only refused by the gate (§3.4). Phase 2 is
-implemented (`just ci` passes, 177 tests), and its real runs (task 14) are still
-to do. Keep this file current as the code changes.
+complete, with its two real runs (§3.6). Keep this file current as the code
+changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -257,6 +257,19 @@ made of plain words and relative paths. The first version of that check let
 
 **Caught by**: a test that lists forms of a path, before the first commit.
 
+### 2.13 `rm` with a variable in its path prompts, whatever the settings say
+
+The run on #1409 (§3.6) ran its checks a second time and first deleted its own
+log files with `rm -f "$L"/*.status`. Claude Code asked: "Dangerous rm operation
+on possibly-empty variable path". The session skipped permission prompts, and
+the question is Claude Code's own, not one of our rules, so the test of §3.1
+cannot see it. `L` was set on the same line, to a full path.
+
+**What it cost**: about 25 seconds (the command took 38, against 13 the first
+time), because the member was there. Unattended, the run would have waited until
+someone came back. `autonomous.md` §2 now says to overwrite the files or to
+write to a new folder. The new wording has not been tried in a run.
+
 ## 3. Method — what actually worked
 
 ### 3.1 Run the commands of the instructions through the permission matcher
@@ -357,3 +370,29 @@ Not checked: which `CLAUDE_CODE_SESSION_ID` an agent's commands see. If it is
 not the one of the main session, a result saved by an agent would add a session
 without a transcript to the run, and its cost would no longer be measured. No
 agent saves a result before phase 4, whose task 20 is the place to check it.
+
+### 3.6 The real runs of phase 2
+
+Two sessions in PeopleForBikes/brokenspoke-analyzer (2026-12-20), started by a
+member with `claude --plugin-dir`. The published report and the run script, run
+again on the whole session, against what `/usage` showed at the end:
+
+| Started on                                    | Ended                                                                            | Report | Whole session | `/usage` |
+| :-------------------------------------------- | :------------------------------------------------------------------------------- | -----: | ------------: | -------: |
+| #1409, `--auto`                               | Implemented, committed and reported; push blocked by the sandbox and handed over |  $1.66 |         $1.86 |    $1.86 |
+| #1408, `--auto --limit 0.5`, stacked on #1407 | Stopped, `cost`: $0.90 when compared. Comment with the report, `ai/needs-human`  |  $0.94 |         $1.05 |    $1.05 |
+
+- **The figures agree**: the cost to the cent, and the tokens of Claude Opus 5.5
+  as far as `/usage` rounds them. `/usage` also counts a little Claude Haiku 5.5
+  ($0.0003) that is not in the transcript, one reason why the report says that
+  it can be slightly low.
+- **The published report is lower than `/usage`**, by $0.20 and $0.11: the
+  publication or the stop comes after it, as the report says.
+- **The limit stops the publication, not the spending.** The run on #1408 had
+  passed it by $0.40 when the cost was compared, with the change finished and
+  committed. It pushed nothing, and its comment says what is done, what is left
+  and where the branch is.
+- **The quality command can be run in parts.** The run on #1409 ran the recipes
+  of `just ci` in parallel and saved `just ci` as passed. Its description says
+  so; the report cannot.
+- **What did not work**: the prompt of §2.13.
