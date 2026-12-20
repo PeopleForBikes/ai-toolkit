@@ -80,12 +80,24 @@ Otherwise, the argument is one of:
 Compare the issue's `owner/name` with `gh repo view --json nameWithOwner`. If
 they differ, ask before going on: the change may belong in another repository.
 If the issue or pull request is closed or merged (`state` and `merged` in step 2
-of the procedure), or an issue already has a linked pull request (`linked_prs`
-in its step 4), say so and ask whether to continue. If the issue already carries
-`ai/in-progress` (`labels` in step 4), another run may be working on it: say so
-and ask whether to continue. Unless the user says that the other work is over,
-or that it is their own work continued, the label is not this run's, and the run
-neither adds nor removes it (rule 9 of `references/github-output.md`).
+of the procedure), say so and ask whether to continue. For an issue, read its
+labels and linked pull requests with a command of their own, whatever its
+author: the procedure skips its step 4, which also gives them, for an author
+outside the team. This reads no text the author wrote:
+
+```sh
+gh issue view <number> --repo <repo> \
+  --json labels,closedByPullRequestsReferences \
+  --jq '{labels: [.labels[].name],
+    linked_prs: [.closedByPullRequestsReferences[] | {number, url}]}'
+```
+
+If the issue already has a linked pull request, say so and ask whether to
+continue. If it already carries `ai/in-progress`, another run may be working on
+it: say so and ask whether to continue. Unless the user says that the other work
+is over, or that it is their own work continued, the label is not this run's,
+and the run neither adds nor removes it (rule 9 of
+`references/github-output.md`).
 
 ## Step 2: Look for earlier work
 
