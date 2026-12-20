@@ -64,10 +64,13 @@ condition that failed and how to meet it, and give the same command without
      this file adds to that procedure, and nothing else: the specification is
      what you implement, not the issue's text.
 
-   A branch named after the folder, or `ai/needs-human` on its issue, can come
-   from an earlier run that stopped. Say so, and that the work goes on
-   interactively, with the same command without `--auto`, which resumes the
-   feature's branch (§4).
+   A branch named after the folder can come from an earlier run that stopped.
+   Say so, and that the work goes on interactively, with the same command
+   without `--auto`, which resumes that branch (§4). `ai/needs-human` on its
+   issue, with no such branch, means that a run stopped before any work on this
+   specification, often a run from the issue. Say so, and that the stop comment
+   on the issue says how the work goes on. The same command without `--auto`
+   also removes the label when it starts the work.
 
 5. **Checkout.** `git status --porcelain` prints nothing.
 6. **Base.** Bring the base up to date with rule 3 of
