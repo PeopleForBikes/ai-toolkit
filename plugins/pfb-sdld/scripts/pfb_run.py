@@ -2,7 +2,8 @@
 """Keep the record of an autonomous run of the pfb-sdld skills.
 
 The skills hold the judgment; this script does what must be exact. It reads the
-repository of the current folder and reaches no network.
+repository of the current folder and the transcripts of the run's sessions, which
+Claude Code keeps under its configuration folder. It reaches no network.
 
 Everything is stored under the folder given by ``--data``, outside any
 repository, in ``runs/<owner>-<name>/<run ID>/``: ``run.json``, then one
@@ -14,15 +15,18 @@ the brief: agents skip a message that no later step needs.
 Usage::
 
     python3 -I pfb_run.py start --data DIR --skill S --source ISSUE_OR_SPEC --base REF
+            [--limit USD|none]
     python3 -I pfb_run.py branch RUN BRANCH --brief BRIEF.md --data DIR
     python3 -I pfb_run.py save RUN --file RESULT.json --data DIR
     python3 -I pfb_run.py load RUN STEP --data DIR
     python3 -I pfb_run.py load STEP --branch BRANCH --data DIR
     python3 -I pfb_run.py sensitive --base REF --data DIR
+    python3 -I pfb_run.py cost RUN --data DIR
+    python3 -I pfb_run.py report RUN --data DIR
 
-Exit codes: 0 fine; 2 wrong use, or the script cannot run; 4 too many decisions
-in the run; 5 the result is missing, or is not for the current commit; 6 the
-branch changes security-sensitive files.
+Exit codes: 0 fine; 2 wrong use, or the script cannot run; 3 the run cost more
+than its limit; 4 too many decisions in the run; 5 the result is missing, or is
+not for the current commit; 6 the branch changes security-sensitive files.
 """
 
 from __future__ import annotations
@@ -34,22 +38,33 @@ import re
 import secrets
 import subprocess
 import sys
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterator, Optional, Sequence
+from typing import Any, Callable, Iterable, Iterator, NamedTuple, Optional, Sequence
 
 SCHEMA = 1
 MIN_PYTHON = (3, 10)
 MAX_DECISIONS = 3
+DEFAULT_LIMIT = 10
 
 EXIT_OK = 0
 EXIT_USAGE = 2
+EXIT_LIMIT = 3
 EXIT_DECISIONS = 4
 EXIT_RESULT = 5
 EXIT_SENSITIVE = 6
 
 SKILLS = ("pfb-implement", "pfb-spec-implement")
 STEPS = ("implement", "review", "fix", "verify")
+# The rows of the run report. The calls made after the last result have their own.
+STEP_NAMES = {
+    "implement": "Implement",
+    "review": "Review",
+    "fix": "Fix",
+    "verify": "Acceptance check",
+}
+COORDINATION = "Coordination"
 STOP_REASONS = (
     "size",
     "decision",
@@ -93,18 +108,97 @@ ISSUE = re.compile(r"#?([1-9][0-9]*)")
 SPEC = re.compile(r"(?:[\w.-]+/)*specs/[0-9]{4}-[\w.-]+")
 COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 RESULT_FILE = re.compile(r"([0-9]{2,})-([a-z]+)\.json")
+LIMIT = re.compile(r"[0-9]{1,6}(?:\.[0-9]{1,2})?")
+SESSION = re.compile(r"[\w-]+")
 REMOTE = re.compile(r"(?:.*[/:])?([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
 
+
+class Tokens(NamedTuple):
+    """The tokens of an API call, by type. A price has the same fields, in order."""
+
+    input: int
+    write_5m: int
+    write_1h: int
+    read: int
+    output: int
+
+
+class Price(NamedTuple):
+    """The price of a model, in US dollars per million tokens, by type."""
+
+    input: float
+    write_5m: float
+    write_1h: float
+    read: float
+    output: float
+
+
+# To update together, from https://platform.claude.com/docs/en/about-claude/pricing
+# (see CONTRIBUTING.md). A model that is not here has no price, and a run that uses
+# it needs --limit none.
+PRICES_DATE = "2026-12-19"
+PRICES = {
+    "claude-fable-5-2": Price(8, 10, 16, 0.20, 40),
+    "claude-fable-5-1": Price(10, 12.50, 20, 0.25, 50),
+    "claude-fable-5": Price(10, 12.50, 20, 1, 50),
+    "claude-opus-5-5": Price(4, 5, 8, 0.20, 20),
+    "claude-opus-5": Price(5, 6.25, 10, 0.50, 25),
+    "claude-opus-4-8": Price(5, 6.25, 10, 0.50, 25),
+    "claude-opus-4-7": Price(5, 6.25, 10, 0.50, 25),
+    "claude-opus-4-6": Price(5, 6.25, 10, 0.50, 25),
+    "claude-opus-4-5": Price(5, 6.25, 10, 0.50, 25),
+    "claude-sonnet-5-5": Price(2, 2.50, 4, 0.10, 10),
+    "claude-sonnet-5": Price(2, 2.50, 4, 0.20, 10),
+    "claude-sonnet-4-6": Price(3, 3.75, 6, 0.30, 15),
+    "claude-haiku-5-5": Price(0.10, 0.125, 0.20, 0.01, 0.50),
+    "claude-haiku-4-5": Price(1, 1.25, 2, 0.10, 5),
+}
+# The models that cost more for a call whose prompt, cache included, is longer than
+# a number of tokens.
+LONG_PROMPT_PRICES = {
+    "claude-haiku-5-5": (100_000, Price(0.50, 0.625, 1, 0.05, 2.50)),
+}
+# The models before the 4.6 generation have a date in their ID.
+MODEL_DATE = re.compile(r"-[0-9]{8}$")
 
 START_MESSAGE = """
 **The run has started.** {run}, on {source}, based on {base} at {commit:.7}.
 
 - Nothing more is asked until the push. Write at any time to correct the run or
   to end it.
-- No cost limit applies.
+- {limit}
 - If this session does not skip permission prompts, a command that the settings
   do not allow makes the run wait. `just nono-claude-danger`, from the ai-toolkit
   repository, starts a session that does not wait."""
+LIMIT_MESSAGE = """\
+The run stops once it has cost more than {limit}, start gate included. This is an
+  estimate at API prices, compared after each step and after each task of a
+  specification: the run can pass the limit by the cost of the work between two
+  comparisons."""
+
+# What the report cannot give, and what did not happen.
+UNKNOWN = "not available"
+NOT_RUN = "not run"
+REPORT = """\
+## Run report
+
+Covers the run up to its publication. Cost: estimate at API prices of
+{date}, which can be slightly low.
+
+{table}
+
+- **Outcome:** {outcome}
+- **Duration:** {duration} · **Limit:** {limit} · **User messages:** {messages}
+- **Review:** {review} · **Decisions:** {decisions}
+- **Acceptance:** {acceptance} · **Quality:** {quality}
+- **Versions:** {versions}"""
+# The report is public. Nothing else than these forms goes from a record into it.
+VERSION = re.compile(r"[0-9][\w.+-]{0,40}")
+MODEL = re.compile(r"claude-[\w.-]{1,60}")
+EFFORT = re.compile(r"[a-z]{1,20}")
+# Words, or relative paths: not X=/a/path, nor C:/a/path.
+COMMAND_WORD = r"(?:[\w.+:=-]+|[\w.+-]+(?:/[\w.+-]+)+)"
+COMMAND = re.compile(rf"{COMMAND_WORD}(?: {COMMAND_WORD}){{0,9}}")
 
 # A check reads a value of a result and yields each problem it finds, naming the
 # field: an agent corrects the form of its result from this list.
@@ -117,6 +211,10 @@ class RunError(Exception):
     def __init__(self, message: str, code: int = EXIT_USAGE) -> None:
         super().__init__(message)
         self.code = code
+
+
+class Unmeasured(Exception):
+    """A figure of the run cannot be read from the records of its sessions."""
 
 
 def python_problem(version: Sequence[int]) -> Optional[str]:
@@ -225,6 +323,58 @@ def parse_source(text: str) -> dict[str, str]:
     if SPEC.fullmatch(folder) and ".." not in folder.split("/"):
         return {"kind": "spec", "ref": folder}
     raise RunError(f"{text!r} is neither an issue number nor a specs/NNNN-name folder")
+
+
+def parse_limit(text: str) -> Optional[float]:
+    """
+    Read a cost limit, or ``none`` to turn it off.
+
+    Parameters
+    ----------
+    text : str
+        An amount in US dollars, without the sign, or ``none``.
+
+    Returns
+    -------
+    Optional[float]
+        The ``limit_usd`` of ``run.json``.
+
+    Examples
+    --------
+    >>> parse_limit("7.50")
+    7.5
+    >>> parse_limit("none") is None
+    True
+    """
+    if text == "none":
+        return None
+    if LIMIT.fullmatch(text) is None or float(text) == 0:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is neither an amount in US dollars, such as 7.50, nor none"
+        )
+    return float(text)
+
+
+def dollars(amount: float) -> str:
+    """
+    Write an amount, without its cents when it has none.
+
+    Parameters
+    ----------
+    amount : float
+        The amount in US dollars.
+
+    Returns
+    -------
+    str
+        The amount with its sign.
+
+    Examples
+    --------
+    >>> dollars(10), dollars(7.5)
+    ('$10', '$7.50')
+    """
+    return re.sub(r"\.00$", "", f"${amount:.2f}")
 
 
 def text(value: Any, where: str) -> Iterator[str]:
@@ -481,6 +631,413 @@ def is_sensitive(path: str) -> bool:
     return any(part.startswith(".env.") for part in folded.split("/"))
 
 
+@dataclass(frozen=True)
+class Call:
+    """One call to the API, as a transcript records it."""
+
+    at: datetime
+    model: str
+    effort: Optional[str]
+    version: Optional[str]
+    tokens: Tokens
+    # False when something else than the tokens and the model changes its price.
+    standard: bool
+
+
+@dataclass(frozen=True)
+class Measurement:
+    """What the transcripts say of a run, from the user's command on."""
+
+    began: datetime
+    calls: list[Call]
+    messages: int
+
+
+def moment(value: Any) -> datetime:
+    """
+    Read a time in the form that the transcripts and the run's records use.
+
+    Parameters
+    ----------
+    value : Any
+        The time, in ISO 8601 with its zone.
+
+    Returns
+    -------
+    datetime
+        The time.
+
+    Examples
+    --------
+    >>> moment("2026-12-18T20:15:00.250Z").isoformat()
+    '2026-12-18T20:15:00.250000+00:00'
+    """
+    try:
+        found = datetime.fromisoformat(re.sub("Z$", "+00:00", value))
+    except (TypeError, ValueError) as error:
+        raise Unmeasured("a record has no valid time") from error
+    if found.tzinfo is None:
+        raise Unmeasured("a record has a time without its zone")
+    return found
+
+
+def read_transcript(path: Path) -> Iterator[dict[str, Any]]:
+    """
+    Read the records of a transcript, which Claude Code may still be writing.
+
+    The last line can therefore be cut short, and is then left out. Any other
+    damaged line could hide an API call: the transcript cannot be measured.
+    """
+    try:
+        # Not splitlines(), which also cuts at characters JSON leaves as they are.
+        lines = [line for line in path.read_bytes().split(b"\n") if line.strip()]
+    except OSError as error:
+        raise Unmeasured(f"a transcript cannot be read: {error.strerror}") from error
+    for number, line in enumerate(lines, start=1):
+        try:
+            record = json.loads(line)
+        except ValueError as error:
+            if number == len(lines):
+                return
+            raise Unmeasured("a transcript has a damaged line") from error
+        if isinstance(record, dict):
+            yield record
+
+
+def read_session(session: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return the records of a session's own transcripts, and of its agents'."""
+    config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    paths: list[Path] = []
+    if SESSION.fullmatch(session) is not None:
+        paths = sorted(config.glob(f"projects/*/{session}.jsonl"))
+    if not paths:
+        raise Unmeasured("the transcript of a session is not found")
+    agents = [
+        agent
+        for path in paths
+        for agent in sorted(path.with_suffix("").glob("subagents/**/*.jsonl"))
+    ]
+    return (
+        [record for path in paths for record in read_transcript(path)],
+        [record for path in agents for record in read_transcript(path)],
+    )
+
+
+def is_human(record: dict[str, Any]) -> bool:
+    """Tell whether a record is a message the user typed, a command included."""
+    if record.get("type") == "user":
+        origin = record.get("origin")
+    elif record.get("type") == "attachment":
+        # A message typed while the agent works is not a record of its own.
+        origin = get(record.get("attachment"), "origin")
+    else:
+        return False
+    return get(origin, "kind") == "human"
+
+
+def find_command(
+    records: Iterable[dict[str, Any]], skill: str, started: datetime
+) -> datetime:
+    """
+    Return the time of the command that started a run.
+
+    It is the last command of the run's skill before the start gate ended, or the
+    last message of the user, when the command was typed within a text.
+    """
+    # A session without a terminal records the command without an origin, and only
+    # the start of the text counts: a summary of the session can quote a command.
+    command = re.compile(
+        r"\s*(?:<command-message>[^<]*</command-message>\s*)?"
+        rf"<command-name>/(?:[\w-]+:)?{re.escape(skill)}</command-name>"
+    )
+    commands, messages = [], []
+    for record in records:
+        content = get(record.get("message"), "content")
+        named = isinstance(content, str) and command.match(content) is not None
+        named = named and record.get("type") == "user"
+        if not named and not is_human(record):
+            continue
+        at = moment(record.get("timestamp"))
+        if at.replace(microsecond=0) <= started:
+            (commands if named else messages).append(at)
+    if not commands and not messages:
+        raise Unmeasured("the command that started the run is not in the transcript")
+    return max(commands or messages)
+
+
+def read_call(record: dict[str, Any], at: datetime) -> Optional[Call]:
+    """Read an API call, or return ``None`` for a text Claude Code wrote itself."""
+    message = record.get("message")
+    model = get(message, "model")
+    if model == "<synthetic>":
+        return None
+    usage = get(message, "usage")
+    written = get(usage, "cache_creation")
+    tokens = Tokens(
+        input=get(usage, "input_tokens"),
+        write_5m=get(written, "ephemeral_5m_input_tokens"),
+        write_1h=get(written, "ephemeral_1h_input_tokens"),
+        read=get(usage, "cache_read_input_tokens"),
+        output=get(usage, "output_tokens"),
+    )
+    if not isinstance(model, str) or not all(type(n) is int for n in tokens):
+        raise Unmeasured("an API call is recorded in a form that is not known")
+    if tokens.write_5m + tokens.write_1h != get(usage, "cache_creation_input_tokens"):
+        raise Unmeasured("an API call writes to a cache that is not known")
+    effort, version = record.get("effort"), record.get("version")
+    return Call(
+        at=at,
+        model=model,
+        effort=effort if isinstance(effort, str) else None,
+        version=version if isinstance(version, str) else None,
+        tokens=tokens,
+        standard=(
+            get(usage, "speed") == "standard"
+            and get(usage, "service_tier") == "standard"
+            # The models that cannot be kept in a region say "not_available".
+            and get(usage, "inference_geo") in (None, "global", "not_available")
+            # The API bills each of its own web searches on top of the tokens.
+            and not get(get(usage, "server_tool_use"), "web_search_requests")
+        ),
+    )
+
+
+def measure(run: dict[str, Any]) -> Measurement:
+    """
+    Read what a run used from the transcripts of its sessions and their agents.
+
+    Parameters
+    ----------
+    run : dict[str, Any]
+        The ``skill``, the ``sessions`` and the ``started_at`` of ``run.json``.
+
+    Returns
+    -------
+    Measurement
+        The time of the user's command, then, from that time on, the API calls in
+        order and the number of messages the user sent.
+    """
+    sessions = [read_session(session) for session in run["sessions"]]
+    own, _ = sessions[0]
+    began = find_command(own, run["skill"], moment(run["started_at"]))
+    calls: dict[str, Call] = {}
+    messages = set()
+    for own, agents in sessions:
+        for record in own:
+            if is_human(record) and moment(record.get("timestamp")) > began:
+                messages.add(record["timestamp"])
+        for record in [*own, *agents]:
+            if record.get("type") != "assistant":
+                continue
+            at = moment(record.get("timestamp"))
+            if at < began:
+                continue
+            found = read_call(record, at)
+            if found is None:
+                continue
+            # A call has one record per part of its answer, each with the usage of
+            # the whole call, and a forked session copies those it starts from.
+            identifier = get(record.get("message"), "id")
+            if not isinstance(identifier, str):
+                raise Unmeasured("an API call has no ID")
+            calls[identifier] = found
+    if not calls:
+        raise Unmeasured("the transcript holds no API call of the run")
+    ordered = sorted(calls.values(), key=lambda found: found.at)
+    return Measurement(began=began, calls=ordered, messages=len(messages))
+
+
+def price_of(call: Call) -> Optional[Price]:
+    """Return the price that applies to a call, or ``None`` if it is not known."""
+    if not call.standard:
+        return None
+    model = MODEL_DATE.sub("", call.model)
+    if model in LONG_PROMPT_PRICES:
+        most, price = LONG_PROMPT_PRICES[model]
+        tokens = call.tokens
+        if tokens.input + tokens.write_5m + tokens.write_1h + tokens.read > most:
+            return price
+    return PRICES.get(model)
+
+
+def cost_of(calls: Iterable[Call]) -> float:
+    """Return the cost of some calls in US dollars, at API prices."""
+    total = 0.0
+    for call in calls:
+        price = price_of(call)
+        if price is None:
+            raise Unmeasured(f"the price of a call to {call.model} is not known")
+        total += sum(one * many for one, many in zip(price, call.tokens)) / 1_000_000
+    return total
+
+
+def calls_by_step(
+    calls: Iterable[Call], results: Sequence[dict[str, Any]]
+) -> dict[str, list[Call]]:
+    """
+    Split the calls of a run between its steps, in the order of their results.
+
+    A call belongs to the step whose result is saved next: the start gate is part
+    of the first step, and the publication comes after the last one.
+    """
+    ends = [(moment(result.get("saved_at")), result["step"]) for result in results]
+    steps: dict[str, list[Call]] = {STEP_NAMES[step]: [] for _, step in ends}
+    for call in calls:
+        # A result is saved with the second it was saved in, and no more.
+        at = call.at.replace(microsecond=0)
+        step = next((STEP_NAMES[step] for end, step in ends if at <= end), COORDINATION)
+        steps.setdefault(step, []).append(call)
+    return steps
+
+
+def table_row(name: str, calls: Optional[Sequence[Call]], bold: bool = False) -> str:
+    """Write a row of the report's table; without calls, its figures are unknown."""
+    cells = [UNKNOWN] * 5
+    if calls is not None:
+        sums = Tokens(*(sum(call.tokens[i] for call in calls) for i in range(5)))
+        counts = (sums.input, sums.write_5m + sums.write_1h, sums.read, sums.output)
+        cells[:4] = [f"{count:,}" for count in counts]
+        try:
+            cells[4] = f"${cost_of(calls):,.2f}"
+        except Unmeasured:
+            pass  # The tokens are known, and the price of one of the calls is not.
+    if bold:
+        name, cells[4] = f"**{name}**", f"**{cells[4]}**"
+    return f"| {name} | " + " | ".join(cells) + " |"
+
+
+def write_table(steps: dict[str, Optional[list[Call]]]) -> str:
+    """Write the report's table of tokens and costs, with its total."""
+    known = [calls for calls in steps.values() if calls is not None]
+    total = [call for calls in known for call in calls]
+    return "\n".join(
+        [
+            "| Step | Input | Cache write | Cache read | Output | Cost |",
+            "| :--- | ----: | ----------: | ---------: | -----: | ---: |",
+            *(table_row(name, calls) for name, calls in steps.items()),
+            table_row("Total", total if len(known) == len(steps) else None, bold=True),
+        ]
+    )
+
+
+def write_duration(seconds: float) -> str:
+    """
+    Write a duration in hours and minutes.
+
+    Parameters
+    ----------
+    seconds : float
+        The duration.
+
+    Returns
+    -------
+    str
+        The duration, rounded to the minute, and at least one.
+
+    Examples
+    --------
+    >>> write_duration(1085), write_duration(7500), write_duration(3)
+    ('18 min', '2 h 05 min', '1 min')
+    """
+    minutes = max(1, round(seconds / 60))
+    if minutes < 60:
+        return f"{minutes} min"
+    return f"{minutes // 60} h {minutes % 60:02} min"
+
+
+def count(number: int, name: str) -> str:
+    """
+    Write a number of things.
+
+    Parameters
+    ----------
+    number : int
+        How many there are.
+    name : str
+        The name of one of them.
+
+    Returns
+    -------
+    str
+        The number, with the name in the plural when it needs it.
+
+    Examples
+    --------
+    >>> count(1, "round"), count(0, "finding")
+    ('1 round', '0 findings')
+    """
+    return f"{number} {name}" + ("" if number == 1 else "s")
+
+
+def write_review(results: Sequence[dict[str, Any]]) -> str:
+    """Sum the reviews up: how many, what they found and what was fixed."""
+    rounds = sum(result["step"] == "review" for result in results)
+    if not rounds:
+        return NOT_RUN
+    # A finding comes back in the fix and in later reviews: its last status counts.
+    status = {
+        " ".join(entry["title"].split()).casefold(): entry["status"]
+        for result in results
+        for entry in result["findings"]
+        if entry["class"] != "none"
+    }
+    fixed = sum(value == "fixed" for value in status.values())
+    return f"{count(rounds, 'round')}, {count(len(status), 'finding')}, {fixed} fixed"
+
+
+def write_acceptance(results: Sequence[dict[str, Any]]) -> str:
+    """Sum the last acceptance check up."""
+    checks = [result["criteria"] for result in results if result["step"] == "verify"]
+    if not checks:
+        return NOT_RUN
+    given = [entry["result"] for entry in checks[-1]]
+    passed, failed, skipped = map(given.count, ("passed", "failed", "not-run"))
+    return f"{passed} passed, {failed} failed, {skipped} {NOT_RUN}"
+
+
+def write_quality(results: Sequence[dict[str, Any]]) -> str:
+    """
+    Give the quality command and its last result.
+
+    The command is a text the agent wrote: anything that is not a plain command
+    with relative paths is left out, since the report is public.
+    """
+    known = [result["quality"] for result in results if result.get("quality")]
+    if not known:
+        return NOT_RUN
+    command, result = known[-1]["command"], known[-1]["result"]
+    plain = COMMAND.fullmatch(command) is not None and len(command) <= 80
+    return f"`{command}` {result}" if plain else result
+
+
+def write_versions(calls: Iterable[Call]) -> str:
+    """List the versions of the plugin and of Claude Code, and the models."""
+    manifest = Path(__file__).resolve().parent.parent / ".claude-plugin/plugin.json"
+    try:
+        plugin = json.loads(manifest.read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError, AttributeError):
+        plugin = None
+
+    def shown(value: Any, form: "re.Pattern[str]") -> str:
+        known = isinstance(value, str) and form.fullmatch(value) is not None
+        return value if known else UNKNOWN
+
+    # Dictionaries, to keep each version once and in order.
+    agents, models = {}, {}
+    for call in calls:
+        agents[f"Claude Code {shown(call.version, VERSION)}"] = None
+        effort = shown(call.effort, EFFORT)
+        effort = f"effort {UNKNOWN}" if effort == UNKNOWN else effort
+        models[f"{shown(call.model, MODEL)} ({effort})"] = None
+    return ", ".join(
+        [
+            f"pfb-sdld {shown(plugin, VERSION)}",
+            *(agents or [f"Claude Code {UNKNOWN}"]),
+            *(models or [f"model {UNKNOWN}"]),
+        ]
+    )
+
+
 def read_text(path: str, name: str) -> str:
     """Read a file the agent wrote, which must hold some text."""
     try:
@@ -578,6 +1135,13 @@ class Store:
         return sorted(found, reverse=True)
 
 
+def join(record: dict[str, Any]) -> None:
+    """Add the current session to a run it works on, if it is another one."""
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if session and session not in record["sessions"]:
+        record["sessions"].append(session)
+
+
 def start(store: Store, options: argparse.Namespace) -> int:
     """Create a run, then print its ID and the start message."""
     session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
@@ -587,24 +1151,38 @@ def start(store: Store, options: argparse.Namespace) -> int:
     source = parse_source(options.source)
     now = datetime.now(timezone.utc)
     run = f"{now:%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"
-    store.create_run(
-        {
-            "schema": SCHEMA,
-            "id": run,
-            "skill": options.skill,
-            "source": source,
-            "repository": store.repository,
-            "base": options.base,
-            "branch": None,
-            "brief": None,
-            "sessions": [session],
-            "started_at": f"{now:%Y-%m-%dT%H:%M:%SZ}",
-            "limit_usd": None,
-        }
-    )
+    record = {
+        "schema": SCHEMA,
+        "id": run,
+        "skill": options.skill,
+        "source": source,
+        "repository": store.repository,
+        "base": options.base,
+        "branch": None,
+        "brief": None,
+        "sessions": [session],
+        "started_at": f"{now:%Y-%m-%dT%H:%M:%SZ}",
+        "limit_usd": options.limit,
+    }
+    limit = "No cost limit applies."
+    if options.limit is not None:
+        # A limit that could not be applied must not be promised.
+        try:
+            cost_of(measure(record).calls)
+        except Unmeasured as problem:
+            raise RunError(
+                f"the cost of the run cannot be measured: {problem}. Only a run "
+                "without a cost limit can start: --limit none"
+            ) from problem
+        limit = LIMIT_MESSAGE.format(limit=dollars(options.limit))
+    store.create_run(record)
     name = f"#{source['ref']}" if source["kind"] == "issue" else source["ref"]
     print(run)
-    print(START_MESSAGE.format(run=run, source=name, base=options.base, commit=base))
+    print(
+        START_MESSAGE.format(
+            run=run, source=name, base=options.base, commit=base, limit=limit
+        )
+    )
     return EXIT_OK
 
 
@@ -624,6 +1202,7 @@ def branch(store: Store, options: argparse.Namespace) -> int:
         raise RunError("--brief is for an issue: a specification is its own brief")
     record["branch"] = options.branch
     record["brief"] = brief
+    join(record)
     write_record(store.run_folder(options.run) / "run.json", record)
     if brief is not None:
         print(brief)
@@ -660,6 +1239,8 @@ def save(store: Store, options: argparse.Namespace) -> int:
     write_record(
         store.run_folder(options.run) / name, {**result, "saved_at": saved_at}
     )
+    join(record)
+    write_record(store.run_folder(options.run) / "run.json", record)
     print(name)
     return EXIT_OK
 
@@ -707,6 +1288,75 @@ def sensitive(store: Store, options: argparse.Namespace) -> int:
     return EXIT_SENSITIVE if found else EXIT_OK
 
 
+def cost(store: Store, options: argparse.Namespace) -> int:
+    """Print what a run has cost so far, and say whether it passed its limit."""
+    record = store.read_run(options.run)
+    limit = record["limit_usd"]
+    try:
+        total = cost_of(measure(record).calls)
+    except Unmeasured as problem:
+        print(f"The cost so far cannot be measured: {problem}.")
+        if limit is not None:
+            # The report says so, even if a later comparison succeeds.
+            record["limit_enforced"] = False
+            write_record(store.run_folder(options.run) / "run.json", record)
+            print("The limit is not enforced: go on.")
+        return EXIT_OK
+    print(f"Cost so far: ${total:.2f}, estimated at the API prices of {PRICES_DATE}.")
+    if limit is None:
+        print("No cost limit applies.")
+        return EXIT_OK
+    if total > limit:
+        print(f"This is more than the limit of {dollars(limit)}: the run must stop.")
+        return EXIT_LIMIT
+    print(f"The limit is {dollars(limit)}.")
+    return EXIT_OK
+
+
+def report(store: Store, options: argparse.Namespace) -> int:
+    """Print the report of a run, in Markdown, for the pull request or the issue."""
+    record = store.read_run(options.run)
+    results = [read_record(path) for _, _, path in store.result_files(options.run)]
+    if not results:
+        raise RunError("the run has no result to report on", EXIT_RESULT)
+    try:
+        measured = measure(record)
+        steps = calls_by_step(measured.calls, results)
+    except Unmeasured as problem:
+        print(f"pfb_run: the run cannot be measured: {problem}", file=sys.stderr)
+        measured, duration = None, UNKNOWN
+        steps = dict.fromkeys(STEP_NAMES[result["step"]] for result in results)
+    else:
+        passed = datetime.now(timezone.utc) - measured.began
+        duration = write_duration(passed.total_seconds())
+    calls = measured.calls if measured else []
+    limit = "none"
+    if record["limit_usd"] is not None:
+        limit = dollars(record["limit_usd"])
+        enforced = record.get("limit_enforced", True) and measured is not None
+        if not enforced or any(price_of(call) is None for call in calls):
+            limit += " (not enforced: the cost could not be measured)"
+    outcome = "pull request"
+    if results[-1]["outcome"] == "stopped":
+        outcome = f"stopped (`{results[-1]['stop']['reason']}`)"
+    print(
+        REPORT.format(
+            date=PRICES_DATE,
+            table=write_table(steps),
+            outcome=outcome,
+            duration=duration,
+            limit=limit,
+            messages=measured.messages if measured else UNKNOWN,
+            review=write_review(results),
+            decisions=count_decisions(results),
+            acceptance=write_acceptance(results),
+            quality=write_quality(results),
+            versions=write_versions(calls),
+        )
+    )
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Describe the commands and their arguments."""
     common = argparse.ArgumentParser(add_help=False)
@@ -720,6 +1370,12 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--skill", required=True, choices=SKILLS)
     command.add_argument("--source", required=True, help="issue number or spec folder")
     command.add_argument("--base", required=True, help="the ref the run starts from")
+    command.add_argument(
+        "--limit",
+        type=parse_limit,
+        default=DEFAULT_LIMIT,
+        help=f"the most the run may cost, in US dollars ({DEFAULT_LIMIT}), or none",
+    )
     command.set_defaults(action=start)
 
     command = commands.add_parser("branch", parents=[common], help="record the branch")
@@ -744,6 +1400,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     command.add_argument("--base", required=True, help="the ref the branch starts from")
     command.set_defaults(action=sensitive)
+
+    command = commands.add_parser("cost", parents=[common], help="print the cost")
+    command.add_argument("run")
+    command.set_defaults(action=cost)
+
+    command = commands.add_parser("report", parents=[common], help="print the report")
+    command.add_argument("run")
+    command.set_defaults(action=report)
     return parser
 
 

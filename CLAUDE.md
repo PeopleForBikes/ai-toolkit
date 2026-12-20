@@ -17,9 +17,10 @@ published publicly under the MIT license.
     defined in `references/autonomous.md` and `references/run-results.md`. Most
     changes to this repository stop such a run, since they touch
     security-sensitive files.
-  - `scripts/pfb_run.py`, in the plugin, keeps the record of these runs. Unlike
-    the references, it exists once. Its tests are in `scripts/test_pfb_run.py`,
-    at the root.
+  - `scripts/pfb_run.py`, in the plugin, keeps the record of these runs, limits
+    their cost and writes their report. Its price table is updated by hand
+    (`CONTRIBUTING.md`). Unlike the references, it exists once. Its tests are in
+    `scripts/test_pfb_run.py`, at the root.
 - `claude/settings/base.json`: opt-in Claude Code permission rules, which a
   contributor merges into their own, gitignored `.claude/settings.local.json`
   with `scripts/sync_claude_settings.py`. They do not enable the plugin.

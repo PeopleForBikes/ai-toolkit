@@ -178,7 +178,8 @@ feature included; that is accepted for now.
 **Publication**, once every step is done:
 
 1. `sensitive` finds nothing, `git status` is clean, and the saved results cover
-   `HEAD`.
+   `HEAD`. The run report is made here, so that the wait for an answer to the
+   push does not count in its duration.
 2. `git push -u origin <branch>`, once. The shared settings always ask here.
 3. Phase 4: create the issues for older problems.
 4. Write the description and create the draft: `gh pr create --draft` with
@@ -248,13 +249,16 @@ Exit codes: 0 fine; 2 wrong use or cannot run; 3 limit passed; 4 too many
 decisions; 5 result missing or not for `HEAD`; 6 sensitive files found.
 
 **Measuring.** The script reads `<config>/projects/*/<session>.jsonl` and every
-`*.jsonl` under that session's `subagents/`, keeps the records after the run
-started (for the duration, it looks for the command before them, see
-`findings.md` §1.1), and counts each API call once, by message ID. It takes the
-model, effort and Claude Code version from the same records, and counts as user
-messages those whose `origin.kind` is `human`, in the main session only. A
-prototype gave the spike's published cost, to the cent, for the five sessions
-compared (`d9403d28`, `265509d3`, `9deed111`, `2f139a26`, `4f88c219`).
+`*.jsonl` under that session's `subagents/`, keeps the records from the user's
+command on, the start gate included (`findings.md` §1.4), and counts each API
+call once, by message ID. The command is the last one for the run's skill before
+`started_at`. It takes the model, effort and Claude Code version from the same
+records, and counts as user messages those whose `origin.kind` is `human`, the
+ones sent while the agent works included, and never those of an agent's
+transcript. A session that records a branch or saves a result joins the run's
+`sessions`. The script gives the spike's published cost, to the cent, for the
+five sessions compared (`d9403d28`, `265509d3`, `9deed111`, `2f139a26`,
+`4f88c219`).
 
 Claude Code's own total was up to 6% higher in those sessions, because it
 includes small background calls the transcripts leave out. The report therefore
@@ -263,8 +267,9 @@ calls its figure an estimate that can be slightly low.
 **Prices** are a table in the script: per model, the price of input, output,
 cache reads, and 5-minute and 1-hour cache writes, with the date they were read
 from Anthropic's
-[pricing page](https://platform.claude.com/docs/en/about-claude/pricing). A
-model that is missing, or a call not made at standard speed, has no price.
+[pricing page](https://platform.claude.com/docs/en/about-claude/pricing). Claude
+Haiku 5.5 has a second price, for prompts above 100,000 tokens. A model that is
+missing, or a call not made at standard speed, tier and region, has no price.
 
 ### 7. Implementer (`agents/implementer.md`)
 
@@ -399,9 +404,10 @@ suspected vulnerability, and it is never posted as it is.
 }
 ```
 
-`branch` and `brief` are `null` until the branch is recorded, `brief` stays
-`null` for a specification, and `limit_usd` is `null` when there is no limit, as
-in phase 1.
+`limit_enforced` is added, with the value `false`, once the cost could not be
+compared with the limit. `branch` and `brief` are `null` until the branch is
+recorded, `brief` stays `null` for a specification, and `limit_usd` is `null`
+when there is no limit, as in phase 1.
 
 **`NN-<step>.json`**, one per saved result, numbered in order; `step` is
 `implement`, `review`, `fix` or `verify`:
@@ -463,8 +469,14 @@ Covers the run up to its publication. Cost: estimate at API prices of
 - **Versions:** pfb-sdld 1.6.0, Claude Code 2.1.352, claude-opus-5-5 (high)
 ```
 
-API calls belong to the step whose result is saved next; calls made after the
-last result count as "Coordination".
+API calls belong to the step whose result is saved next, the start gate to the
+first one; calls made after the last result count as "Coordination". Findings
+count once each, by title, with their last status. The report is public, so it
+takes no text from the records but the models, the versions, the effort and the
+quality command, each only in a plain form: a command with an absolute path, for
+example, is left out and only its result is given. When the result of a hard
+stop could not be saved, there is no report, since it would not know that the
+run stopped.
 
 ## Correctness Properties
 

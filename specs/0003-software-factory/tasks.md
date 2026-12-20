@@ -166,55 +166,56 @@ commands, and records the results.
 
 ### Phase 2: Run report and cost limit
 
-- [ ] 9. Measure a run
-  - [ ] 9.1 In `plugins/pfb-sdld/scripts/pfb_run.py`, read the transcripts as
+- [x] 9. Measure a run
+  - [x] 9.1 In `plugins/pfb-sdld/scripts/pfb_run.py`, read the transcripts as
         design §6 describes: every session of the run and its agents, records
         after the start only, each API call counted once, the user's messages
         from the main session only. Test on made-up transcripts in
         `scripts/test_pfb_run.py`: repeated message IDs, agents, a truncated
         last line, a message before the start, a missing transcript.
     - _Requirements: 13.3, 13.4, 13.5_
-  - [ ] 9.2 Add the price table, with prices and date read from Anthropic's
+  - [x] 9.2 Add the price table, with prices and date read from Anthropic's
         pricing page that day, and the command `cost`. Test each price type, an
         unknown model and a call not at standard speed. Compare the result with
         the spike's five published figures (design §6) and record it in
         `specs/0003-software-factory/findings.md`.
     - _Requirements: 13.2, 13.4, 13.5, 14.2_
 
-- [ ] 10. Enforce the cost limit
-  - [ ] 10.1 Add `--limit <usd>|none` to `start`, $10 by default; refuse to
+- [x] 10. Enforce the cost limit
+  - [x] 10.1 Add `--limit <usd>|none` to `start`, $10 by default; refuse to
         start when the cost cannot be measured and the limit is on (exit 2);
         return 3 from `cost` once the limit is passed; go on when the cost
         becomes unreadable during the run. Test each case.
     - _Requirements: 14.1, 14.3, 14.5, 14.6_
-  - [ ] 10.2 In both copies of `autonomous.md`, have the gate announce the limit
+  - [x] 10.2 In both copies of `autonomous.md`, have the gate announce the limit
         and by how much a run can pass it, and add the hard stop. In the
         `SKILL.md` of `pfb-implement` and `pfb-spec-implement`, accept
         `--limit`, and run `cost` after the step, or after each task of a
         specification.
     - _Requirements: 5.1, 14.1, 14.2, 14.3, 14.4, 14.6_
 
-- [ ] 11. Write the run report
-  - [ ] 11.1 Add the command `report`, in the form shown in the design's "Data
+- [x] 11. Write the run report
+  - [x] 11.1 Add the command `report`, in the form shown in the design's "Data
         Models", with "not available" for a figure that cannot be measured and
         "not run" for a step that did not run. Test a full run, a stopped run,
         missing figures, and that planted text, local paths, names and email
         addresses never appear.
     - _Requirements: 13.2, 13.5, 13.6, 13.7_
-  - [ ] 11.2 In both copies of `autonomous.md` and `run-results.md`, put the
+  - [x] 11.2 In both copies of `autonomous.md` and `run-results.md`, put the
         report at the end of the pull request's description or of the stop
         comment, and say so in its place when it cannot be produced.
     - _Requirements: 5.3, 6.2, 13.1, 13.8_
 
-- [ ] 12. Document phase 2
+- [x] 12. Document phase 2
   - `README.md`: the limit, the report, and why its cost can be slightly low.
-    `CONTRIBUTING.md`: how to update the price table. `CHANGELOG.md`.
+    `CONTRIBUTING.md`: how to update the price table. `SECURITY.md`: what the
+    script reads and what the report makes public. `CHANGELOG.md`.
   - _Requirements: 13.6, 14.1, 14.4_
 
-- [ ] 13. Checkpoint - Phase 2
+- [x] 13. Checkpoint - Phase 2
   - Run `just fmt-md`, then `just ci`.
 
-- [ ] 14. Run phase 2 for real **(with a person)**
+- [x] 14. Run phase 2 for real **(with a person)**
   - One run whose report is compared with `/usage`, and one whose limit is low
     enough to stop it. Record both in `specs/0003-software-factory/findings.md`.
   - _Requirements: 13.1, 13.4, 14.3_
@@ -269,7 +270,8 @@ commands, and records the results.
 - [ ] 20. Check the assumptions of phase 4 **(with a person)**
   - Check that `/code-review high --include-pre-existing <base>...<branch>` runs
     on a local branch without a prompt, and that a finished agent can be
-    continued with `SendMessage`. Record the results in
+    continued with `SendMessage`. Check that an agent's commands see the
+    `CLAUDE_CODE_SESSION_ID` of the main session. Record the results in
     `specs/0003-software-factory/findings.md` and apply the design's fallbacks
     if needed.
   - _Requirements: 3.1, 17.1, 17.3_

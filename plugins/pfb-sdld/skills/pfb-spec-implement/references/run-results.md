@@ -20,6 +20,18 @@ and one command at a time.
 | `<run script> load <run> <step> --data …`                                             | Prints the last result of a step, if it covers the current commit                     |
 | `<run script> load <step> --branch <branch> --data …`                                 | The same, for the latest run on a branch that has one                                 |
 | `<run script> sensitive --base <ref> --data …`                                        | Lists the security-sensitive files the branch changes since its base                  |
+| `<run script> cost <run> --data …`                                                    | Prints what the run has cost so far, and compares it with the limit                   |
+| `<run script> report <run> --data …`                                                  | Prints the run report, in Markdown                                                    |
+
+`start` also takes `--limit <usd>` or `--limit none`, from the user's command
+only, and applies a limit of $10 without it. It refuses to start when the run
+has a limit and its cost cannot be measured.
+
+`cost` and `report` read the transcripts of the run's sessions and their agents,
+from the user's command on. A call belongs to the step whose result is saved
+next, so save each result as soon as its step ends. The report takes the rest
+from the results, as counts and fixed words: it shows no text from them but the
+quality command, when that is a plain one.
 
 `<issue or folder>` is the issue's number, or the specification's folder from
 the repository's root. `<ref>` is the base with its remote, such as
@@ -31,6 +43,7 @@ is `done` in a run without a recorded branch.
 | --------: | :--------------------------------------------------------------------------- |
 |         0 | Fine                                                                         |
 |         2 | Wrong use, a result in the wrong form, or the script cannot run; it says why |
+|         3 | The run has cost more than its limit                                         |
 |         4 | Too many decisions in the run: the result was not stored                     |
 |         5 | No such result, or it does not cover the current commit                      |
 |         6 | The branch changes security-sensitive files, which it lists                  |

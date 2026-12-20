@@ -9,7 +9,8 @@ description:
   fix or implement an issue, a pull request's problem or a quick feature
   directly.
 argument-hint:
-  "[--auto] <GitHub issue or PR URL, #number, or a short description>"
+  "[--auto [--limit <usd>|none]] <GitHub issue or PR URL, #number, or a short
+  description>"
 disable-model-invocation: true
 allowed-tools: Bash(python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" *)
 ---
@@ -51,8 +52,9 @@ When the user's command starts with `--auto`, the run goes from an issue to a
 draft pull request without asking anything in between. Read
 `references/autonomous.md` (in this skill) before anything else and follow it:
 its start gate comes first, and it says what replaces each question below, when
-the run must stop, and how it publishes. `references/run-results.md` (in this
-skill) describes the results the run saves, with this run script:
+the run must stop, and how it publishes. `--limit <usd>`, or `--limit none`,
+changes the most the run may cost, $10 by default. `references/run-results.md`
+(in this skill) describes the results the run saves, with this run script:
 
 ```sh
 python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" <command> --data "${CLAUDE_PLUGIN_DATA}"
@@ -198,8 +200,9 @@ the label.
 ## Step 7: Finish
 
 An autonomous run commits the change as described here, saves the result of the
-step `implement`, then publishes as `references/autonomous.md` says (§5), in
-place of the steps that follow the commit.
+step `implement`, compares its cost with the limit (the run script's `cost`
+command), then publishes as `references/autonomous.md` says (§5), in place of
+the steps that follow the commit.
 
 - Report the result of the quality command honestly, including failures.
 - Summarize what changed, mapped to the acceptance criteria, and any deviation

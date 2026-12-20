@@ -6,7 +6,9 @@ description:
   committing each task as it is completed. With --auto, works alone from a
   merged specification to a draft pull request. Use when the user asks to build
   or implement a spec.
-argument-hint: "[--auto] <spec folder, e.g. specs/0006-direct-osm-download>"
+argument-hint:
+  "[--auto [--limit <usd>|none]] <spec folder, e.g.
+  specs/0006-direct-osm-download>"
 disable-model-invocation: true
 allowed-tools: Bash(python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" *)
 ---
@@ -22,8 +24,9 @@ When the user's command starts with `--auto`, the run goes from a merged
 specification to a draft pull request without asking anything in between. Read
 `references/autonomous.md` (in this skill) before anything else and follow it:
 its start gate comes first, and it says what replaces each question below, when
-the run must stop, and how it publishes. `references/run-results.md` (in this
-skill) describes the results the run saves, with this run script:
+the run must stop, and how it publishes. `--limit <usd>`, or `--limit none`,
+changes the most the run may cost, $10 by default. `references/run-results.md`
+(in this skill) describes the results the run saves, with this run script:
 
 ```sh
 python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" <command> --data "${CLAUDE_PLUGIN_DATA}"
@@ -42,6 +45,8 @@ What is particular to a specification in this mode:
   the reason `requirement`;
 - each `Checkpoint` and each task's tests must pass: one that still fails after
   you tried to fix it is a hard stop, with the reason `quality`;
+- after the commit of each task, compare the cost of the run with its limit,
+  with the run script's `cost` command, before starting the next task;
 - save one result, of the step `implement`, after the last task, with the
   specification's folder as its `brief`;
 - if the specification names no issue, there is nothing to label or to comment
@@ -176,8 +181,9 @@ infeasible:
 
 ## Finish
 
-An autonomous run makes the first two checks below, saves its result, then
-publishes as `references/autonomous.md` says (§5), in place of the rest.
+An autonomous run makes the first two checks below, saves its result, compares
+its cost with the limit, then publishes as `references/autonomous.md` says (§5),
+in place of the rest.
 
 - Run the full quality command one last time and report the result honestly,
   including failures. Commit what is left (for example a last update to

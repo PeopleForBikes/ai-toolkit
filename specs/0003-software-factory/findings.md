@@ -5,9 +5,10 @@ looks like a bug unless you know it is deliberate, traps in the libraries and
 tools, and what worked. Each entry says what the rule is, how it was caught, and
 what it cost.
 
-Status: complete for phase 1 (`just ci` passes, 130 tests), with one gap: no
-specification has been implemented in autonomous mode yet, only refused by the
-gate (§3.4). Keep this file current as the code changes.
+Status: complete for phase 1, with one gap: no specification has been
+implemented in autonomous mode yet, only refused by the gate (§3.4). Phase 2 is
+complete, with its two real runs (§3.6). Keep this file current as the code
+changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -41,6 +42,34 @@ again when the commit changed (`references/autonomous.md` §5).
 the result that reports the stop itself. The fourth one therefore goes in the
 message of the stop, not in `decisions`; otherwise the run would have no result
 at all.
+
+### 1.4 The cost starts at the command, not when the run is created
+
+The design counted the API calls made after `started_at`, which leaves the start
+gate out. A run begins at the command (glossary of `requirements.md`), and the
+gate is not small: in the four real runs of phase 1 that passed it, it cost
+$0.41, $0.39, $0.09 and $0.43, up to 60% of what the session had cost in all. A
+limit that ignores it would also be passed without being seen. `measure` in
+`plugins/pfb-sdld/scripts/pfb_run.py` therefore counts from the command, and the
+design was corrected.
+
+**Caught by**: running the script on the runs of §3.4 (task 9).
+
+### 1.5 The report is made before the push
+
+The design listed the report among the contents of the description, which is
+written after the push. The push always asks the user, who may be away, and the
+report would count that wait as the run's duration. `references/autonomous.md`
+§5 makes the report before the push.
+
+### 1.6 An unknown form is "not available", never zero
+
+The documentation does not describe the transcripts, so the script measures
+nothing at all when it meets an API call in a form it does not know, or a
+damaged line other than the last, which Claude Code can be writing at that
+moment. Skipping the record would show a cost that is too low without saying so.
+None of the 258 transcripts on the machine where this was written has such a
+line.
 
 ## 2. Library and tooling traps
 
@@ -188,6 +217,59 @@ changes a file; the instructions ask for it.
 The same trials tested §2.6 and §2.7: no command would have prompted, apart from
 the two denied on purpose.
 
+### 2.9 What a transcript holds that its first records do not show
+
+Read from 258 transcripts (Claude Code 2.1.346 to 2.1.353, 2026-12-19), each of
+these would have given a wrong figure without an error:
+
+- **A message typed while the agent works is not a `user` record.** It is an
+  `attachment` of type `queued_command`, with its own `origin`. Counting `user`
+  records alone misses exactly the messages that interrupt a run.
+- **With `claude -p`, the command has no `origin`**, so the script recognizes it
+  by its `<command-name>`, at the start of the text only: the summary that
+  replaces a long conversation can quote a command.
+- **Claude Code's own error messages look like API calls**, with the model
+  `<synthetic>` and no tokens. Without an exception, one of them would make the
+  price unknown and end the limit.
+- **A forked session copies earlier API calls**, with the same message IDs.
+- **`str.splitlines()` cuts JSON lines**: it also splits at U+2028, which JSON
+  leaves as it is inside a text. The script splits at line feeds only.
+
+### 2.10 Claude Haiku 5.5 has two prices
+
+Above 100,000 tokens of prompt, cache included, a call costs five times as much
+(pricing page, read on 2026-12-19). It is the only model with a price that
+depends on the length. The design planned one price per model.
+
+### 2.11 A result is saved with the second, an API call with the millisecond
+
+A call belongs to the step whose result is saved next. `saved_at` has no
+fraction of a second, so the call that saves a result, at 10:00:05.2, looks
+later than its own result, saved at 10:00:05, and would go to the next step.
+`calls_by_step` drops the fraction of the call before comparing.
+
+### 2.12 A quality command can hold a private path
+
+Requirement 13.2 wants the quality command in the report, and 13.7 wants no text
+of a command and no local path there. The report shows a command only when it is
+made of plain words and relative paths. The first version of that check let
+`make ROOT=/Users/<name>/…` through.
+
+**Caught by**: a test that lists forms of a path, before the first commit.
+
+### 2.13 `rm` with a variable in its path prompts, whatever the settings say
+
+The run on #1409 (§3.6) ran its checks a second time and first deleted its own
+log files with `rm -f "$L"/*.status`. Claude Code asked: "Dangerous rm operation
+on possibly-empty variable path". The session skipped permission prompts, and
+the question is Claude Code's own, not one of our rules, so the test of §3.1
+cannot see it. `L` was set on the same line, to a full path.
+
+**What it cost**: about 25 seconds (the command took 38, against 13 the first
+time), because the member was there. Unattended, the run would have waited until
+someone came back. `autonomous.md` §2 now says to overwrite the files or to
+write to a new folder. The new wording has not been tried in a run.
+
 ## 3. Method — what actually worked
 
 ### 3.1 Run the commands of the instructions through the permission matcher
@@ -203,6 +285,8 @@ waiting fails `just ci`, and so does a placeholder the test does not know.
 19 broken copies of the run script (a dropped git option, a wrong limit, a
 skipped check) each made at least one test fail, as
 `specs/learnings/workflow/break-the-config-to-test-security-tests.md` suggests.
+Phase 2 did the same with 24 copies (the gate left out of the cost, agents
+ignored, a limit that never stops, a private command shown): each was caught.
 
 ### 3.3 Try the start gate where it must refuse
 
@@ -261,3 +345,54 @@ GitHub:
   one (the commit per task, the checkpoints, the stop on a wrong requirement) is
   untested. The run script, the decisions and the publication are the same as
   for an issue.
+
+### 3.5 Check the cost against figures computed another way
+
+`cost_of` in the run script, on the five sessions whose cost the spike published
+from its own script (2026-12-19, prices read the same day):
+
+| Session    | Published     | Run script    |
+| :--------- | :------------ | :------------ |
+| `d9403d28` | $1.23         | $1.23         |
+| `265509d3` | $0.27 + $0.79 | $0.27 + $0.79 |
+| `9deed111` | $0.46         | $0.46         |
+| `2f139a26` | $0.89         | $0.89         |
+| `4f88c219` | $0.63         | $0.63         |
+
+The second figure of `265509d3` is its agent's, which lives in a file of its
+own.
+
+The script was also tried on the transcript of the session that wrote it, while
+Claude Code was writing it, from the `pfb-claude` sandbox: `start` found the
+command, and `cost` returned 3 for a limit of $2.
+
+Not checked: which `CLAUDE_CODE_SESSION_ID` an agent's commands see. If it is
+not the one of the main session, a result saved by an agent would add a session
+without a transcript to the run, and its cost would no longer be measured. No
+agent saves a result before phase 4, whose task 20 is the place to check it.
+
+### 3.6 The real runs of phase 2
+
+Two sessions in PeopleForBikes/brokenspoke-analyzer (2026-12-20), started by a
+member with `claude --plugin-dir`. The published report and the run script, run
+again on the whole session, against what `/usage` showed at the end:
+
+| Started on                                    | Ended                                                                            | Report | Whole session | `/usage` |
+| :-------------------------------------------- | :------------------------------------------------------------------------------- | -----: | ------------: | -------: |
+| #1409, `--auto`                               | Implemented, committed and reported; push blocked by the sandbox and handed over |  $1.66 |         $1.86 |    $1.86 |
+| #1408, `--auto --limit 0.5`, stacked on #1407 | Stopped, `cost`: $0.90 when compared. Comment with the report, `ai/needs-human`  |  $0.94 |         $1.05 |    $1.05 |
+
+- **The figures agree**: the cost to the cent, and the tokens of Claude Opus 5.5
+  as far as `/usage` rounds them. `/usage` also counts a little Claude Haiku 5.5
+  ($0.0003) that is not in the transcript, one reason why the report says that
+  it can be slightly low.
+- **The published report is lower than `/usage`**, by $0.20 and $0.11: the
+  publication or the stop comes after it, as the report says.
+- **The limit stops the publication, not the spending.** The run on #1408 had
+  passed it by $0.40 when the cost was compared, with the change finished and
+  committed. It pushed nothing, and its comment says what is done, what is left
+  and where the branch is.
+- **The quality command can be run in parts.** The run on #1409 ran the recipes
+  of `just ci` in parallel and saved `just ci` as passed. Its description says
+  so; the report cannot.
+- **What did not work**: the prompt of §2.13.
