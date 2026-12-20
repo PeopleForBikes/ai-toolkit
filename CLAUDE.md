@@ -46,7 +46,9 @@ See `README.md` for the full layout and user-facing documentation, and
   sequential within that `specs/` folder) holding `requirements.md` (user
   stories + EARS acceptance criteria), `design.md`, `tasks.md`, and optionally
   `spike.md` and `findings.md`. Cancelled features and No-Go spikes are renamed
-  with a `-yanked` suffix and gain a `yanked.md`.
+  with a `-yanked` suffix and gain a `yanked.md`. Once a feature is implemented,
+  its spec is frozen: a later change gets a new spec, or `/pfb-implement` when
+  it is small.
 - In a workspace, specs and learnings that concern one member live in
   `<member>/specs/`; everything else lives in the root `specs/`. Skills search
   by listing names and grepping, then open only what matches.

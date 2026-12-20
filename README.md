@@ -58,7 +58,7 @@ and create [the agent's GitHub token](#the-agents-github-token) first.
 | `pfb-issue`          | Write a GitHub issue `pfb-implement` can act on, or one that hands larger work to a spike or a spec         |
 | `pfb-review`         | Review a PR with `/code-review high`; fixes nothing, files loosely connected problems as issues             |
 | `pfb-spec-review`    | Strict review of an implementation against its spec (report only)                                           |
-| `pfb-spec-update`    | Sync a spec with what was built, or yank a cancelled feature or No-Go spike                                 |
+| `pfb-spec-update`    | Sync a spec while its feature is being built, or yank a cancelled feature or No-Go spike                    |
 | `pfb-learning`       | Capture a lesson in `specs/learnings/`, or review an approved feature's `findings.md` before merging        |
 
 Examples:
