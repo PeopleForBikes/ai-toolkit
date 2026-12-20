@@ -25,9 +25,9 @@ and one command at a time.
 
 `start` also takes `--limit <usd>` or `--limit none`, from the user's command
 only, and applies a limit of $10 without it. It refuses to start when the run
-has a limit and its cost cannot be measured, or no call of the start gate has a
-known price (in fast mode, for example), and returns 3 when the start gate alone
-cost more than the limit.
+has a limit and its cost cannot be measured, or the price of the session's
+latest call is not known (in fast mode, for example), and returns 3 when the
+start gate alone cost more than the limit.
 
 `cost` and `report` read the transcripts of the run's sessions and their agents,
 from the user's command on. `branch`, `save` and `cost` add the session they run

@@ -390,16 +390,13 @@ class LimitTest(RunScriptTestCase):
     def test_no_start_without_a_cost(self) -> None:
         """A limit that cannot be enforced refuses the run, unless it is off."""
         fast = a_call(self.ago(50), "msg_gate", speed="fast")
-        searched = a_call(
-            self.ago(45), "msg_search", server_tool_use={"web_search_requests": 1}
-        )
         for records, reason in (
             (self.records[:1], "no API call"),
             # In fast mode, the limit would never stop the run.
             (
-                [self.records[0], fast, searched],
-                "the price of a call to claude-opus-5-5 is not known, nor of any "
-                "other call of the start gate",
+                [self.records[0], fast],
+                "the price of the latest call of the session, to claude-opus-5-5, "
+                "is not known, and the limit would not count its work",
             ),
             ([], "command"),
             (None, "not found"),
@@ -417,6 +414,27 @@ class LimitTest(RunScriptTestCase):
                 self.assertIn("--limit none", done.stderr)
                 self.assertFalse(self.data.exists())
         self.start("12", "--limit", "none")
+
+    def test_no_start_in_fast_mode(self) -> None:
+        """The session's latest call shows how the run works, whatever came before."""
+        fast = a_call(self.ago(40), "msg_fast", speed="fast")
+        start = ("start", "--skill", "pfb-implement", "--source", "12")
+        # An agent on a model that fast mode leaves alone has a price.
+        self.write_transcript([a_call(self.ago(45), "msg_agent")], agent="a1")
+        for records in (
+            [self.records[0], a_call(self.ago(50), "msg_gate", speed="fast")],
+            # Fast mode turned on during the start gate.
+            [*self.records, fast],
+        ):
+            with self.subTest(records=len(records)):
+                self.write_transcript(records)
+                done = self.run_script(*start, "--base", "main")
+                self.assert_exit(done, 2, "the latest call of the session")
+                self.assertIn("--limit none", done.stderr)
+                self.assertFalse(self.data.exists())
+        # Fast mode turned off during the start gate.
+        self.write_transcript([self.records[0], fast, a_call(self.ago(30), "msg_end")])
+        self.start("12", "--limit", "1")
 
     def test_below_and_above(self) -> None:
         """The start gate already cost 10 cents."""
@@ -463,7 +481,7 @@ class LimitTest(RunScriptTestCase):
     def test_a_start_gate_with_an_unknown_price(self) -> None:
         """The limit applies to the calls that have a price, as in cost."""
         unknown = a_call(self.ago(45), "msg_unknown", "claude-opus-9")
-        self.write_transcript([*self.records, unknown])
+        self.write_transcript([unknown], agent="a1")
         start = ("start", "--skill", "pfb-implement", "--source", "12")
         done = self.run_script(*start, "--base", "main", "--limit", "0.09")
         self.assert_exit(done, 3, "the start gate alone cost at least $0.10")

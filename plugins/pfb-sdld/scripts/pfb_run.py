@@ -760,6 +760,9 @@ class Measurement:
     began: datetime
     calls: list[Call]
     messages: int
+    # The latest call of the sessions themselves, not of their agents: it shows
+    # how the run works now, in fast mode for example.
+    latest: Optional[Call]
 
 
 def moment(value: Any) -> datetime:
@@ -936,18 +939,23 @@ def measure(run: dict[str, Any]) -> Measurement:
     -------
     Measurement
         The time of the user's command, then, from that time on, the API calls in
-        order and the number of messages the user sent.
+        order, the number of messages the user sent and the latest call of the
+        sessions themselves, if they made one.
     """
     sessions = [read_session(session) for session in run["sessions"]]
     own, _ = sessions[0]
     began = find_command(own, run["skill"], moment(run["started_at"]))
     calls: dict[str, Call] = {}
     messages = set()
+    latest: Optional[Call] = None
     for own, agents in sessions:
         for record in own:
             if is_human(record) and moment(record.get("timestamp")) > began:
                 messages.add(record["timestamp"])
-        for record in [*own, *agents]:
+        # Whether a record belongs to the session itself, or to one of its agents.
+        sources = [(True, record) for record in own]
+        sources += [(False, record) for record in agents]
+        for mine, record in sources:
             if record.get("type") != "assistant":
                 continue
             at = moment(record.get("timestamp"))
@@ -962,10 +970,14 @@ def measure(run: dict[str, Any]) -> Measurement:
             if not isinstance(identifier, str):
                 raise Unmeasured("an API call has no ID")
             calls[identifier] = found
+            if mine and (latest is None or found.at > latest.at):
+                latest = found
     if not calls:
         raise Unmeasured("the transcript holds no API call of the run")
     ordered = sorted(calls.values(), key=lambda found: found.at)
-    return Measurement(began=began, calls=ordered, messages=len(messages))
+    return Measurement(
+        began=began, calls=ordered, messages=len(messages), latest=latest
+    )
 
 
 def price_of(call: Call) -> Optional[Price]:
@@ -994,6 +1006,22 @@ def known_cost(calls: Iterable[Call]) -> tuple[float, Optional[str]]:
             continue
         total += sum(one * many for one, many in zip(price, call.tokens)) / 1_000_000
     return total, unknown
+
+
+def unpriced_work(measured: Measurement) -> Optional[str]:
+    """
+    Say why the limit cannot count the work of the run's sessions, if it cannot:
+    the price of their latest call is not known.
+    """
+    latest = measured.latest
+    if latest is None:
+        return "the sessions of the run made no API call of their own"
+    if price_of(latest) is None:
+        return (
+            f"the price of the latest call of the session, to {latest.model}, is "
+            "not known, and the limit would not count its work"
+        )
+    return None
 
 
 def cost_of(calls: Iterable[Call]) -> float:
@@ -1303,13 +1331,14 @@ def start(store: Store, options: argparse.Namespace) -> int:
     if options.limit is not None:
         # A limit that could not be applied must not be promised. A call whose
         # price is not known leaves it compared with the others, as in cost, but
-        # a start gate without a priced call, as in fast mode, foretells a run
-        # whose limit would never stop it.
+        # not the session's latest one: the run works as it does, in fast mode
+        # for example, and the limit would not count its work.
         try:
-            calls = measure(record).calls
-            gate, unknown = known_cost(calls)
-            if all(price_of(call) is None for call in calls):
-                raise Unmeasured(f"{unknown}, nor of any other call of the start gate")
+            measured = measure(record)
+            gate, unknown = known_cost(measured.calls)
+            unpriced = unpriced_work(measured)
+            if unpriced is not None:
+                raise Unmeasured(unpriced)
         except Unmeasured as problem:
             raise RunError(
                 f"the cost of the run cannot be measured: {problem}. Only a run "
