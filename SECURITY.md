@@ -318,11 +318,12 @@ profile allows.
 - security-sensitive files (credentials, permission rules, sandbox profiles,
   agent instructions, CI workflows, Git hooks). A change that needs one stops
   the run. Before the push, the run script checks the branch's whole diff for
-  the common ones. It knows them by name only, and not what else a project
-  considers sensitive;
+  the common ones, and for every file of a Claude Code plugin. It knows them by
+  name only, and not what else a project considers sensitive;
 - the cost limit, $10 unless the command sets another. The run compares its cost
-  only after each step or task, so it can pass the limit before it stops, and it
-  goes on if the cost becomes unreadable;
+  only after each step or task, so it can pass the limit before it stops. A call
+  whose price is unknown leaves the limit compared with the other calls alone,
+  and the run goes on if the cost becomes unreadable;
 - the nono profile, which autonomous mode does not widen.
 
 The gate, the limit of three decisions, the cost limit and the stops are

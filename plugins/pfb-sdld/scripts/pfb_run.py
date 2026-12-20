@@ -83,14 +83,24 @@ LEVELS = ("low", "medium", "high")
 # The files that hold or control credentials, permissions, agent instructions, CI
 # or Git hooks in most repositories. A path is sensitive when one of these names
 # is a folder in it or its last part, at any depth and whatever the case: macOS
-# and Windows open claude.md as CLAUDE.md.
+# and Windows open claude.md as CLAUDE.md. Every file of a plugin is sensitive too
+# (PLUGIN_MANIFEST).
 SENSITIVE_NAMES = (
     ".claude",
+    ".claude-plugin",
+    ".mcp.json",
     "CLAUDE.md",
+    "CLAUDE.local.md",
     "AGENTS.md",
+    "GEMINI.md",
     "SKILL.md",
     "skills",
     "agents",
+    "hooks/hooks.json",
+    ".github/copilot-instructions.md",
+    ".github/instructions",
+    ".cursor",
+    ".cursorrules",
     "claude/settings",
     "nono",
     ".github/workflows",
@@ -102,6 +112,11 @@ SENSITIVE_NAMES = (
     ".env",
     "secrets",
 )
+
+# The file that makes its folder a Claude Code plugin, whose hooks, scripts and
+# servers run on the machine of whoever installs it, wherever its manifest puts
+# them.
+PLUGIN_MANIFEST = ".claude-plugin/plugin.json"
 
 RUN_ID = re.compile(r"\d{8}-\d{6}-[0-9a-f]{4}")
 ISSUE = re.compile(r"#?([1-9][0-9]*)")
@@ -196,8 +211,9 @@ Covers the run up to its publication. Cost: estimate at API prices of
 VERSION = re.compile(r"[0-9][\w.+-]{0,40}")
 MODEL = re.compile(r"claude-[\w.-]{1,60}")
 EFFORT = re.compile(r"[a-z]{1,20}")
-# Words, or relative paths: not X=/a/path, nor C:/a/path.
-COMMAND_WORD = r"(?:[\w.+:=-]+|[\w.+-]+(?:/[\w.+-]+)+)"
+# Words, or relative paths: not X=/a/path, nor C:/a/path. No value given with "=",
+# such as TOKEN=… or --password=…, which is often a secret or a host.
+COMMAND_WORD = r"(?:[\w.+:-]+|[\w.+-]+(?:/[\w.+-]+)+)"
 COMMAND = re.compile(rf"{COMMAND_WORD}(?: {COMMAND_WORD}){{0,9}}")
 
 # A check reads a value of a result and yields each problem it finds, naming the
@@ -601,6 +617,36 @@ def count_decisions(results: Sequence[dict[str, Any]]) -> int:
     return len(questions)
 
 
+def plugin_folders(paths: Iterable[str]) -> set[str]:
+    """
+    Return the folders that hold a plugin, with their last slash.
+
+    Parameters
+    ----------
+    paths : Iterable[str]
+        Paths from the repository's root, as git prints them.
+
+    Returns
+    -------
+    set[str]
+        The folder of each plugin manifest, folded; ``""`` for the root.
+
+    Examples
+    --------
+    >>> sorted(plugin_folders(["plugins/a/.claude-plugin/plugin.json", "README.md"]))
+    ['plugins/a/']
+    >>> plugin_folders([".Claude-Plugin/plugin.json"])
+    {''}
+    """
+    manifest = PLUGIN_MANIFEST.casefold()
+    found = set()
+    for path in paths:
+        folded = path.casefold()
+        if folded == manifest or folded.endswith(f"/{manifest}"):
+            found.add(folded[: -len(manifest)])
+    return found
+
+
 def is_sensitive(path: str) -> bool:
     """
     Tell whether a path is one of the common security-sensitive files.
@@ -741,25 +787,37 @@ def find_command(
     """
     Return the time of the command that started a run.
 
-    It is the last command of the run's skill before the start gate ended, or the
-    last message of the user, when the command was typed within a text.
+    It is the last command of the run's skill with ``--auto`` before the start
+    gate ended, whether the user typed it as a command or within a text; without
+    one, the last message of the user.
     """
     # A session without a terminal records the command without an origin, and only
     # the start of the text counts: a summary of the session can quote a command.
+    name = rf"/(?:[\w-]+:)?{re.escape(skill)}"
     command = re.compile(
         r"\s*(?:<command-message>[^<]*</command-message>\s*)?"
-        rf"<command-name>/(?:[\w-]+:)?{re.escape(skill)}</command-name>"
+        rf"<command-name>{name}</command-name>\s*"
+        r"<command-args>[^<]*(?<![\w-])--auto(?![\w-])"
     )
+    # Not a path that ends with the skill's name, such as skills/pfb-implement,
+    # and --auto on the same line.
+    typed = re.compile(rf"(?<![\w./-]){name}[ \t]+(?:\S+[ \t]+)*?--auto(?![\w-])")
     commands, messages = [], []
     for record in records:
         content = get(record.get("message"), "content")
         named = isinstance(content, str) and command.match(content) is not None
         named = named and record.get("type") == "user"
-        if not named and not is_human(record):
+        human = is_human(record)
+        if not named and not human:
             continue
         at = moment(record.get("timestamp"))
-        if at.replace(microsecond=0) <= started:
-            (commands if named else messages).append(at)
+        if at.replace(microsecond=0) > started:
+            continue
+        if human and not named:
+            # A message typed while the agent works holds its text as a prompt.
+            text = get(record.get("attachment"), "prompt") or content
+            named = isinstance(text, str) and typed.search(text) is not None
+        (commands if named else messages).append(at)
     if not commands and not messages:
         raise Unmeasured("the command that started the run is not in the transcript")
     return max(commands or messages)
@@ -860,14 +918,26 @@ def price_of(call: Call) -> Optional[Price]:
     return PRICES.get(model)
 
 
-def cost_of(calls: Iterable[Call]) -> float:
-    """Return the cost of some calls in US dollars, at API prices."""
-    total = 0.0
+def known_cost(calls: Iterable[Call]) -> tuple[float, Optional[str]]:
+    """
+    Return the cost of the calls whose price is known, in US dollars, at API
+    prices, and why the others have none, if there are others.
+    """
+    total, unknown = 0.0, None
     for call in calls:
         price = price_of(call)
         if price is None:
-            raise Unmeasured(f"the price of a call to {call.model} is not known")
+            unknown = unknown or f"the price of a call to {call.model} is not known"
+            continue
         total += sum(one * many for one, many in zip(price, call.tokens)) / 1_000_000
+    return total, unknown
+
+
+def cost_of(calls: Iterable[Call]) -> float:
+    """Return the cost of some calls in US dollars, at API prices."""
+    total, unknown = known_cost(calls)
+    if unknown is not None:
+        raise Unmeasured(unknown)
     return total
 
 
@@ -1135,11 +1205,13 @@ class Store:
         return sorted(found, reverse=True)
 
 
-def join(record: dict[str, Any]) -> None:
+def join(record: dict[str, Any]) -> bool:
     """Add the current session to a run it works on, if it is another one."""
     session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
-    if session and session not in record["sessions"]:
-        record["sessions"].append(session)
+    if not session or session in record["sessions"]:
+        return False
+    record["sessions"].append(session)
+    return True
 
 
 def start(store: Store, options: argparse.Namespace) -> int:
@@ -1168,12 +1240,18 @@ def start(store: Store, options: argparse.Namespace) -> int:
     if options.limit is not None:
         # A limit that could not be applied must not be promised.
         try:
-            cost_of(measure(record).calls)
+            gate = cost_of(measure(record).calls)
         except Unmeasured as problem:
             raise RunError(
                 f"the cost of the run cannot be measured: {problem}. Only a run "
                 "without a cost limit can start: --limit none"
             ) from problem
+        if gate > options.limit:
+            raise RunError(
+                f"the start gate alone cost ${gate:.2f}, more than the limit of "
+                f"{dollars(options.limit)}: the run cannot start with this limit",
+                EXIT_LIMIT,
+            )
         limit = LIMIT_MESSAGE.format(limit=dollars(options.limit))
     store.create_run(record)
     name = f"#{source['ref']}" if source["kind"] == "issue" else source["ref"]
@@ -1282,7 +1360,17 @@ def sensitive(store: Store, options: argparse.Namespace) -> int:
         *("diff", "--name-only", "-z", "--no-renames", "--no-relative"),
         *("--ignore-submodules=none", f"{base}...HEAD"),
     )
-    found = [path for path in changed.split("\0") if path and is_sensitive(path)]
+    paths = [path for path in changed.split("\0") if path]
+    # A plugin's manifest can be in the base, on the branch, or in both.
+    plugins = set()
+    for commit in (base, "HEAD"):
+        tree = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", commit)
+        plugins |= plugin_folders(tree.split("\0"))
+    found = [
+        path
+        for path in paths
+        if is_sensitive(path) or any(path.casefold().startswith(p) for p in plugins)
+    ]
     for path in found:
         print(path)
     return EXIT_SENSITIVE if found else EXIT_OK
@@ -1291,24 +1379,43 @@ def sensitive(store: Store, options: argparse.Namespace) -> int:
 def cost(store: Store, options: argparse.Namespace) -> int:
     """Print what a run has cost so far, and say whether it passed its limit."""
     record = store.read_run(options.run)
+    # The session that compares works on the run, which may have started in
+    # another one: its work counts from this comparison on.
+    joined = join(record)
     limit = record["limit_usd"]
     try:
-        total = cost_of(measure(record).calls)
+        total, unknown = known_cost(measure(record).calls)
     except Unmeasured as problem:
         print(f"The cost so far cannot be measured: {problem}.")
         if limit is not None:
             # The report says so, even if a later comparison succeeds.
             record["limit_enforced"] = False
-            write_record(store.run_folder(options.run) / "run.json", record)
+            joined = True
             print("The limit is not enforced: go on.")
+        if joined:
+            write_record(store.run_folder(options.run) / "run.json", record)
         return EXIT_OK
-    print(f"Cost so far: ${total:.2f}, estimated at the API prices of {PRICES_DATE}.")
+    if joined:
+        write_record(store.run_folder(options.run) / "run.json", record)
+    least = "at least " if unknown else ""
+    print(
+        f"Cost so far: {least}${total:.2f}, estimated at the API prices of "
+        f"{PRICES_DATE}."
+    )
+    if unknown:
+        print(f"Some calls are left out: {unknown}.")
     if limit is None:
         print("No cost limit applies.")
         return EXIT_OK
     if total > limit:
         print(f"This is more than the limit of {dollars(limit)}: the run must stop.")
         return EXIT_LIMIT
+    if unknown:
+        print(
+            f"The limit of {dollars(limit)} is only compared with the calls whose "
+            "price is known: go on."
+        )
+        return EXIT_OK
     print(f"The limit is {dollars(limit)}.")
     return EXIT_OK
 
@@ -1334,8 +1441,10 @@ def report(store: Store, options: argparse.Namespace) -> int:
     if record["limit_usd"] is not None:
         limit = dollars(record["limit_usd"])
         enforced = record.get("limit_enforced", True) and measured is not None
-        if not enforced or any(price_of(call) is None for call in calls):
+        if not enforced:
             limit += " (not enforced: the cost could not be measured)"
+        elif any(price_of(call) is None for call in calls):
+            limit += " (compared with the calls whose price is known)"
     outcome = "pull request"
     if results[-1]["outcome"] == "stopped":
         outcome = f"stopped (`{results[-1]['stop']['reason']}`)"

@@ -80,7 +80,8 @@ condition that failed and how to meet it, and give the same command without
    one, the script applies its default, $10. The check fails if the script is
    missing or returns anything but 0. When the cost cannot be measured, say that
    only the user can start the run without a limit, with `--limit none`: do not
-   add it yourself.
+   add it yourself. When it returns 3, the start gate alone cost more than the
+   limit: say that the user can start the run again with a higher one.
 
 When everything passed:
 
@@ -125,9 +126,10 @@ From here to the push, ask nothing and wait for no confirmation.
   saved or published.
 - **Compare the cost with the limit** with the run script's `cost` command, once
   the step's result is saved and, for a specification, after the commit of each
-  task. On 0, go on, even when it says that the cost cannot be measured. On 3,
-  stop (§4), with the reason `cost`: start nothing else, not even a task that
-  looks small.
+  task. Run it in the session that does the work, even when the run started in
+  another one: the comparison counts that session from then on. On 0, go on,
+  even when it says that the cost cannot be measured. On 3, stop (§4), with the
+  reason `cost`: start nothing else, not even a task that looks small.
 - **Do not hand a command over** (rule 1 of `references/github-output.md`)
   before the publication. When one is blocked, do without it if the work does
   not need it; otherwise stop (§4), with the reason `requirement`.

@@ -423,6 +423,35 @@ class LimitTest(RunScriptTestCase):
         self.assert_exit(done, 3)
         self.assertIn("more than the limit of $1: the run must stop", done.stdout)
 
+    def test_the_calls_with_a_price_are_enough_to_stop(self) -> None:
+        """A call whose price is not known does not turn the limit off."""
+        run = self.start("12", "--limit", "1")
+        self.write_transcript([a_call(self.ago(-6), "m", speed="fast")], agent="a1")
+        self.spend(45_001)
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 3)
+        self.assertIn("Cost so far: at least $1.00,", done.stdout)
+        self.assertIn("more than the limit of $1: the run must stop", done.stdout)
+
+    def test_below_the_limit_with_an_unknown_price(self) -> None:
+        run = self.start("12", "--limit", "1")
+        self.write_transcript([a_call(self.ago(-6), "m", "claude-opus-9")], agent="a1")
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 0)
+        self.assertIn("Cost so far: at least $0.10,", done.stdout)
+        self.assertIn("the price of a call to claude-opus-9 is not known", done.stdout)
+        self.assertIn("only compared with the calls whose price is known", done.stdout)
+
+    def test_no_start_above_the_limit(self) -> None:
+        """The start gate alone can cost more: the work must not begin."""
+        start = ("start", "--skill", "pfb-implement", "--source", "12")
+        done = self.run_script(*start, "--base", "main", "--limit", "0.09")
+        self.assert_exit(done, 3, "the start gate alone cost $0.10")
+        self.assertIn("the limit of $0.09", done.stderr)
+        self.assertEqual(done.stdout, "")
+        self.assertFalse(self.data.exists())
+        self.start("12", "--limit", "0.10")
+
     def test_default_limit(self) -> None:
         run = self.start()
         self.spend(500_000)
@@ -919,6 +948,15 @@ class SensitiveTest(RunScriptTestCase):
             ".env",
             ".env.example",
             "secrets/key.pem",
+            ".mcp.json",
+            "CLAUDE.local.md",
+            "GEMINI.md",
+            ".github/copilot-instructions.md",
+            ".github/instructions/python.instructions.md",
+            ".cursor/rules/style.mdc",
+            ".cursorrules",
+            ".claude-plugin/marketplace.json",
+            "plugins/demo/hooks/hooks.json",
         ]
         for path in paths:
             for place in (path, f"packages/lib/{path}"):
@@ -934,6 +972,8 @@ class SensitiveTest(RunScriptTestCase):
             "claude/README.md",
             "docs/CLAUDE.md.txt",
             ".envrc",
+            "src/hooks/useCity.ts",
+            "src/plugins/cities.py",
         ):
             with self.subTest(path=path):
                 self.assertFalse(pfb_run.is_sensitive(path))
@@ -986,6 +1026,26 @@ class SensitiveTest(RunScriptTestCase):
         self.git("switch", "--quiet", "city-case")
         self.commit({"src/cities.py": "x = 2\n"})
         self.assert_sensitive()
+
+    def test_every_file_of_a_plugin(self) -> None:
+        """Its hooks and scripts run on the machine of whoever installs it."""
+        self.git("switch", "--quiet", "main")
+        manifest = "plugins/é a/.claude-plugin/plugin.json"
+        script = "plugins/é a/scripts/run.py"
+        self.commit({manifest: "{}\n", script: "\n", "plugins/notes.md": "\n"})
+        self.git("switch", "--quiet", "-C", "city-case")
+        self.commit({script: "x = 1\n", "plugins/notes.md": "a\n"})
+        self.assert_sensitive(script)
+        # Removing the manifest does not hide the rest, whatever the folder.
+        self.git("rm", "--quiet", manifest)
+        self.git("commit", "--quiet", "-m", "Delete")
+        self.repository = self.repository / "src"
+        self.assert_sensitive(script, manifest)
+
+    def test_a_plugin_the_branch_adds(self) -> None:
+        manifest = "tools/.claude-plugin/plugin.json"
+        self.commit({manifest: "{}\n", "tools/hooks/check.sh": "\n"})
+        self.assert_sensitive(manifest, "tools/hooks/check.sh")
 
     def test_unknown_base(self) -> None:
         done = self.run_script("sensitive", "--base", "origin/missing")
@@ -1086,6 +1146,40 @@ class MeasureTest(RunScriptTestCase):
         self.write_transcript([*self.records, headless, other, later])
         self.assertEqual(stamp(self.measure().began), stamp(self.ago(55)))
         self.assertEqual(self.measure().messages, 2)
+
+    def test_a_text_after_an_older_command(self) -> None:
+        """The work done before it in the session is not part of the run."""
+        older = a_command(self.ago(90))
+        for name in ("/pfb-implement", "/pfb-sdld:pfb-implement"):
+            typed = a_message(self.ago(60), f"Please run {name} --auto #13")
+            queued = {
+                "type": "attachment",
+                "timestamp": stamp(self.ago(60)),
+                "attachment": {
+                    "type": "queued_command",
+                    "origin": {"kind": "human"},
+                    "prompt": typed["message"]["content"],
+                },
+            }
+            for record in (typed, queued):
+                with self.subTest(name=name, type=record["type"]):
+                    # A correction sent during the start gate is not its command.
+                    note = a_message(self.ago(55), "See /pfb-implement too.")
+                    self.write_transcript([older, record, note, self.records[1]])
+                    self.assertEqual(stamp(self.measure().began), stamp(self.ago(60)))
+
+    def test_an_interactive_command_starts_no_run(self) -> None:
+        older = a_command(self.ago(90))
+        content = older["message"]["content"].replace("--auto ", "")
+        older["message"]["content"] = content
+        typed = a_message(self.ago(60), "Now do #13 alone, with the same skill.")
+        # Neither the path of a skill nor a flag on another line is a command.
+        path = a_message(self.ago(70), "Read skills/pfb-implement --auto")
+        other_line = a_message(self.ago(65), "Run /pfb-implement #13\nThen --auto.")
+        self.write_transcript([older, path, other_line, self.records[1]])
+        self.assertEqual(stamp(self.measure().began), stamp(self.ago(65)))
+        self.write_transcript([older, typed, self.records[1]])
+        self.assertEqual(stamp(self.measure().began), stamp(self.ago(60)))
 
     def test_a_command_that_is_only_quoted(self) -> None:
         command = a_command(self.ago(45))["message"]["content"]
@@ -1262,13 +1356,23 @@ class CostTest(RunScriptTestCase):
         self.environment["CLAUDE_CODE_SESSION_ID"] = OTHER_SESSION
         work = a_call(self.ago(-5), "msg_work", output_tokens=2_000)
         self.write_transcript([work], session=OTHER_SESSION)
-        # Looking at the cost of a run is not working on it.
-        self.assertIn("$0.10,", self.run_script("cost", run).stdout)
-        self.assertEqual(self.read_run(run)["sessions"], [SESSION])
+        # From its first comparison on: a specification saves only at its end.
         for _ in range(2):
-            self.assert_exit(self.save(run, a_result()), 0)
-        self.assertEqual(self.read_run(run)["sessions"], [SESSION, OTHER_SESSION])
-        self.assertIn("$0.14,", self.run_script("cost", run).stdout)
+            self.assertIn("$0.14,", self.run_script("cost", run).stdout)
+            self.assertEqual(self.read_run(run)["sessions"], [SESSION, OTHER_SESSION])
+        # A third session that saves counts too, and what the second did stays.
+        third = OTHER_SESSION.replace("4f88c219", "5a99d320")
+        self.environment["CLAUDE_CODE_SESSION_ID"] = third
+        self.write_transcript([a_call(self.ago(-6), "msg_end")], session=third)
+        self.assert_exit(self.save(run, a_result()), 0)
+        self.assertIn("$0.15,", self.run_script("cost", run).stdout)
+
+    def test_the_limit_stops_a_session_that_takes_over(self) -> None:
+        run = self.start_on_branch()
+        self.environment["CLAUDE_CODE_SESSION_ID"] = OTHER_SESSION
+        work = a_call(self.ago(-5), "msg_work", output_tokens=1_250_000)
+        self.write_transcript([work], session=OTHER_SESSION)
+        self.assert_exit(self.run_script("cost", run), 3)
 
 
 class ReportTest(RunScriptTestCase):
@@ -1419,7 +1523,7 @@ class ReportTest(RunScriptTestCase):
         total = "| **Total** | 1,000 | 0 | 0 | 1,000 | **not available** |\n"
         self.assertIn(total, report)
         self.assertIn("**Duration:** 18 min", report)
-        self.assertIn("(not enforced: ", report)
+        self.assertIn("$10 (compared with the calls whose price is known)", report)
         self.assertIn("claude-opus-9 (effort not available)", report)
 
     def test_a_limit_that_was_not_enforced_once(self) -> None:
@@ -1501,6 +1605,9 @@ class ReportTest(RunScriptTestCase):
             "check `whoami`",
             "just ci\njodoe",
             "check " + "a" * 100,
+            "DB_PASSWORD=hunter2 just ci",
+            "API_TOKEN=abc123 DB_HOST=db.internal.example.org pytest tests",
+            "check --token=abc123",
         ):
             with self.subTest(command=command):
                 self.assertEqual(shown(command), "passed")
