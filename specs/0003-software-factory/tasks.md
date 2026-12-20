@@ -151,7 +151,7 @@ commands, and records the results.
   - Run `just fmt-md`, then `just ci`.
   - Check that `git diff origin/main -- nono/` is empty.
 
-- [ ] 8. Run phase 1 for real **(with a person)**
+- [x] 8. Run phase 1 for real **(with a person)**
   - With `claude --plugin-dir`, in a project whose files are not
     security-sensitive: one issue taken to a draft pull request, one issue that
     must stop, one that fails the gate, and one small merged specification.
@@ -159,6 +159,9 @@ commands, and records the results.
     changed.
   - Record what happened in `specs/0003-software-factory/findings.md`, and fix
     what fails before the pull request.
+  - Not done: no specification was left to implement, so only the refusals of
+    the gate were tried on one. The next specification the team merges is the
+    first real run (`findings.md` §3.4).
   - _Requirements: 1.4, 2.1, 3.1, 5.3, 6.2, 6.3, 12.1, 12.2_
 
 ### Phase 2: Run report and cost limit

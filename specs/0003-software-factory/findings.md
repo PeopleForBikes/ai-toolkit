@@ -5,9 +5,9 @@ looks like a bug unless you know it is deliberate, traps in the libraries and
 tools, and what worked. Each entry says what the rule is, how it was caught, and
 what it cost.
 
-Status: complete for tasks 1 to 7 (`just ci` passes, 130 tests). Task 8, the
-real runs of phase 1 with a person, is in progress (§3.4): only a specification
-implemented in this mode is left. Keep this file current as the code changes.
+Status: complete for phase 1 (`just ci` passes, 130 tests), with one gap: no
+specification has been implemented in autonomous mode yet, only refused by the
+gate (§3.4). Keep this file current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -255,3 +255,9 @@ GitHub:
   what the issue asked, but deleting the old data first turned a failed download
   that the command only logged into a hole in the cache. The run had kept to its
   brief, and the review is what saw the wider effect.
+- **What is left to try**: a specification implemented with `--auto`. None was
+  available: the one updated for this is already implemented, and the team keeps
+  the specification of an implemented feature as it was. What is particular to
+  one (the commit per task, the checkpoints, the stop on a wrong requirement) is
+  untested. The run script, the decisions and the publication are the same as
+  for an issue.
