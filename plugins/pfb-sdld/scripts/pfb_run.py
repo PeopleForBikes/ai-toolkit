@@ -22,10 +22,11 @@ Usage::
     python3 -I pfb_run.py load STEP --branch BRANCH --data DIR
     python3 -I pfb_run.py sensitive --base REF --data DIR
     python3 -I pfb_run.py cost RUN --data DIR
+    python3 -I pfb_run.py report RUN --data DIR
 
 Exit codes: 0 fine; 2 wrong use, or the script cannot run; 3 the run cost more
-than its limit; 4 too many decisions in the run; 5 the result is missing, or is not for the current commit; 6 the
-branch changes security-sensitive files.
+than its limit; 4 too many decisions in the run; 5 the result is missing, or is
+not for the current commit; 6 the branch changes security-sensitive files.
 """
 
 from __future__ import annotations
@@ -56,6 +57,14 @@ EXIT_SENSITIVE = 6
 
 SKILLS = ("pfb-implement", "pfb-spec-implement")
 STEPS = ("implement", "review", "fix", "verify")
+# The rows of the run report. The calls made after the last result have their own.
+STEP_NAMES = {
+    "implement": "Implement",
+    "review": "Review",
+    "fix": "Fix",
+    "verify": "Acceptance check",
+}
+COORDINATION = "Coordination"
 STOP_REASONS = (
     "size",
     "decision",
@@ -166,6 +175,30 @@ The run stops once it has cost more than {limit}, start gate included. This is a
   estimate at API prices, compared after each step and after each task of a
   specification: the run can pass the limit by the cost of the work between two
   comparisons."""
+
+# What the report cannot give, and what did not happen.
+UNKNOWN = "not available"
+NOT_RUN = "not run"
+REPORT = """\
+## Run report
+
+Covers the run up to its publication. Cost: estimate at API prices of
+{date}, which can be slightly low.
+
+{table}
+
+- **Outcome:** {outcome}
+- **Duration:** {duration} · **Limit:** {limit} · **User messages:** {messages}
+- **Review:** {review} · **Decisions:** {decisions}
+- **Acceptance:** {acceptance} · **Quality:** {quality}
+- **Versions:** {versions}"""
+# The report is public. Nothing else than these forms goes from a record into it.
+VERSION = re.compile(r"[0-9][\w.+-]{0,40}")
+MODEL = re.compile(r"claude-[\w.-]{1,60}")
+EFFORT = re.compile(r"[a-z]{1,20}")
+# Words, or relative paths: not X=/a/path, nor C:/a/path.
+COMMAND_WORD = r"(?:[\w.+:=-]+|[\w.+-]+(?:/[\w.+-]+)+)"
+COMMAND = re.compile(rf"{COMMAND_WORD}(?: {COMMAND_WORD}){{0,9}}")
 
 # A check reads a value of a result and yields each problem it finds, naming the
 # field: an agent corrects the form of its result from this list.
@@ -838,6 +871,173 @@ def cost_of(calls: Iterable[Call]) -> float:
     return total
 
 
+def calls_by_step(
+    calls: Iterable[Call], results: Sequence[dict[str, Any]]
+) -> dict[str, list[Call]]:
+    """
+    Split the calls of a run between its steps, in the order of their results.
+
+    A call belongs to the step whose result is saved next: the start gate is part
+    of the first step, and the publication comes after the last one.
+    """
+    ends = [(moment(result.get("saved_at")), result["step"]) for result in results]
+    steps: dict[str, list[Call]] = {STEP_NAMES[step]: [] for _, step in ends}
+    for call in calls:
+        # A result is saved with the second it was saved in, and no more.
+        at = call.at.replace(microsecond=0)
+        step = next((STEP_NAMES[step] for end, step in ends if at <= end), COORDINATION)
+        steps.setdefault(step, []).append(call)
+    return steps
+
+
+def table_row(name: str, calls: Optional[Sequence[Call]], bold: bool = False) -> str:
+    """Write a row of the report's table; without calls, its figures are unknown."""
+    cells = [UNKNOWN] * 5
+    if calls is not None:
+        sums = Tokens(*(sum(call.tokens[i] for call in calls) for i in range(5)))
+        counts = (sums.input, sums.write_5m + sums.write_1h, sums.read, sums.output)
+        cells[:4] = [f"{count:,}" for count in counts]
+        try:
+            cells[4] = f"${cost_of(calls):,.2f}"
+        except Unmeasured:
+            pass  # The tokens are known, and the price of one of the calls is not.
+    if bold:
+        name, cells[4] = f"**{name}**", f"**{cells[4]}**"
+    return f"| {name} | " + " | ".join(cells) + " |"
+
+
+def write_table(steps: dict[str, Optional[list[Call]]]) -> str:
+    """Write the report's table of tokens and costs, with its total."""
+    known = [calls for calls in steps.values() if calls is not None]
+    total = [call for calls in known for call in calls]
+    return "\n".join(
+        [
+            "| Step | Input | Cache write | Cache read | Output | Cost |",
+            "| :--- | ----: | ----------: | ---------: | -----: | ---: |",
+            *(table_row(name, calls) for name, calls in steps.items()),
+            table_row("Total", total if len(known) == len(steps) else None, bold=True),
+        ]
+    )
+
+
+def write_duration(seconds: float) -> str:
+    """
+    Write a duration in hours and minutes.
+
+    Parameters
+    ----------
+    seconds : float
+        The duration.
+
+    Returns
+    -------
+    str
+        The duration, rounded to the minute, and at least one.
+
+    Examples
+    --------
+    >>> write_duration(1085), write_duration(7500), write_duration(3)
+    ('18 min', '2 h 05 min', '1 min')
+    """
+    minutes = max(1, round(seconds / 60))
+    if minutes < 60:
+        return f"{minutes} min"
+    return f"{minutes // 60} h {minutes % 60:02} min"
+
+
+def count(number: int, name: str) -> str:
+    """
+    Write a number of things.
+
+    Parameters
+    ----------
+    number : int
+        How many there are.
+    name : str
+        The name of one of them.
+
+    Returns
+    -------
+    str
+        The number, with the name in the plural when it needs it.
+
+    Examples
+    --------
+    >>> count(1, "round"), count(0, "finding")
+    ('1 round', '0 findings')
+    """
+    return f"{number} {name}" + ("" if number == 1 else "s")
+
+
+def write_review(results: Sequence[dict[str, Any]]) -> str:
+    """Sum the reviews up: how many, what they found and what was fixed."""
+    rounds = sum(result["step"] == "review" for result in results)
+    if not rounds:
+        return NOT_RUN
+    # A finding comes back in the fix and in later reviews: its last status counts.
+    status = {
+        " ".join(entry["title"].split()).casefold(): entry["status"]
+        for result in results
+        for entry in result["findings"]
+        if entry["class"] != "none"
+    }
+    fixed = sum(value == "fixed" for value in status.values())
+    return f"{count(rounds, 'round')}, {count(len(status), 'finding')}, {fixed} fixed"
+
+
+def write_acceptance(results: Sequence[dict[str, Any]]) -> str:
+    """Sum the last acceptance check up."""
+    checks = [result["criteria"] for result in results if result["step"] == "verify"]
+    if not checks:
+        return NOT_RUN
+    given = [entry["result"] for entry in checks[-1]]
+    passed, failed, skipped = map(given.count, ("passed", "failed", "not-run"))
+    return f"{passed} passed, {failed} failed, {skipped} {NOT_RUN}"
+
+
+def write_quality(results: Sequence[dict[str, Any]]) -> str:
+    """
+    Give the quality command and its last result.
+
+    The command is a text the agent wrote: anything that is not a plain command
+    with relative paths is left out, since the report is public.
+    """
+    known = [result["quality"] for result in results if result.get("quality")]
+    if not known:
+        return NOT_RUN
+    command, result = known[-1]["command"], known[-1]["result"]
+    plain = COMMAND.fullmatch(command) is not None and len(command) <= 80
+    return f"`{command}` {result}" if plain else result
+
+
+def write_versions(calls: Iterable[Call]) -> str:
+    """List the versions of the plugin and of Claude Code, and the models."""
+    manifest = Path(__file__).resolve().parent.parent / ".claude-plugin/plugin.json"
+    try:
+        plugin = json.loads(manifest.read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError, AttributeError):
+        plugin = None
+
+    def shown(value: Any, form: "re.Pattern[str]") -> str:
+        known = isinstance(value, str) and form.fullmatch(value) is not None
+        return value if known else UNKNOWN
+
+    # Dictionaries, to keep each version once and in order.
+    agents, models = {}, {}
+    for call in calls:
+        agents[f"Claude Code {shown(call.version, VERSION)}"] = None
+        effort = shown(call.effort, EFFORT)
+        effort = f"effort {UNKNOWN}" if effort == UNKNOWN else effort
+        models[f"{shown(call.model, MODEL)} ({effort})"] = None
+    return ", ".join(
+        [
+            f"pfb-sdld {shown(plugin, VERSION)}",
+            *(agents or [f"Claude Code {UNKNOWN}"]),
+            *(models or [f"model {UNKNOWN}"]),
+        ]
+    )
+
+
 def read_text(path: str, name: str) -> str:
     """Read a file the agent wrote, which must hold some text."""
     try:
@@ -1113,6 +1313,50 @@ def cost(store: Store, options: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def report(store: Store, options: argparse.Namespace) -> int:
+    """Print the report of a run, in Markdown, for the pull request or the issue."""
+    record = store.read_run(options.run)
+    results = [read_record(path) for _, _, path in store.result_files(options.run)]
+    if not results:
+        raise RunError("the run has no result to report on", EXIT_RESULT)
+    try:
+        measured = measure(record)
+        steps = calls_by_step(measured.calls, results)
+    except Unmeasured as problem:
+        print(f"pfb_run: the run cannot be measured: {problem}", file=sys.stderr)
+        measured, duration = None, UNKNOWN
+        steps = dict.fromkeys(STEP_NAMES[result["step"]] for result in results)
+    else:
+        passed = datetime.now(timezone.utc) - measured.began
+        duration = write_duration(passed.total_seconds())
+    calls = measured.calls if measured else []
+    limit = "none"
+    if record["limit_usd"] is not None:
+        limit = dollars(record["limit_usd"])
+        enforced = record.get("limit_enforced", True) and measured is not None
+        if not enforced or any(price_of(call) is None for call in calls):
+            limit += " (not enforced: the cost could not be measured)"
+    outcome = "pull request"
+    if results[-1]["outcome"] == "stopped":
+        outcome = f"stopped (`{results[-1]['stop']['reason']}`)"
+    print(
+        REPORT.format(
+            date=PRICES_DATE,
+            table=write_table(steps),
+            outcome=outcome,
+            duration=duration,
+            limit=limit,
+            messages=measured.messages if measured else UNKNOWN,
+            review=write_review(results),
+            decisions=count_decisions(results),
+            acceptance=write_acceptance(results),
+            quality=write_quality(results),
+            versions=write_versions(calls),
+        )
+    )
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Describe the commands and their arguments."""
     common = argparse.ArgumentParser(add_help=False)
@@ -1160,6 +1404,10 @@ def build_parser() -> argparse.ArgumentParser:
     command = commands.add_parser("cost", parents=[common], help="print the cost")
     command.add_argument("run")
     command.set_defaults(action=cost)
+
+    command = commands.add_parser("report", parents=[common], help="print the report")
+    command.add_argument("run")
+    command.set_defaults(action=report)
     return parser
 
 

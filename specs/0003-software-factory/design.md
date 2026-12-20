@@ -178,7 +178,8 @@ feature included; that is accepted for now.
 **Publication**, once every step is done:
 
 1. `sensitive` finds nothing, `git status` is clean, and the saved results cover
-   `HEAD`.
+   `HEAD`. The run report is made here, so that the wait for an answer to the
+   push does not count in its duration.
 2. `git push -u origin <branch>`, once. The shared settings always ask here.
 3. Phase 4: create the issues for older problems.
 4. Write the description and create the draft: `gh pr create --draft` with
@@ -468,8 +469,14 @@ Covers the run up to its publication. Cost: estimate at API prices of
 - **Versions:** pfb-sdld 1.6.0, Claude Code 2.1.352, claude-opus-5-5 (high)
 ```
 
-API calls belong to the step whose result is saved next; calls made after the
-last result count as "Coordination".
+API calls belong to the step whose result is saved next, the start gate to the
+first one; calls made after the last result count as "Coordination". Findings
+count once each, by title, with their last status. The report is public, so it
+takes no text from the records but the models, the versions, the effort and the
+quality command, each only in a plain form: a command with an absolute path, for
+example, is left out and only its result is given. When the result of a hard
+stop could not be saved, there is no report, since it would not know that the
+run stopped.
 
 ## Correctness Properties
 

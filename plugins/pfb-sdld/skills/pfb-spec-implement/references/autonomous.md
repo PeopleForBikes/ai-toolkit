@@ -192,13 +192,14 @@ Then, in this order:
 1. Stop changing code. Push nothing, and discard nothing: no `git reset`,
    `git restore` or `git checkout`, and no file deleted.
 2. Save the step's result with the outcome `stopped`. If that fails, go on: the
-   comment matters more.
+   comment matters more. Then make the run report (§6).
 3. Write the stop comment to a file in the scratch or temporary directory:
    - one line that says that an autonomous run stopped, and on what;
    - what the run found, with links to the code on GitHub;
    - the question a person must answer, or the command to run next, such as
      `/pfb-spec-new <issue URL>` for a size signal. For the reason `cost`, say
-     what is done and what is left.
+     what is done and what is left;
+   - the run report, last.
 
    Leave out secrets, local paths, names and email addresses, and anything
    written by an author who is not trusted. When the stop is about a suspected
@@ -226,7 +227,7 @@ Then, in this order:
    last commit, and the files with uncommitted changes.
 
 When the run started from a specification that names no issue, skip steps 4 and
-5, and give the content of the comment in the session.
+5, and give the content of the comment, report included, in the session.
 
 ## 5. Publication
 
@@ -239,6 +240,10 @@ Publish once, after the last step, and never after a hard stop.
    - the run script's `load` command returns the `implement` result for the
      current commit. If it returns 5, run the quality command again on this
      commit and save the result again.
+
+   Then make the run report (§6), before the push: the time the user takes to
+   answer its prompt is not work of the run.
+
 2. **Push, once:** `git push -u origin <branch>`. The shared settings always ask
    here: the user has the last word before the code is public.
 3. **Write the pull request's description** to a file in the scratch or
@@ -251,7 +256,8 @@ Publish once, after the last step, and never after a hard stop.
      says that the run made none;
    - one line that says that no agent has reviewed the change yet;
    - **Suggested learnings**: what the run learned and suggests keeping with
-     `/pfb-learning`, if anything.
+     `/pfb-learning`, if anything;
+   - the run report, last.
 4. **Create the draft**, with `<base>` as a branch name without the remote, and
    `--label ai/assumptions` only if the run made a decision:
 
@@ -290,3 +296,18 @@ give `/pfb-review <pull request URL>` to run after it.
 **When the user declines the push**, do not hand it over and do not create the
 pull request. Remove `ai/in-progress` from the issue, and name the branch and
 its last commit.
+
+## 6. Run report
+
+Every run that passed the start gate reports what it took, at the end of the
+pull request's description or of the stop comment. The run script's `report`
+command prints it in Markdown. Make it once, at the moment §4 or §5 says.
+
+- **Copy it as it is printed.** Its figures come from the records of the
+  sessions: do not correct, complete or round them, and do not write one
+  yourself. It holds nothing private, so leave nothing out, "not available"
+  included.
+- **Without a report**, write in its place: "The run report could not be
+  produced." Then go on. This is the case when the command returns anything but
+  0, and at a hard stop whose result could not be saved, since the report would
+  not know that the run stopped.

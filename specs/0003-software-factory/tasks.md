@@ -194,14 +194,14 @@ commands, and records the results.
         specification.
     - _Requirements: 5.1, 14.1, 14.2, 14.3, 14.4, 14.6_
 
-- [ ] 11. Write the run report
-  - [ ] 11.1 Add the command `report`, in the form shown in the design's "Data
+- [x] 11. Write the run report
+  - [x] 11.1 Add the command `report`, in the form shown in the design's "Data
         Models", with "not available" for a figure that cannot be measured and
         "not run" for a step that did not run. Test a full run, a stopped run,
         missing figures, and that planted text, local paths, names and email
         addresses never appear.
     - _Requirements: 13.2, 13.5, 13.6, 13.7_
-  - [ ] 11.2 In both copies of `autonomous.md` and `run-results.md`, put the
+  - [x] 11.2 In both copies of `autonomous.md` and `run-results.md`, put the
         report at the end of the pull request's description or of the stop
         comment, and say so in its place when it cannot be produced.
     - _Requirements: 5.3, 6.2, 13.1, 13.8_

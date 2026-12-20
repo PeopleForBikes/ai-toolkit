@@ -21,10 +21,17 @@ and one command at a time.
 | `<run script> load <step> --branch <branch> --data …`                                 | The same, for the latest run on a branch that has one                                 |
 | `<run script> sensitive --base <ref> --data …`                                        | Lists the security-sensitive files the branch changes since its base                  |
 | `<run script> cost <run> --data …`                                                    | Prints what the run has cost so far, and compares it with the limit                   |
+| `<run script> report <run> --data …`                                                  | Prints the run report, in Markdown                                                    |
 
 `start` also takes `--limit <usd>` or `--limit none`, from the user's command
 only, and applies a limit of $10 without it. It refuses to start when the run
 has a limit and its cost cannot be measured.
+
+`cost` and `report` read the transcripts of the run's sessions and their agents,
+from the user's command on. A call belongs to the step whose result is saved
+next, so save each result as soon as its step ends. The report takes the rest
+from the results, as counts and fixed words: it shows no text from them but the
+quality command, when that is a plain one.
 
 `<issue or folder>` is the issue's number, or the specification's folder from
 the repository's root. `<ref>` is the base with its remote, such as

@@ -405,6 +405,25 @@ class AutonomousModeTest(unittest.TestCase):
         text = prose((SKILLS / "pfb-spec-implement/SKILL.md").read_text("utf-8"))
         self.assertIn("after the commit of each task, compare the cost", text)
 
+    def test_every_end_of_a_run_has_its_report(self) -> None:
+        """After the result is saved, and at the end of what is published."""
+        sections = {
+            title: prose(body)
+            for title, body in re.findall(
+                r"(?ms)^## \d\. ([^\n]+)\n(.*?)(?=^## |\Z)", self.reference
+            )
+        }
+        for title in ("Hard stops", "Publication"):
+            with self.subTest(section=title):
+                self.assertIn("make the run report (§6)", sections[title])
+                self.assertIn("- the run report, last.", sections[title])
+        publication = sections["Publication"]
+        self.assertLess(
+            publication.index("make the run report"), publication.index("git push")
+        )
+        self.assertIn('"The run report could not be produced."', sections["Run report"])
+        self.assertIn("Then go on.", sections["Run report"])
+
     def test_no_command_prompts_but_the_push(self) -> None:
         """An ask rule prompts in every mode, with nobody there to answer."""
         output = (SKILLS / "pfb-implement/references/github-output.md").read_text(

@@ -749,7 +749,10 @@ class DocumentedFormTest(unittest.TestCase):
 
     def test_every_command_is_listed(self) -> None:
         listed = re.findall(r"(?m)^\| `<run script> ([a-z]+) ", self.text)
-        for name in ("start", "branch", "save", "load", "sensitive", "cost"):
+        for name in (
+            *("start", "branch", "save", "load"),
+            *("sensitive", "cost", "report"),
+        ):
             with self.subTest(command=name):
                 self.assertIn(name, listed)
 
@@ -1266,6 +1269,241 @@ class CostTest(RunScriptTestCase):
             self.assert_exit(self.save(run, a_result()), 0)
         self.assertEqual(self.read_run(run)["sessions"], [SESSION, OTHER_SESSION])
         self.assertIn("$0.14,", self.run_script("cost", run).stdout)
+
+
+class ReportTest(RunScriptTestCase):
+    """The report is public, and each of its figures is measured or not given."""
+
+    def save_at(self, run: str, seconds: float, result: dict[str, Any]) -> None:
+        """Save a result as if it had been done some seconds before the test."""
+        done = self.save(run, result)
+        self.assert_exit(done, 0)
+        path = self.run_folder(run) / done.stdout.strip()
+        saved = json.loads(path.read_text("utf-8"))
+        saved["saved_at"] = f"{self.ago(seconds):%Y-%m-%dT%H:%M:%SZ}"
+        path.write_text(json.dumps(saved), encoding="utf-8")
+
+    def report(self, run: str) -> str:
+        """Return the report of a run."""
+        done = self.run_script("report", run)
+        self.assert_exit(done, 0)
+        return done.stdout
+
+    def start_earlier(self, *options: str) -> str:
+        """Start a run whose command was typed 18 minutes before the test."""
+        self.records = [
+            a_command(self.ago(1080)),
+            a_call(self.ago(1070), "msg_gate", input_tokens=1_000),
+        ]
+        self.write_transcript(self.records)
+        run = self.start("12", *options)
+        self.assert_exit(self.record_branch(run), 0)
+        path = self.run_folder(run) / "run.json"
+        record = json.loads(path.read_text("utf-8"))
+        record["started_at"] = f"{self.ago(1060):%Y-%m-%dT%H:%M:%SZ}"
+        path.write_text(json.dumps(record), encoding="utf-8")
+        return run
+
+    def test_full_run(self) -> None:
+        """Implementation, two reviews, a fix and a check, with an agent's calls."""
+        run = self.start_earlier()
+        work = a_call(
+            self.ago(950),
+            "msg_work",
+            ephemeral_1h_input_tokens=50_000,
+            ephemeral_5m_input_tokens=12_000,
+            cache_read_input_tokens=2_100_000,
+            output_tokens=15_000,
+        )
+        self.write_transcript(
+            [
+                *self.records,
+                work,
+                a_message(self.ago(940)),
+                # Saving takes the same second as the call that asks for it.
+                a_call(self.ago(900), "msg_save", output_tokens=1),
+                a_call(self.ago(500), "msg_fix", output_tokens=2_000),
+                a_call(self.ago(100), "msg_push", output_tokens=1_000),
+            ]
+        )
+        self.write_transcript(
+            [a_call(self.ago(800), "msg_review", output_tokens=3_000)], agent="a1"
+        )
+        open_one, open_two = a_finding(), a_finding(title="No test")
+        older = a_finding(title="An older one", **{"class": "older"})
+        nothing = a_finding(title="Not a problem", **{"class": "none"})
+        fixed = [{**entry, "status": "fixed"} for entry in (open_one, open_two)]
+        check = [a_criterion(), a_criterion(result="not-run", reason="No database.")]
+        self.save_at(run, 900, a_result(decisions=[a_decision()]))
+        found = [open_one, open_two, older, nothing]
+        self.save_at(run, 700, a_result("review", findings=found))
+        self.save_at(run, 400, a_result("fix", findings=fixed))
+        self.save_at(run, 300, a_result("review"))
+        self.save_at(run, 200, a_result("verify", criteria=check))
+        report = self.report(run)
+        versions = json.loads(
+            (ROOT / "plugins/pfb-sdld/.claude-plugin/plugin.json").read_text("utf-8")
+        )
+        self.assertEqual(
+            report.splitlines(),
+            [
+                "## Run report",
+                "",
+                "Covers the run up to its publication. Cost: estimate at API prices of",
+                f"{pfb_run.PRICES_DATE}, which can be slightly low.",
+                "",
+                "| Step | Input | Cache write | Cache read | Output | Cost |",
+                "| :--- | ----: | ----------: | ---------: | -----: | ---: |",
+                "| Implement | 1,000 | 62,000 | 2,100,000 | 15,501 | $1.19 |",
+                "| Review | 0 | 0 | 0 | 3,000 | $0.06 |",
+                "| Fix | 0 | 0 | 0 | 2,000 | $0.04 |",
+                "| Acceptance check | 0 | 0 | 0 | 0 | $0.00 |",
+                "| Coordination | 0 | 0 | 0 | 1,000 | $0.02 |",
+                "| **Total** | 1,000 | 62,000 | 2,100,000 | 21,501 | **$1.31** |",
+                "",
+                "- **Outcome:** pull request",
+                "- **Duration:** 18 min · **Limit:** $10 · **User messages:** 1",
+                "- **Review:** 2 rounds, 3 findings, 2 fixed · **Decisions:** 1",
+                "- **Acceptance:** 1 passed, 0 failed, 1 not run · "
+                "**Quality:** `just ci` passed",
+                f"- **Versions:** pfb-sdld {versions['version']}, Claude Code 2.1.353, "
+                f"{MODEL} (high)",
+            ],
+        )
+
+    def test_stopped_run(self) -> None:
+        run = self.start_earlier("--limit", "7.5")
+        self.save_at(run, 900, a_stop(brief=None, quality=None))
+        report = self.report(run)
+        self.assertIn("**Outcome:** stopped (`scope`)\n", report)
+        self.assertIn("**Limit:** $7.50 ·", report)
+        self.assertIn("**Review:** not run · **Decisions:** 0\n", report)
+        self.assertIn("**Acceptance:** not run · **Quality:** not run\n", report)
+
+    def test_a_stop_after_finished_work(self) -> None:
+        """Such as the cost limit, which is compared once the step is saved."""
+        run = self.start_earlier("--limit", "none")
+        self.save_at(run, 900, a_result())
+        stop = {"reason": "cost", "message": "It cost too much."}
+        self.save_at(run, 890, a_stop(stop=stop))
+        report = self.report(run)
+        self.assertIn("**Outcome:** stopped (`cost`)\n", report)
+        self.assertIn("**Limit:** none ·", report)
+        self.assertEqual(report.count("| Implement |"), 1)
+
+    def test_no_transcript(self) -> None:
+        run = self.start_earlier()
+        self.save_at(run, 900, a_result())
+        self.write_transcript([])
+        done = self.run_script("report", run)
+        self.assert_exit(done, 0, "cannot be measured")
+        unknown = " | ".join(["not available"] * 4)
+        self.assertIn(f"| Implement | {unknown} | not available |\n", done.stdout)
+        self.assertIn(f"| **Total** | {unknown} | **not available** |\n", done.stdout)
+        self.assertIn("**Duration:** not available ·", done.stdout)
+        self.assertIn("**User messages:** not available\n", done.stdout)
+        self.assertIn("$10 (not enforced: the cost could not be measured)", done.stdout)
+        self.assertIn("Claude Code not available, model not available\n", done.stdout)
+        self.assertIn("**Quality:** `just ci` passed", done.stdout)
+
+    def test_unknown_price(self) -> None:
+        """The tokens, the duration and the other steps are still given."""
+        run = self.start_earlier()
+        self.save_at(run, 900, a_result())
+        unknown = a_call(self.ago(800), "msg_new", "claude-opus-9", effort=None)
+        unknown["effort"] = None
+        self.write_transcript([*self.records, unknown])
+        report = self.report(run)
+        self.assertIn("| Implement | 1,000 | 0 | 0 | 500 | $0.01 |\n", report)
+        self.assertIn("| Coordination | 0 | 0 | 0 | 500 | not available |\n", report)
+        total = "| **Total** | 1,000 | 0 | 0 | 1,000 | **not available** |\n"
+        self.assertIn(total, report)
+        self.assertIn("**Duration:** 18 min", report)
+        self.assertIn("(not enforced: ", report)
+        self.assertIn("claude-opus-9 (effort not available)", report)
+
+    def test_a_limit_that_was_not_enforced_once(self) -> None:
+        run = self.start_earlier()
+        self.save_at(run, 900, a_result())
+        self.write_transcript([])
+        self.assert_exit(self.run_script("cost", run), 0)
+        self.write_transcript(self.records)
+        report = self.report(run)
+        self.assertIn("**$0.01** |", report)
+        self.assertIn("$10 (not enforced: the cost could not be measured)", report)
+
+    def test_no_result(self) -> None:
+        done = self.run_script("report", self.start_earlier())
+        self.assert_exit(done, 5, "no result")
+        self.assertEqual(done.stdout, "")
+
+    def test_nothing_private(self) -> None:
+        """Every text of the records is planted with what must not be public."""
+        planted = "Jo Doe <jo.doe@example.com> /Users/jodoe/projects secret-plan"
+        run = self.start_earlier()
+        self.assert_exit(self.record_branch(run, brief=planted), 0)
+        private: dict[str, Any] = {
+            "effort": planted,
+            "version": planted,
+            "cwd": planted,
+            "gitBranch": planted,
+        }
+        call = {**a_call(self.ago(950), "msg_work", planted), **private}
+        call["message"]["content"] = [{"type": "text", "text": planted}]
+        self.write_transcript(
+            [*self.records, a_message(self.ago(960), planted), call],
+        )
+        texts = ("question", "why", "chosen", "reason", "would_change_if", "where")
+        result = a_result(
+            brief=planted,
+            quality={"command": f"cd {planted}", "result": "passed"},
+            decisions=[{**a_decision(), **dict.fromkeys(texts, planted)}],
+            findings=[a_finding(title=planted, where=planted, scenario=planted)],
+            criteria=[a_criterion(text=planted, observed=planted)],
+            open=[planted],
+            learnings=[planted],
+        )
+        self.save_at(run, 900, result)
+        stop = {"reason": "scope", "message": planted}
+        self.save_at(run, 890, a_stop(**{**result, "outcome": "stopped", "stop": stop}))
+        done = self.run_script("report", run)
+        self.assert_exit(done, 0)
+        for word in ("Jo", "Doe", "jo.doe", "@", "/Users", "jodoe", "secret-plan"):
+            with self.subTest(word=word):
+                self.assertNotIn(word, done.stdout)
+                self.assertNotIn(word, done.stderr)
+        self.assertIn("**Quality:** passed\n", done.stdout)
+        self.assertIn("Claude Code not available, ", done.stdout)
+
+    def test_which_quality_commands_are_shown(self) -> None:
+        def shown(command: str) -> str:
+            return pfb_run.write_quality(
+                [a_result(quality={"command": command, "result": "passed"})]
+            )
+
+        for command in (
+            "just ci",
+            "npm run test:unit",
+            "uv run pytest packages/lib/tests",
+            "pytest tests",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(shown(command), f"`{command}` passed")
+        for command in (
+            "cd /Users/jodoe/demo && just ci",
+            "make ROOT=/Users/jodoe/demo",
+            "/Users/jodoe/bin/check",
+            "~/bin/check",
+            "~jodoe/check",
+            "check jo.doe@example.com",
+            "C:\\Users\\jodoe\\check",
+            "C:/Users/jodoe/check",
+            "check `whoami`",
+            "just ci\njodoe",
+            "check " + "a" * 100,
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(shown(command), "passed")
 
 
 class OldPythonTest(unittest.TestCase):
