@@ -13,6 +13,8 @@ and this project adheres to
 
 - `pfb-implement` and `pfb-spec-implement` work alone with `--auto`, up to a
   draft pull request or a stop that calls a person.
+- Autonomous runs stop above a cost limit, $10 or `--limit`.
+- Autonomous runs end with a report of their duration, tokens and cost.
 - Skills apply the `ai/*` and `review/agent` labels.
 
 ### Fixed

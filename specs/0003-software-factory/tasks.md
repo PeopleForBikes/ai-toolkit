@@ -206,9 +206,10 @@ commands, and records the results.
         comment, and say so in its place when it cannot be produced.
     - _Requirements: 5.3, 6.2, 13.1, 13.8_
 
-- [ ] 12. Document phase 2
+- [x] 12. Document phase 2
   - `README.md`: the limit, the report, and why its cost can be slightly low.
-    `CONTRIBUTING.md`: how to update the price table. `CHANGELOG.md`.
+    `CONTRIBUTING.md`: how to update the price table. `SECURITY.md`: what the
+    script reads and what the report makes public. `CHANGELOG.md`.
   - _Requirements: 13.6, 14.1, 14.4_
 
 - [ ] 13. Checkpoint - Phase 2

@@ -35,6 +35,24 @@ Refer to them for general principles.
 Changes to permissions, sandbox profiles or anything an agent executes are
 reviewed as security-sensitive: describe what the change grants and why.
 
+### Updating the prices
+
+An autonomous run computes its cost from a table in
+`plugins/pfb-sdld/scripts/pfb_run.py`. Update it when Anthropic changes its
+prices or releases a model: until then, a run with the new model does not start
+unless its cost limit is turned off.
+
+1. Read every price again on Anthropic's [pricing page], and not from memory or
+   from an agent's answer.
+2. In `PRICES`, add or change the models, by API ID and without a date: input,
+   5-minute cache write, 1-hour cache write, cache read and output, in US
+   dollars per million tokens. A price that depends on the length of the prompt
+   goes in `LONG_PROMPT_PRICES`.
+3. Set `PRICES_DATE` to the day you read the page: every report shows it.
+4. Run `just test`. A test checks the ratios between the prices of a model, such
+   as a 5-minute cache write at 1.25 times the input: if Anthropic changes one,
+   change the test too.
+
 ## Local development
 
 ### Load the skills from the working tree
@@ -87,4 +105,5 @@ claude --plugin-dir ./plugins/pfb-sdld plugin details pfb-sdld
 [just]: https://just.systems/
 [node.js]: https://nodejs.org/
 [nono]: https://nono.sh/
+[pricing page]: https://platform.claude.com/docs/en/about-claude/pricing
 [python]: https://www.python.org/

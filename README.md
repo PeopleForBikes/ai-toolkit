@@ -203,6 +203,29 @@ The sandbox refuses every push, so there the run ends with one block of commands
 for you to run in a terminal outside it: the push, the pull request and the
 label to remove. Then review it with `/pfb-review`, as any other.
 
+**A run stops once it has cost more than $10**, or the limit you set:
+
+```console
+/pfb-implement --auto --limit 5 https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
+/pfb-spec-implement --auto --limit none specs/0006-version-flag
+```
+
+The cost is what the run's API calls would cost at Anthropic's list prices, the
+start gate included, whatever your plan. It is compared with the limit after
+each step, and after each task of a specification, so a run can pass the limit
+by the cost of the work between two comparisons: for an issue, the whole
+implementation. When the cost cannot be measured, for example because the script
+does not know the price of your model yet, the run does not start, unless you
+turn the limit off.
+
+**Each run ends with a report**, in the pull request's description or in the
+comment that says why it stopped: its duration, its tokens and cost by step, the
+messages you sent, the decisions it made and the versions it ran with. The
+figures come from Claude Code's own records of the sessions, and one that cannot
+be measured is shown as not available. The report covers the run up to its
+publication. Its cost can be slightly low, by up to 6% in the sessions compared,
+since Claude Code makes small background calls that its records leave out.
+
 To leave a run unattended:
 
 1. Synchronize the [shared settings](#claude-code-settings) again with
@@ -220,8 +243,7 @@ To leave a run unattended:
    In this repository, that is `just nono-claude-danger`.
 
 Autonomous mode needs Claude Code, the plugin and Python 3.10 or later. Read
-[what a run does without a person](SECURITY.md#autonomous-runs) first. Nothing
-limits what a run costs yet.
+[what a run does without a person](SECURITY.md#autonomous-runs) first.
 
 ### Labels
 
@@ -652,7 +674,7 @@ ai-toolkit/
 ├── .github/workflows/ci.yaml         # runs `just ci`
 ├── plugins/pfb-sdld/
 │   ├── .claude-plugin/plugin.json
-│   ├── scripts/pfb_run.py            # record of the autonomous runs
+│   ├── scripts/pfb_run.py            # record and report of autonomous runs
 │   └── skills/
 │       ├── pfb-spike/                # SKILL.md + assets/spike-template.md
 │       ├── pfb-spec-new/             # SKILL.md + assets/ (spec templates)

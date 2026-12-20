@@ -5,9 +5,10 @@ looks like a bug unless you know it is deliberate, traps in the libraries and
 tools, and what worked. Each entry says what the rule is, how it was caught, and
 what it cost.
 
-Status: complete for phase 1 (`just ci` passes, 130 tests), with one gap: no
-specification has been implemented in autonomous mode yet, only refused by the
-gate (§3.4). Keep this file current as the code changes.
+Status: complete for phase 1, with one gap: no specification has been
+implemented in autonomous mode yet, only refused by the gate (§3.4). Phase 2 is
+implemented (`just ci` passes, 177 tests), and its real runs (task 14) are still
+to do. Keep this file current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -54,7 +55,14 @@ design was corrected.
 
 **Caught by**: running the script on the runs of §3.4 (task 9).
 
-### 1.5 An unknown form is "not available", never zero
+### 1.5 The report is made before the push
+
+The design listed the report among the contents of the description, which is
+written after the push. The push always asks the user, who may be away, and the
+report would count that wait as the run's duration. `references/autonomous.md`
+§5 makes the report before the push.
+
+### 1.6 An unknown form is "not available", never zero
 
 The documentation does not describe the transcripts, so the script measures
 nothing at all when it meets an API call in a form it does not know, or a
@@ -233,6 +241,22 @@ Above 100,000 tokens of prompt, cache included, a call costs five times as much
 (pricing page, read on 2026-12-19). It is the only model with a price that
 depends on the length. The design planned one price per model.
 
+### 2.11 A result is saved with the second, an API call with the millisecond
+
+A call belongs to the step whose result is saved next. `saved_at` has no
+fraction of a second, so the call that saves a result, at 10:00:05.2, looks
+later than its own result, saved at 10:00:05, and would go to the next step.
+`calls_by_step` drops the fraction of the call before comparing.
+
+### 2.12 A quality command can hold a private path
+
+Requirement 13.2 wants the quality command in the report, and 13.7 wants no text
+of a command and no local path there. The report shows a command only when it is
+made of plain words and relative paths. The first version of that check let
+`make ROOT=/Users/<name>/…` through.
+
+**Caught by**: a test that lists forms of a path, before the first commit.
+
 ## 3. Method — what actually worked
 
 ### 3.1 Run the commands of the instructions through the permission matcher
@@ -248,6 +272,8 @@ waiting fails `just ci`, and so does a placeholder the test does not know.
 19 broken copies of the run script (a dropped git option, a wrong limit, a
 skipped check) each made at least one test fail, as
 `specs/learnings/workflow/break-the-config-to-test-security-tests.md` suggests.
+Phase 2 did the same with 24 copies (the gate left out of the cost, agents
+ignored, a limit that never stops, a private command shown): each was caught.
 
 ### 3.3 Try the start gate where it must refuse
 

@@ -289,7 +289,9 @@ skills). Only a command a person types starts one: both skills set
 the project's commands and commits on its own branch. At the end it opens a
 draft pull request, or comments on the issue with the reason it stopped. It
 publishes the text of the pull request, the comment and the labels without
-anyone approving them, under the contributor's name.
+anyone approving them, under the contributor's name. Both texts end with the run
+report, which makes public what the run cost, how long it took, how many
+messages the contributor sent, and the models and versions used.
 
 **What stands in for the confirmation.** Nobody confirms the brief. Instead, the
 start gate accepts only an issue that a trusted author opened and that carries
@@ -318,19 +320,27 @@ profile allows.
   the run. Before the push, the run script checks the branch's whole diff for
   the common ones. It knows them by name only, and not what else a project
   considers sensitive;
+- the cost limit, $10 unless the command sets another. The run compares its cost
+  only after each step or task, so it can pass the limit before it stops, and it
+  goes on if the cost becomes unreadable;
 - the nono profile, which autonomous mode does not widen.
 
-The gate, the limit of three decisions and the stops are instructions, like the
-rest of the skills: the agent can fail to follow them. What the sandbox, the
-token and the permission rules refuse is enforced. Do not start an autonomous
-run outside the sandbox with `--dangerously-skip-permissions`.
+The gate, the limit of three decisions, the cost limit and the stops are
+instructions, like the rest of the skills: the agent can fail to follow them.
+What the sandbox, the token and the permission rules refuse is enforced. Do not
+start an autonomous run outside the sandbox with
+`--dangerously-skip-permissions`.
 
 Both skills pre-approve one command, with `allowed-tools`: the run script of the
 plugin (`scripts/pfb_run.py`), until the user's next message. It runs `git`
-reads in the current repository, writes under Claude Code's data folder for the
-plugin (`~/.claude/plugins/data/`), and reaches no network. What it stores,
-readable by the contributor only, can include details that must not be public:
-do not share that folder.
+reads in the current repository, reads the transcripts of the run's sessions
+(`~/.claude/projects/`), writes under Claude Code's data folder for the plugin
+(`~/.claude/plugins/data/`), and reaches no network. From the transcripts, it
+only takes times, token counts, models, versions and the number of messages. The
+report shows no other text than these and the quality command, and leaves the
+command out when it holds an absolute path or an address. What the script
+stores, readable by the contributor only, can include details that must not be
+public: do not share that folder.
 
 ### The `pfb-claude` nono profile
 
