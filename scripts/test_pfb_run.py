@@ -468,6 +468,32 @@ class LimitTest(RunScriptTestCase):
         self.assertIn("the price of a call to claude-opus-9 is not known", done.stdout)
         self.assertIn("only compared with the calls whose price is known", done.stdout)
 
+    def test_fast_mode_stops_the_run(self) -> None:
+        """Turned on after the start, it would leave the limit counting nothing."""
+        for option, code in (("1", 3), ("none", 0)):
+            with self.subTest(limit=option):
+                self.write_transcript(self.records)
+                run = self.start("12", "--limit", option)
+                fast = a_call(self.ago(-5), "msg_fast", speed="fast")
+                self.write_transcript([*self.records, fast])
+                done = self.run_script("cost", run)
+                self.assert_exit(done, code)
+                if code:
+                    self.assertIn("Cost so far: at least $0.10,", done.stdout)
+                    self.assertIn(
+                        "The price of the latest call of the session, to "
+                        "claude-opus-5-5, is not known, and the limit would not "
+                        "count its work: the run must stop.",
+                        done.stdout,
+                    )
+                    self.assertIn("--limit none", done.stdout)
+        # Turned off again, it lets the run go on.
+        self.write_transcript(self.records)
+        run = self.start("12", "--limit", "1")
+        later = a_call(self.ago(-6), "msg_later")
+        self.write_transcript([*self.records, fast, later])
+        self.assert_exit(self.run_script("cost", run), 0)
+
     def test_no_start_above_the_limit(self) -> None:
         """The start gate alone can cost more: the work must not begin."""
         start = ("start", "--skill", "pfb-implement", "--source", "12")
@@ -1429,6 +1455,15 @@ class CostTest(RunScriptTestCase):
         self.write_transcript([a_call(self.ago(-6), "msg_end")], session=third)
         self.assert_exit(self.save(run, a_result()), 0)
         self.assertIn("$0.15,", self.run_script("cost", run).stdout)
+
+    def test_a_session_that_takes_over_in_fast_mode(self) -> None:
+        run = self.start_on_branch()
+        self.environment["CLAUDE_CODE_SESSION_ID"] = OTHER_SESSION
+        work = a_call(self.ago(-5), "msg_work", speed="fast")
+        self.write_transcript([work], session=OTHER_SESSION)
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 3)
+        self.assertIn("the run must stop", done.stdout)
 
     def test_the_limit_stops_a_session_that_takes_over(self) -> None:
         run = self.start_on_branch()

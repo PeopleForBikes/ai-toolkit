@@ -184,7 +184,7 @@ whatever is already done:
 | `covered`     | A specification, a No-Go spike or a yanked folder covers the issue                                    |
 | `dependency`  | The work needs a pull request that is not merged, and the user's text does not name it                |
 | `quality`     | The quality command still fails after you tried to fix it within the brief or the specification       |
-| `cost`        | The run script's `cost` command returns 3: the run has cost more than its limit                       |
+| `cost`        | The run script's `cost` command returns 3: the run cost more than its limit, or its work has no price |
 | `no-result`   | The step's result cannot be saved, or does not cover the commit to publish, and you cannot correct it |
 
 A **security-sensitive file** holds or controls credentials, authentication,
@@ -204,7 +204,8 @@ Then, in this order:
    - what the run found, with links to the code on GitHub;
    - the question a person must answer, or the command to run next, such as
      `/pfb-spec-new <issue URL>` for a size signal. For the reason `cost`, say
-     what is done and what is left;
+     what is done and what is left, and, when its work had no price, that only
+     the user can start the run again without a limit, with `--limit none`;
    - the run report, last.
 
    Leave out secrets, local paths, names and email addresses, and anything

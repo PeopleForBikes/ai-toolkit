@@ -1497,7 +1497,7 @@ def cost(store: Store, options: argparse.Namespace) -> int:
     joined = join(record)
     limit = record["limit_usd"]
     try:
-        total, unknown = known_cost(measure(record).calls)
+        measured = measure(record)
     except Unmeasured as problem:
         print(f"The cost so far cannot be measured: {problem}.")
         if limit is not None:
@@ -1510,6 +1510,7 @@ def cost(store: Store, options: argparse.Namespace) -> int:
         return EXIT_OK
     if joined:
         write_record(store.run_folder(options.run) / "run.json", record)
+    total, unknown = known_cost(measured.calls)
     least = "at least " if unknown else ""
     print(
         f"Cost so far: {least}${total:.2f}, estimated at the API prices of "
@@ -1522,6 +1523,15 @@ def cost(store: Store, options: argparse.Namespace) -> int:
         return EXIT_OK
     if total > limit:
         print(f"This is more than the limit of {dollars(limit)}: the run must stop.")
+        return EXIT_LIMIT
+    # A session that turned to fast mode, or to a model without a price, would
+    # go on past the limit: only the user can turn it off, with --limit none.
+    unpriced = unpriced_work(measured)
+    if unpriced is not None:
+        print(
+            f"{unpriced[:1].upper()}{unpriced[1:]}: the run must stop. Only a run "
+            "started with --limit none goes on without a limit."
+        )
         return EXIT_LIMIT
     if unknown:
         print(
