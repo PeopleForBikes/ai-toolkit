@@ -223,9 +223,10 @@ Then, in this order:
        goes on interactively with the same command without `--auto`, after
        `/pfb-spec-update <folder>` when the specification is wrong. It resumes
        the run's branch: name it, and say that it is not pushed and stays on the
-       machine that ran the run. Its pull request removes `ai/needs-human`. A
-       new `--auto` run would stop on the same thing, and the gate of a
-       specification refuses while the run's branch exists;
+       machine that ran the run. Its pull request removes `ai/needs-human`.
+       Until then, a new `--auto` run refuses the issue, even once the cause is
+       gone (the pull request it needed merged, or a higher limit would do), and
+       the gate of a specification also refuses while the run's branch exists;
    - the run report, last.
 
    Leave out secrets, local paths, names and email addresses, and anything
