@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import posixpath
 import re
 import secrets
 import subprocess
@@ -84,7 +85,7 @@ LEVELS = ("low", "medium", "high")
 # or Git hooks in most repositories. A path is sensitive when one of these names
 # is a folder in it or its last part, at any depth and whatever the case: macOS
 # and Windows open claude.md as CLAUDE.md. Every file of a plugin is sensitive too
-# (PLUGIN_MANIFEST).
+# (PLUGIN_MANIFEST, MARKETPLACE_MANIFEST).
 SENSITIVE_NAMES = (
     ".claude",
     ".claude-plugin",
@@ -117,6 +118,9 @@ SENSITIVE_NAMES = (
 # servers run on the machine of whoever installs it, wherever its manifest puts
 # them.
 PLUGIN_MANIFEST = ".claude-plugin/plugin.json"
+# The file that lists a marketplace's plugins. Each one it lists by a path is a
+# plugin, with or without a manifest of its own.
+MARKETPLACE_MANIFEST = ".claude-plugin/marketplace.json"
 
 RUN_ID = re.compile(r"\d{8}-\d{6}-[0-9a-f]{4}")
 ISSUE = re.compile(r"#?([1-9][0-9]*)")
@@ -644,6 +648,65 @@ def plugin_folders(paths: Iterable[str]) -> set[str]:
         folded = path.casefold()
         if folded == manifest or folded.endswith(f"/{manifest}"):
             found.add(folded[: -len(manifest)])
+    return found
+
+
+def marketplace_folders(manifest: str, text: str) -> set[str]:
+    """
+    Return the folders of the plugins that a marketplace lists by a path.
+
+    Parameters
+    ----------
+    manifest : str
+        The path of the marketplace's ``marketplace.json``, from the repository's
+        root.
+    text : str
+        Its content.
+
+    Returns
+    -------
+    set[str]
+        The folder of each plugin, with its last slash and folded; ``""`` for the
+        root. A list that cannot be read gives the marketplace's whole folder.
+
+    Examples
+    --------
+    >>> listed = {"metadata": {"pluginRoot": "./plugins"}, "plugins": [
+    ...     {"source": "./tools/Lint"}, {"source": "fmt"},
+    ...     {"source": {"source": "github", "repo": "a/b"}}]}
+    >>> path = "a/.claude-plugin/marketplace.json"
+    >>> sorted(marketplace_folders(path, json.dumps(listed)))
+    ['a/plugins/fmt/', 'a/tools/lint/']
+    >>> marketplace_folders(path, '{"plugins": [{"source": "."}]}')
+    {'a/'}
+    >>> marketplace_folders(".claude-plugin/marketplace.json", "{")
+    {''}
+    """
+    root = manifest[: len(manifest) - len(MARKETPLACE_MANIFEST)]
+    try:
+        listed = json.loads(text)
+    except ValueError:
+        listed = None
+    plugins = get(listed, "plugins")
+    if not isinstance(plugins, list):
+        return {root.casefold()}
+    plugin_root = get(get(listed, "metadata"), "pluginRoot")
+    if not isinstance(plugin_root, str):
+        plugin_root = "."
+    found = set()
+    for plugin in plugins:
+        source = get(plugin, "source")
+        if not isinstance(source, str):
+            # Another repository, a package or an archive.
+            continue
+        # A bare name is under pluginRoot. Claude Code refuses "..", but a path
+        # that stays in the repository is checked all the same.
+        parent = plugin_root if "/" not in source and source.strip(".") else "."
+        folder = posixpath.normpath(posixpath.join(root, parent, source))
+        if folder == ".":
+            found.add("")
+        elif folder != ".." and not folder.startswith(("../", "/")):
+            found.add(f"{folder.casefold()}/")
     return found
 
 
@@ -1238,21 +1301,28 @@ def start(store: Store, options: argparse.Namespace) -> int:
     }
     limit = "No cost limit applies."
     if options.limit is not None:
-        # A limit that could not be applied must not be promised.
+        # A limit that could not be applied must not be promised. A call whose
+        # price is not known leaves it compared with the others, as in cost.
         try:
-            gate = cost_of(measure(record).calls)
+            gate, unknown = known_cost(measure(record).calls)
         except Unmeasured as problem:
             raise RunError(
                 f"the cost of the run cannot be measured: {problem}. Only a run "
                 "without a cost limit can start: --limit none"
             ) from problem
+        least = "at least " if unknown else ""
         if gate > options.limit:
             raise RunError(
-                f"the start gate alone cost ${gate:.2f}, more than the limit of "
-                f"{dollars(options.limit)}: the run cannot start with this limit",
+                f"the start gate alone cost {least}${gate:.2f}, more than the limit "
+                f"of {dollars(options.limit)}: the run cannot start with this limit",
                 EXIT_LIMIT,
             )
         limit = LIMIT_MESSAGE.format(limit=dollars(options.limit))
+        if unknown:
+            limit += (
+                f"\n  {unknown[:1].upper()}{unknown[1:]}: the limit is compared with"
+                "\n  the other calls alone."
+            )
     store.create_run(record)
     name = f"#{source['ref']}" if source["kind"] == "issue" else source["ref"]
     print(run)
@@ -1361,11 +1431,19 @@ def sensitive(store: Store, options: argparse.Namespace) -> int:
         *("--ignore-submodules=none", f"{base}...HEAD"),
     )
     paths = [path for path in changed.split("\0") if path]
-    # A plugin's manifest can be in the base, on the branch, or in both.
+    # A plugin's manifest, or the marketplace that lists it, can be in the base,
+    # on the branch, or in both.
+    marketplace = MARKETPLACE_MANIFEST.casefold()
     plugins = set()
     for commit in (base, "HEAD"):
         tree = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", commit)
-        plugins |= plugin_folders(tree.split("\0"))
+        files = [path for path in tree.split("\0") if path]
+        plugins |= plugin_folders(files)
+        for path in files:
+            folded = path.casefold()
+            if folded == marketplace or folded.endswith(f"/{marketplace}"):
+                listed = git("cat-file", "blob", f"{commit}:{path}")
+                plugins |= marketplace_folders(path, listed)
     found = [
         path
         for path in paths
@@ -1380,7 +1458,8 @@ def cost(store: Store, options: argparse.Namespace) -> int:
     """Print what a run has cost so far, and say whether it passed its limit."""
     record = store.read_run(options.run)
     # The session that compares works on the run, which may have started in
-    # another one: its work counts from this comparison on.
+    # another one: it joins the run at its first comparison, and all its work
+    # since the user's command counts.
     joined = join(record)
     limit = record["limit_usd"]
     try:

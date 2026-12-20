@@ -389,10 +389,8 @@ class LimitTest(RunScriptTestCase):
 
     def test_no_start_without_a_cost(self) -> None:
         """A limit that cannot be enforced refuses the run, unless it is off."""
-        unknown = a_call(self.ago(45), "msg_unknown", "claude-opus-9")
         for records, reason in (
             (self.records[:1], "no API call"),
-            ([*self.records, unknown], "the price of a call to claude-opus-9"),
             ([], "command"),
             (None, "not found"),
         ):
@@ -451,6 +449,19 @@ class LimitTest(RunScriptTestCase):
         self.assertEqual(done.stdout, "")
         self.assertFalse(self.data.exists())
         self.start("12", "--limit", "0.10")
+
+    def test_a_start_gate_with_an_unknown_price(self) -> None:
+        """The limit applies to the calls that have a price, as in cost."""
+        unknown = a_call(self.ago(45), "msg_unknown", "claude-opus-9")
+        self.write_transcript([*self.records, unknown])
+        start = ("start", "--skill", "pfb-implement", "--source", "12")
+        done = self.run_script(*start, "--base", "main", "--limit", "0.09")
+        self.assert_exit(done, 3, "the start gate alone cost at least $0.10")
+        self.assertFalse(self.data.exists())
+        done = self.run_script(*start, "--base", "main", "--limit", "1")
+        self.assert_exit(done, 0)
+        self.assertIn("The price of a call to claude-opus-9 is not known:", done.stdout)
+        self.assertIn("compared with\n  the other calls alone.", done.stdout)
 
     def test_default_limit(self) -> None:
         run = self.start()
@@ -1046,6 +1057,30 @@ class SensitiveTest(RunScriptTestCase):
         manifest = "tools/.claude-plugin/plugin.json"
         self.commit({manifest: "{}\n", "tools/hooks/check.sh": "\n"})
         self.assert_sensitive(manifest, "tools/hooks/check.sh")
+
+    def test_a_plugin_without_a_manifest(self) -> None:
+        """The marketplace's entry is its manifest: bin/ is on the Bash PATH."""
+        self.git("switch", "--quiet", "main")
+        listed = {
+            "metadata": {"pluginRoot": "./plugins"},
+            "plugins": [
+                {"name": "lint", "source": "./tools/lint"},
+                {"name": "fmt", "source": "fmt"},
+                {"name": "far", "source": {"source": "github", "repo": "a/b"}},
+            ],
+        }
+        work = ["tools/lint/bin/check", "plugins/fmt/scripts/run.py", "src/cities.py"]
+        marketplace = {".claude-plugin/marketplace.json": json.dumps(listed)}
+        self.commit({**marketplace, **{path: "\n" for path in work}})
+        self.git("switch", "--quiet", "-C", "city-case")
+        self.commit({path: "x = 1\n" for path in work})
+        self.assert_sensitive(*work[:2])
+
+    def test_a_marketplace_that_cannot_be_read(self) -> None:
+        """All its folder is a plugin, then: what it lists is not known."""
+        marketplace = "market/.claude-plugin/marketplace.json"
+        self.commit({marketplace: "{", "market/run.sh": "\n", "src/a.py": "\n"})
+        self.assert_sensitive(marketplace, "market/run.sh")
 
     def test_unknown_base(self) -> None:
         done = self.run_script("sensitive", "--base", "origin/missing")

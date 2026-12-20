@@ -127,9 +127,10 @@ From here to the push, ask nothing and wait for no confirmation.
 - **Compare the cost with the limit** with the run script's `cost` command, once
   the step's result is saved and, for a specification, after the commit of each
   task. Run it in the session that does the work, even when the run started in
-  another one: the comparison counts that session from then on. On 0, go on,
-  even when it says that the cost cannot be measured. On 3, stop (§4), with the
-  reason `cost`: start nothing else, not even a task that looks small.
+  another one: the comparison adds that session to the run, with all its work
+  since the user's command. On 0, go on, even when it says that the cost cannot
+  be measured. On 3, stop (§4), with the reason `cost`: start nothing else, not
+  even a task that looks small.
 - **Do not hand a command over** (rule 1 of `references/github-output.md`)
   before the publication. When one is blocked, do without it if the work does
   not need it; otherwise stop (§4), with the reason `requirement`.
