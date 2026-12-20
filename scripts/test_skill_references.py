@@ -374,7 +374,8 @@ class AutonomousModeTest(unittest.TestCase):
                 text = (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
                 front_matter = text.split("---\n")[1]
                 self.assertIn("\ndisable-model-invocation: true\n", front_matter)
-                self.assertIn("[--auto]", front_matter)
+                hint = prose(front_matter)
+                self.assertIn("[--auto [--limit <usd>|none]]", hint)
 
     def test_the_skills_run_the_script_they_approve(self) -> None:
         """The command of each SKILL.md starts as its allowed-tools rule does."""
@@ -387,6 +388,22 @@ class AutonomousModeTest(unittest.TestCase):
                     f'\n{script} <command> --data "${{CLAUDE_PLUGIN_DATA}}"\n', text
                 )
         self.assertTrue((ROOT / "plugins/pfb-sdld/scripts/pfb_run.py").is_file())
+
+    def test_the_cost_is_compared_after_each_step(self) -> None:
+        """Nothing but the instructions makes a run look at its cost."""
+        reference = prose(self.reference)
+        self.assertIn("On 3, stop (§4), with the reason `cost`", reference)
+        self.assertIn("do not add it yourself", reference)
+        for skill, finish in {
+            "pfb-implement": "## Step 7: Finish",
+            "pfb-spec-implement": "## Finish",
+        }.items():
+            with self.subTest(skill=skill):
+                text = (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
+                autonomous = prose(text.split(finish)[1].split("\n- ")[0])
+                self.assertRegex(autonomous, "saves .* compares its cost .* publishes")
+        text = prose((SKILLS / "pfb-spec-implement/SKILL.md").read_text("utf-8"))
+        self.assertIn("after the commit of each task, compare the cost", text)
 
     def test_no_command_prompts_but_the_push(self) -> None:
         """An ask rule prompts in every mode, with nobody there to answer."""

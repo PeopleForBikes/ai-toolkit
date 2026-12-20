@@ -193,10 +193,11 @@ class RunScriptTestCase(unittest.TestCase):
         self.assertIn(message, done.stderr)
         self.assertNotIn("Traceback", done.stderr)
 
-    def start(self, source: str = "12") -> str:
+    def start(self, source: str = "12", *options: str) -> str:
         """Start a run and return its ID."""
         done = self.run_script(
-            "start", "--skill", "pfb-implement", "--source", source, "--base", "main"
+            *("start", "--skill", "pfb-implement"),
+            *("--source", source, "--base", "main", *options),
         )
         self.assert_exit(done, 0)
         return done.stdout.splitlines()[0]
@@ -254,7 +255,7 @@ class StartTest(RunScriptTestCase):
                 "branch": None,
                 "brief": None,
                 "sessions": [SESSION],
-                "limit_usd": None,
+                "limit_usd": 10,
             },
         )
 
@@ -271,7 +272,8 @@ class StartTest(RunScriptTestCase):
                 self.assertRegex(run, r"^\d{8}-\d{6}-[0-9a-f]{4}$")
                 self.assertEqual(blank, "")
                 self.assertIn(f"{run}, on {name}, based on main at {head[:7]}.", message)
-                self.assertIn("No cost limit applies", message)
+                self.assertIn("once it has cost more than $10,", message)
+                self.assertIn("can pass the limit by the cost of the work", message)
 
     def test_only_the_owner_can_read_it(self) -> None:
         """A result can hold a suspected vulnerability."""
@@ -299,6 +301,9 @@ class StartTest(RunScriptTestCase):
             {"--source": "../specs/0004-speed-limits"},
             {"--base": "origin/missing"},
             {"--base": "--all"},
+            *({"--limit": limit} for limit in ("0", "-5", "$5", "nan", "1e3", "all")),
+            {"--limit": "0.00"},
+            {"--limit": ""},
         ]
         for change in wrong:
             with self.subTest(change=change):
@@ -356,6 +361,99 @@ class StartTest(RunScriptTestCase):
                     *("--base", "main"),
                 )
                 self.assert_exit(done, 2, "remote origin")
+
+
+class LimitTest(RunScriptTestCase):
+    """The run stops at a cost that the user knows when it starts."""
+
+    def spend(self, output_tokens: int) -> None:
+        """Add a call to the transcript: 50,000 tokens cost a dollar."""
+        work = a_call(self.ago(-5), "msg_work", output_tokens=output_tokens)
+        self.write_transcript([*self.records, work])
+
+    def test_the_limit_is_stored_and_announced(self) -> None:
+        for option, stored, message in (
+            ("3", 3, "more than $3,"),
+            ("7.5", 7.5, "more than $7.50,"),
+            ("none", None, "No cost limit applies."),
+        ):
+            with self.subTest(option=option):
+                done = self.run_script(
+                    *("start", "--skill", "pfb-implement", "--source", "12"),
+                    *("--base", "main", "--limit", option),
+                )
+                self.assert_exit(done, 0)
+                self.assertIn(message, done.stdout)
+                run = done.stdout.splitlines()[0]
+                self.assertEqual(self.read_run(run)["limit_usd"], stored)
+
+    def test_no_start_without_a_cost(self) -> None:
+        """A limit that cannot be enforced refuses the run, unless it is off."""
+        unknown = a_call(self.ago(45), "msg_unknown", "claude-opus-9")
+        for records, reason in (
+            (self.records[:1], "no API call"),
+            ([*self.records, unknown], "the price of a call to claude-opus-9"),
+            ([], "command"),
+            (None, "not found"),
+        ):
+            with self.subTest(reason=reason):
+                if records is None:
+                    self.environment["CLAUDE_CONFIG_DIR"] = str(self.temporary)
+                else:
+                    self.write_transcript(records)
+                done = self.run_script(
+                    *("start", "--skill", "pfb-implement", "--source", "12"),
+                    *("--base", "main"),
+                )
+                self.assert_exit(done, 2, reason)
+                self.assertIn("--limit none", done.stderr)
+                self.assertFalse(self.data.exists())
+        self.start("12", "--limit", "none")
+
+    def test_below_and_above(self) -> None:
+        """The start gate already cost 10 cents."""
+        run = self.start("12", "--limit", "1")
+        self.spend(45_000)
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 0)
+        self.assertIn("Cost so far: $1.00,", done.stdout)
+        self.assertIn("The limit is $1.", done.stdout)
+        self.spend(45_001)
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 3)
+        self.assertIn("more than the limit of $1: the run must stop", done.stdout)
+
+    def test_default_limit(self) -> None:
+        run = self.start()
+        self.spend(500_000)
+        self.assert_exit(self.run_script("cost", run), 3)
+
+    def test_agents_count(self) -> None:
+        run = self.start("12", "--limit", "1")
+        work = a_call(self.ago(-5), "msg_agent", output_tokens=60_000)
+        self.write_transcript([work], agent="a1")
+        self.assert_exit(self.run_script("cost", run), 3)
+
+    def test_without_a_limit(self) -> None:
+        run = self.start("12", "--limit", "none")
+        self.spend(5_000_000)
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 0)
+        self.assertIn("Cost so far: $100.10,", done.stdout)
+        self.write_transcript([])
+        self.assert_exit(self.run_script("cost", run), 0)
+        self.assertNotIn("limit_enforced", self.read_run(run))
+
+    def test_a_cost_that_becomes_unreadable(self) -> None:
+        """The run goes on, and the record keeps that the limit was not enforced."""
+        run = self.start("12", "--limit", "1")
+        self.write_transcript([])
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 0)
+        self.assertIn("The limit is not enforced: go on.", done.stdout)
+        self.spend(1)
+        self.assert_exit(self.run_script("cost", run), 0)
+        self.assertIs(self.read_run(run)["limit_enforced"], False)
 
 
 class BranchTest(RunScriptTestCase):

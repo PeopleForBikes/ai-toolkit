@@ -15,6 +15,7 @@ the brief: agents skip a message that no later step needs.
 Usage::
 
     python3 -I pfb_run.py start --data DIR --skill S --source ISSUE_OR_SPEC --base REF
+            [--limit USD|none]
     python3 -I pfb_run.py branch RUN BRANCH --brief BRIEF.md --data DIR
     python3 -I pfb_run.py save RUN --file RESULT.json --data DIR
     python3 -I pfb_run.py load RUN STEP --data DIR
@@ -22,8 +23,8 @@ Usage::
     python3 -I pfb_run.py sensitive --base REF --data DIR
     python3 -I pfb_run.py cost RUN --data DIR
 
-Exit codes: 0 fine; 2 wrong use, or the script cannot run; 4 too many decisions
-in the run; 5 the result is missing, or is not for the current commit; 6 the
+Exit codes: 0 fine; 2 wrong use, or the script cannot run; 3 the run cost more
+than its limit; 4 too many decisions in the run; 5 the result is missing, or is not for the current commit; 6 the
 branch changes security-sensitive files.
 """
 
@@ -44,9 +45,11 @@ from typing import Any, Callable, Iterable, Iterator, NamedTuple, Optional, Sequ
 SCHEMA = 1
 MIN_PYTHON = (3, 10)
 MAX_DECISIONS = 3
+DEFAULT_LIMIT = 10
 
 EXIT_OK = 0
 EXIT_USAGE = 2
+EXIT_LIMIT = 3
 EXIT_DECISIONS = 4
 EXIT_RESULT = 5
 EXIT_SENSITIVE = 6
@@ -96,6 +99,7 @@ ISSUE = re.compile(r"#?([1-9][0-9]*)")
 SPEC = re.compile(r"(?:[\w.-]+/)*specs/[0-9]{4}-[\w.-]+")
 COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 RESULT_FILE = re.compile(r"([0-9]{2,})-([a-z]+)\.json")
+LIMIT = re.compile(r"[0-9]{1,6}(?:\.[0-9]{1,2})?")
 SESSION = re.compile(r"[\w-]+")
 REMOTE = re.compile(r"(?:.*[/:])?([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
 
@@ -153,10 +157,15 @@ START_MESSAGE = """
 
 - Nothing more is asked until the push. Write at any time to correct the run or
   to end it.
-- No cost limit applies.
+- {limit}
 - If this session does not skip permission prompts, a command that the settings
   do not allow makes the run wait. `just nono-claude-danger`, from the ai-toolkit
   repository, starts a session that does not wait."""
+LIMIT_MESSAGE = """\
+The run stops once it has cost more than {limit}, start gate included. This is an
+  estimate at API prices, compared after each step and after each task of a
+  specification: the run can pass the limit by the cost of the work between two
+  comparisons."""
 
 # A check reads a value of a result and yields each problem it finds, naming the
 # field: an agent corrects the form of its result from this list.
@@ -281,6 +290,58 @@ def parse_source(text: str) -> dict[str, str]:
     if SPEC.fullmatch(folder) and ".." not in folder.split("/"):
         return {"kind": "spec", "ref": folder}
     raise RunError(f"{text!r} is neither an issue number nor a specs/NNNN-name folder")
+
+
+def parse_limit(text: str) -> Optional[float]:
+    """
+    Read a cost limit, or ``none`` to turn it off.
+
+    Parameters
+    ----------
+    text : str
+        An amount in US dollars, without the sign, or ``none``.
+
+    Returns
+    -------
+    Optional[float]
+        The ``limit_usd`` of ``run.json``.
+
+    Examples
+    --------
+    >>> parse_limit("7.50")
+    7.5
+    >>> parse_limit("none") is None
+    True
+    """
+    if text == "none":
+        return None
+    if LIMIT.fullmatch(text) is None or float(text) == 0:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is neither an amount in US dollars, such as 7.50, nor none"
+        )
+    return float(text)
+
+
+def dollars(amount: float) -> str:
+    """
+    Write an amount, without its cents when it has none.
+
+    Parameters
+    ----------
+    amount : float
+        The amount in US dollars.
+
+    Returns
+    -------
+    str
+        The amount with its sign.
+
+    Examples
+    --------
+    >>> dollars(10), dollars(7.5)
+    ('$10', '$7.50')
+    """
+    return re.sub(r"\.00$", "", f"${amount:.2f}")
 
 
 def text(value: Any, where: str) -> Iterator[str]:
@@ -890,24 +951,38 @@ def start(store: Store, options: argparse.Namespace) -> int:
     source = parse_source(options.source)
     now = datetime.now(timezone.utc)
     run = f"{now:%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"
-    store.create_run(
-        {
-            "schema": SCHEMA,
-            "id": run,
-            "skill": options.skill,
-            "source": source,
-            "repository": store.repository,
-            "base": options.base,
-            "branch": None,
-            "brief": None,
-            "sessions": [session],
-            "started_at": f"{now:%Y-%m-%dT%H:%M:%SZ}",
-            "limit_usd": None,
-        }
-    )
+    record = {
+        "schema": SCHEMA,
+        "id": run,
+        "skill": options.skill,
+        "source": source,
+        "repository": store.repository,
+        "base": options.base,
+        "branch": None,
+        "brief": None,
+        "sessions": [session],
+        "started_at": f"{now:%Y-%m-%dT%H:%M:%SZ}",
+        "limit_usd": options.limit,
+    }
+    limit = "No cost limit applies."
+    if options.limit is not None:
+        # A limit that could not be applied must not be promised.
+        try:
+            cost_of(measure(record).calls)
+        except Unmeasured as problem:
+            raise RunError(
+                f"the cost of the run cannot be measured: {problem}. Only a run "
+                "without a cost limit can start: --limit none"
+            ) from problem
+        limit = LIMIT_MESSAGE.format(limit=dollars(options.limit))
+    store.create_run(record)
     name = f"#{source['ref']}" if source["kind"] == "issue" else source["ref"]
     print(run)
-    print(START_MESSAGE.format(run=run, source=name, base=options.base, commit=base))
+    print(
+        START_MESSAGE.format(
+            run=run, source=name, base=options.base, commit=base, limit=limit
+        )
+    )
     return EXIT_OK
 
 
@@ -1014,14 +1089,27 @@ def sensitive(store: Store, options: argparse.Namespace) -> int:
 
 
 def cost(store: Store, options: argparse.Namespace) -> int:
-    """Print what a run has cost so far."""
+    """Print what a run has cost so far, and say whether it passed its limit."""
     record = store.read_run(options.run)
+    limit = record["limit_usd"]
     try:
         total = cost_of(measure(record).calls)
     except Unmeasured as problem:
         print(f"The cost so far cannot be measured: {problem}.")
+        if limit is not None:
+            # The report says so, even if a later comparison succeeds.
+            record["limit_enforced"] = False
+            write_record(store.run_folder(options.run) / "run.json", record)
+            print("The limit is not enforced: go on.")
         return EXIT_OK
     print(f"Cost so far: ${total:.2f}, estimated at the API prices of {PRICES_DATE}.")
+    if limit is None:
+        print("No cost limit applies.")
+        return EXIT_OK
+    if total > limit:
+        print(f"This is more than the limit of {dollars(limit)}: the run must stop.")
+        return EXIT_LIMIT
+    print(f"The limit is {dollars(limit)}.")
     return EXIT_OK
 
 
@@ -1038,6 +1126,12 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--skill", required=True, choices=SKILLS)
     command.add_argument("--source", required=True, help="issue number or spec folder")
     command.add_argument("--base", required=True, help="the ref the run starts from")
+    command.add_argument(
+        "--limit",
+        type=parse_limit,
+        default=DEFAULT_LIMIT,
+        help=f"the most the run may cost, in US dollars ({DEFAULT_LIMIT}), or none",
+    )
     command.set_defaults(action=start)
 
     command = commands.add_parser("branch", parents=[common], help="record the branch")

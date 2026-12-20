@@ -181,13 +181,13 @@ commands, and records the results.
         `specs/0003-software-factory/findings.md`.
     - _Requirements: 13.2, 13.4, 13.5, 14.2_
 
-- [ ] 10. Enforce the cost limit
-  - [ ] 10.1 Add `--limit <usd>|none` to `start`, $10 by default; refuse to
+- [x] 10. Enforce the cost limit
+  - [x] 10.1 Add `--limit <usd>|none` to `start`, $10 by default; refuse to
         start when the cost cannot be measured and the limit is on (exit 2);
         return 3 from `cost` once the limit is passed; go on when the cost
         becomes unreadable during the run. Test each case.
     - _Requirements: 14.1, 14.3, 14.5, 14.6_
-  - [ ] 10.2 In both copies of `autonomous.md`, have the gate announce the limit
+  - [x] 10.2 In both copies of `autonomous.md`, have the gate announce the limit
         and by how much a run can pass it, and add the hard stop. In the
         `SKILL.md` of `pfb-implement` and `pfb-spec-implement`, accept
         `--limit`, and run `cost` after the step, or after each task of a

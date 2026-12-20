@@ -403,9 +403,10 @@ suspected vulnerability, and it is never posted as it is.
 }
 ```
 
-`branch` and `brief` are `null` until the branch is recorded, `brief` stays
-`null` for a specification, and `limit_usd` is `null` when there is no limit, as
-in phase 1.
+`limit_enforced` is added, with the value `false`, once the cost could not be
+compared with the limit. `branch` and `brief` are `null` until the branch is
+recorded, `brief` stays `null` for a specification, and `limit_usd` is `null`
+when there is no limit, as in phase 1.
 
 **`NN-<step>.json`**, one per saved result, numbered in order; `step` is
 `implement`, `review`, `fix` or `verify`:
