@@ -192,6 +192,12 @@ the label, unless it is not this run's (Step 1).
   `origin/<that branch>`, never on a local copy. Remember the base you used, for
   Step 7. If `git status` shows changes you did not make, ask the user what to
   do with them before switching: they would follow you onto the new branch.
+- **When the work goes on from an autonomous run that stopped**, whose stop
+  comment on the issue names its branch, switch to that branch instead of
+  creating one, and ask the user for its base if you do not know it. Its
+  uncommitted changes are the run's work: keep them. The branch is not pushed:
+  if this checkout does not have it, it is on the machine that ran the run, so
+  ask the user whether to go on there or start from a new branch.
 - An autonomous run then records the branch with the run script's `branch`
   command and the brief, before it changes any file.
 - Write the tests with the code: a regression test that fails before the fix for
@@ -217,11 +223,11 @@ the steps that follow the commit.
   from the brief.
 - **Commit the change**, once the quality command passes; if it still fails, ask
   the user whether to commit anyway. Check first that you are on the right
-  branch: `git branch --show-current` names the branch created in Step 6 (never
-  the default branch), and `git status` lists only files this change touched. If
-  either check fails, stop and tell the user. Stage those files by name, not
-  with `git add -A`, and write a message that states the change's intent. Report
-  the branch, its base and the commit.
+  branch: `git branch --show-current` names the branch created or resumed in
+  Step 6 (never the default branch), and `git status` lists only files this
+  change touched. If either check fails, stop and tell the user. Stage those
+  files by name, not with `git add -A`, and write a message that states the
+  change's intent. Report the branch, its base and the commit.
 - Suggest a review with `/pfb-review`, not `/code-review`. The user runs it in a
   new session (or after `/clear`): only the user can invoke it, and it refuses
   to review from the session that wrote the change. It reviews a pull request,

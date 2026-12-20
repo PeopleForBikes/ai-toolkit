@@ -220,12 +220,12 @@ Then, in this order:
        `ai/needs-human` with `ai/ready` or `ai/needs-spec`;
      - `covered`: the command of the line above;
      - any other reason, and every stop of a run from a specification: a person
-       goes on interactively from the work the run left (step 6 below says
-       where), with the same command without `--auto`, after
-       `/pfb-spec-update <folder>` when the specification is wrong. Its pull
-       request removes `ai/needs-human`. A new `--auto` run would stop on the
-       same thing, and the gate of a specification refuses while the run's
-       branch exists;
+       goes on interactively with the same command without `--auto`, after
+       `/pfb-spec-update <folder>` when the specification is wrong. It resumes
+       the run's branch: name it, and say that it is not pushed and stays on the
+       machine that ran the run. Its pull request removes `ai/needs-human`. A
+       new `--auto` run would stop on the same thing, and the gate of a
+       specification refuses while the run's branch exists;
    - the run report, last.
 
    Leave out secrets, local paths, names and email addresses, and anything
