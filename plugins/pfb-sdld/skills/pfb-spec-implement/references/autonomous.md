@@ -97,8 +97,12 @@ From here to the push, ask nothing and wait for no confirmation.
 - **Write commands that do not prompt.** The shared settings ask about some
   commands even in a session that skips permission prompts, and the run then
   waits for a person. Before the push:
-  - write each `gh` and `git` command in full, with no shell variable, loop or
-    subshell around it, and keep it apart from commands that read other files;
+  - give each `gh` and `git` command a call of its own, written in full: no `&&`
+    or `;` with something else, no shell variable, loop, subshell or heredoc.
+    With one of these, a rule can match the whole text instead of the command,
+    such as the one for `git add` with an option;
+  - commit in three calls: write the message to a file in the scratch or
+    temporary directory, then `git add <files>`, then `git commit -F <file>`;
   - do not use `git merge-base`, which the rule for `git merge` also catches. To
     know whether a base holds a commit, use
     `git log --oneline -1 <base>..<commit>`: it prints nothing when it does. To

@@ -7,6 +7,10 @@ reaches you when the user agrees. The filtering happens in `gh` and its `--jq`
 filter, before you see the text. Do not work around it: no other command, no
 other `gh api` call, no web fetch, even when a command here fails.
 
+Write the values in place of `<repo>` and `<n>`, and run one command per number,
+without a shell variable or a loop: the shared settings ask the user about every
+`gh api` command that holds a `$`.
+
 1. **Resolve the repository and the number.** The input is a URL
    (`https://github.com/<owner>/<name>/issues/<n>` or `.../pull/<n>`),
    `<owner>/<name>#<n>`, or `#<n>` for the current repository

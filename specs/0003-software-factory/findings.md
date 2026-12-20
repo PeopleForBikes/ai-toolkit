@@ -5,10 +5,9 @@ looks like a bug unless you know it is deliberate, traps in the libraries and
 tools, and what worked. Each entry says what the rule is, how it was caught, and
 what it cost.
 
-Status: complete for tasks 1 to 7 (`just ci` passes, 129 tests). Task 8, the
-real runs of phase 1 with a person, is in progress (§3.4): a run that ends with
-a draft pull request and a specification implemented in this mode are left. Keep
-this file current as the code changes.
+Status: complete for tasks 1 to 7 (`just ci` passes, 130 tests). Task 8, the
+real runs of phase 1 with a person, is in progress (§3.4): only a specification
+implemented in this mode is left. Keep this file current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -128,26 +127,37 @@ instructions give, not those an agent makes up.
 base holds the commit. The rule itself is unchanged, since narrowing it would
 widen a permission.
 
-### 2.7 Variables, loops and subshells turn reads into prompts
+### 2.7 How a command is written decides whether it prompts
 
-An interactive run asked three times for commands that only read, because of how
-they were written:
+Three real sessions were asked about commands that only read or that the
+settings allow, because of how they were written:
 
-| Command                                                        | Rule                 |
-| :------------------------------------------------------------- | :------------------- |
-| `gh api repos/…/issues/$n` in a `for` loop                     | `Bash(gh api *$*)`   |
-| `git diff --stat origin/main...origin/$B`                      | `Bash(git diff *$*)` |
-| `gh pr view …`, then a subshell that reads the names in `.env` | `Bash(gh *.env*)`    |
+| Command                                                            | Rule                 |
+| :----------------------------------------------------------------- | :------------------- |
+| `gh api repos/…/issues/$n` in a `for` loop, or with `$R` as a name | `Bash(gh api *$*)`   |
+| `git diff --stat origin/main...origin/$B`                          | `Bash(git diff *$*)` |
+| `gh pr view …`, then a subshell that reads the names in `.env`     | `Bash(gh *.env*)`    |
+| `git add a.py && git commit -F - <<'EOF'` and the message          | `Bash(git add * -*)` |
 
-In the third, the `gh` command itself does not mention `.env`. Claude Code seems
-to match a rule against the whole text when it cannot split it (here, a
-subshell), and against each part when it can: a run that joined `gh api …` and
-`echo "---"` with `;` did not prompt, though the whole text matches
-`Bash(gh api *"-*)`. This is deduced from the transcripts, not documented.
+In the last two, the command the rule is about does not hold what the rule looks
+for. Claude Code seems to match a rule against the whole text when it cannot
+split it (a subshell, a heredoc), and against each part when it can: a run that
+joined `gh api …` and `echo "---"` with `;` did not prompt, though the whole
+text matches `Bash(gh api *"-*)`. This is deduced from the transcripts, not
+documented.
 
-`autonomous.md` §2 asks for commands written in full and kept apart. The
-interactive skills are unchanged: a person is there to answer, and the rules did
-their job on the third command.
+**What it cost**: the run on #1406 finished its work in 3 minutes, then waited
+for over an hour on its own commit. Claude Code suggests this very form, a
+heredoc, for commit messages.
+
+`autonomous.md` §2 now asks for one call per `gh` and `git` command, written in
+full, and for the commit message in a file. `references/github-input.md`, in
+every skill that reads GitHub, asks for no variable and no loop, since
+`/pfb-review` prompted six times in one session.
+
+A trial on #1408, in a scratch clone with every command that writes on GitHub
+denied, went from the gate to the push, and only the push would have prompted.
+The change to `github-input.md` was tried in that run only, not in a review.
 
 ### 2.8 An agent skips a message that nothing depends on
 
@@ -211,17 +221,20 @@ comment, the decisions and the publication have not been tried for real.
 
 ### 3.4 The real runs of phase 1
 
-Five sessions in PeopleForBikes/brokenspoke-analyzer (2026-12-19), started by a
+Nine sessions in PeopleForBikes/brokenspoke-analyzer (2026-12-19), started by a
 member with `claude --plugin-dir`, read back from their transcripts and from
 GitHub:
 
-| Started on                         | Ended                                                                                                             | Prompts            |
-| :--------------------------------- | :---------------------------------------------------------------------------------------------------------------- | :----------------- |
-| #1384, `--auto`                    | Stopped, `dependency`: the fix needs #1382, not merged. Comment posted, `ai/ready` replaced with `ai/needs-human` | none               |
-| #1383, `--auto`                    | Stopped, `size`: four members and a public option. Comment with the questions to settle, `ai/needs-spec`          | `git merge-base`   |
-| #1391, `--auto`                    | Refused first, without `ai/ready`; then implemented and committed in 3 minutes, no decision, `just ci` passed     | `git push`, wanted |
-| `specs/0001-cache-warmer-s3`, auto | Refused: the code is on `main`, though no task is ticked. Nothing written                                         | `git merge-base`   |
-| #1381, interactive                 | Brief shown, which announces the label `ai/in-progress`; nothing written before it is confirmed                   | three, see §2.7    |
+| Started on                         | Ended                                                                                                                                          | Prompts                                        |
+| :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------- |
+| #1384, `--auto`                    | Stopped, `dependency`: the fix needs #1382, not merged. Comment posted, `ai/ready` replaced with `ai/needs-human`                              | none                                           |
+| #1383, `--auto`                    | Stopped, `size`: four members and a public option. Comment with the questions to settle, `ai/needs-spec`                                       | `git merge-base`                               |
+| #1391, `--auto`                    | Refused first, without `ai/ready`; then implemented and committed in 3 minutes, no decision, `just ci` passed                                  | `git push`, wanted                             |
+| `specs/0001-cache-warmer-s3`, auto | Refused: the code is on `main`, though no task is ticked. Nothing written                                                                      | `git merge-base`                               |
+| #1381, interactive                 | Brief shown, which announces the label `ai/in-progress`; nothing written before it is confirmed                                                | three, see §2.7                                |
+| #1406, `--auto`                    | Implemented and committed, no decision. The member ran the block of commands: draft #1407, labeled `ai/authored`, and `ai/in-progress` removed | `git add`, unwanted (§2.7); `git push`, wanted |
+| #1407, `/pfb-review`, twice        | Four findings for the branch, fixed at the member's request; two older problems filed as #1408 and #1409                                       | `gh api` with `$` (§2.7)                       |
+| `specs/0001-cache-warmer-s3`, auto | Refused: its update was not on `main`                                                                                                          | none                                           |
 
 - **What worked**: the gate, the choice between stopping and going on, the stop
   comments, the labels, the saved results, and the block of commands at the end.
@@ -238,3 +251,7 @@ GitHub:
 - **What to choose for a run**: most open issues of that project need a city
   database to prove the result. The sandbox cannot start one, so a run that
   finds none running writes the change and then stops.
+- **What the reviews found** in #1407, which no agent had reviewed: the fix did
+  what the issue asked, but deleting the old data first turned a failed download
+  that the command only logged into a hole in the cache. The run had kept to its
+  brief, and the review is what saw the wider effect.

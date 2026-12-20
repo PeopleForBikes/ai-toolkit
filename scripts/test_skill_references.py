@@ -335,6 +335,8 @@ PLACEHOLDERS = {
     "<base>": "main",
     "<branch>": "issues/12/city-case",
     "<commit>": "7cc4c52",
+    "<file>": "/tmp/message.md",
+    "<files>": "CHANGELOG.md src/cities.py",
     "<default branch>": "main",
     "<default>": "main",
     "<folder name>": "0004-speed-limits",
@@ -417,6 +419,15 @@ class AutonomousModeTest(unittest.TestCase):
                 self.assertIn(f"`git {name}`", working)
                 command = f"git {name} origin/main"
                 self.assertEqual(decide(self.permissions, command), "ask")
+
+    def test_a_commit_takes_calls_that_do_not_prompt(self) -> None:
+        """A real run waited for over an hour on the first form below."""
+        joined = "git add a.py && git commit -F - <<'EOF'\nFix it\n- one\nEOF"
+        self.assertEqual(decide(self.permissions, joined), "ask")
+        for command in ("git add <files>", "git commit -F <file>"):
+            with self.subTest(command=command):
+                self.assertIn(f"`{command}`", self.reference)
+                self.assertEqual(decide(self.permissions, fill(command)), "allow")
 
     def test_the_gate_names_labels_that_exist(self) -> None:
         """A label with another name would never stop a run."""
