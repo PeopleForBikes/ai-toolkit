@@ -19,7 +19,7 @@ commands, and records the results.
 
 ### Phase 1: Autonomous mode, decisions and labels
 
-- [ ] 1. Check the assumptions of phase 1 **(with a person)**
+- [x] 1. Check the assumptions of phase 1 **(with a person)**
   - With a throwaway plugin in the scratch directory, check in the default
     permission mode that a script pre-approved by `allowed-tools` still runs
     without a prompt after an agent reports back.
@@ -35,27 +35,27 @@ commands, and records the results.
     on.
   - _Requirements: 6.2, 6.3, 11.4, 11.5, 20.4_
 
-- [ ] 2. Write the run script
-  - [ ] 2.1 Create `plugins/pfb-sdld/scripts/pfb_run.py` with the commands
+- [x] 2. Write the run script
+  - [x] 2.1 Create `plugins/pfb-sdld/scripts/pfb_run.py` with the commands
         `start` and `branch`, `run.json` (schema 1) under the folder given by
         `--data`, the exit codes of design §6, and a clear refusal below Python
         3.10. Create `scripts/test_pfb_run.py`, which loads the script by its
         path, runs its doctests, and covers both commands, wrong arguments, and
         an unknown schema.
     - _Requirements: 20.1, 20.4_
-  - [ ] 2.2 Add `save` and `load`: validate every form of the design's "Data
+  - [x] 2.2 Add `save` and `load`: validate every form of the design's "Data
         Models", number the results, refuse a fourth decision in the run (exit
         4), and refuse a missing result or one whose commit is not `HEAD` (exit
         5). Test each valid form, each missing or wrong field, the fourth
         decision spread over two steps, and an outdated commit.
     - _Requirements: 4.1, 4.3, 20.1, 20.3, 20.5_
-  - [ ] 2.3 Add `sensitive`: list the files of design §3 that the branch changes
+  - [x] 2.3 Add `sensitive`: list the files of design §3 that the branch changes
         compared with its base, renames and deletions included (exit 6). Test
         each pattern, a renamed file, a nested `CLAUDE.md`, and a branch that
         touches none.
     - _Requirements: 5.1_
 
-- [ ] 3. Allow issue comments in the shared settings
+- [x] 3. Allow issue comments in the shared settings
   - In `claude/settings/base.json`, remove `Bash(gh issue comment*)` from the
     ask list, add `Bash(gh issue comment *)` to the allow list, and add the ask
     rules of design §12 in the forms `gh pr comment` uses.
@@ -69,8 +69,8 @@ commands, and records the results.
     could do with it.
   - _Requirements: 11.1, 11.2, 11.3, 11.6_
 
-- [ ] 4. Apply the labels in interactive runs
-  - [ ] 4.1 Add rule 9, on labels, to `references/github-output.md`: the table
+- [x] 4. Apply the labels in interactive runs
+  - [x] 4.1 Add rule 9, on labels, to `references/github-output.md`: the table
         of design §5, the check that the repository has a label, the labels in
         the commands handed to the user, what to do when GitHub refuses one, and
         no label in another organization's repository. Keep the four copies
@@ -78,35 +78,35 @@ commands, and records the results.
         `pfb-review/` and `pfb-spec-implement/`. Test the rule's main statements
         in `scripts/test_skill_references.py`.
     - _Requirements: 7.3, 7.4, 8.9, 9.6, 10.1, 10.2, 10.3, 10.4, 10.5_
-  - [ ] 4.2 In `plugins/pfb-sdld/skills/pfb-issue/SKILL.md`, list the `ai/*`
+  - [x] 4.2 In `plugins/pfb-sdld/skills/pfb-issue/SKILL.md`, list the `ai/*`
         labels in the draft (Step 4), including the swap for a restatement and
         the case of an `ai/authored` issue; apply them in Step 5; post a
         restatement in the current repository without `--repo`.
     - _Requirements: 7.1, 8.1, 8.2, 8.3, 8.4_
-  - [ ] 4.3 In `plugins/pfb-sdld/skills/pfb-implement/SKILL.md`, say in the
+  - [x] 4.3 In `plugins/pfb-sdld/skills/pfb-implement/SKILL.md`, say in the
         brief that confirming it labels the issue `ai/in-progress` (Step 5),
         offer the label swap when redirecting (Step 4), and create the pull
         request with `--label ai/assisted`, then remove `ai/in-progress` (Step
         7).
     - _Requirements: 7.1, 7.4, 8.6, 8.9, 8.10, 12.2_
-  - [ ] 4.4 In `plugins/pfb-sdld/skills/pfb-spec-implement/SKILL.md`, when the
+  - [x] 4.4 In `plugins/pfb-sdld/skills/pfb-spec-implement/SKILL.md`, when the
         specification names its issue, tell the user and set `ai/in-progress` at
         the first task, remove `ai/needs-spec`, create the pull request with
         `--label ai/assisted`, then remove `ai/in-progress`.
     - _Requirements: 7.1, 7.4, 8.7, 8.8, 8.9, 12.2_
-  - [ ] 4.5 In `plugins/pfb-sdld/skills/pfb-review/SKILL.md`, Step 7, propose
+  - [x] 4.5 In `plugins/pfb-sdld/skills/pfb-review/SKILL.md`, Step 7, propose
         with the summary to add or remove `review/agent`, after checking that
         `headRefOid` is still the reviewed commit, and name the findings the
         user chose to leave.
     - _Requirements: 9.1, 9.2, 9.3, 9.5, 9.6_
-  - [ ] 4.6 In `scripts/test_skill_references.py`, check that every
+  - [x] 4.6 In `scripts/test_skill_references.py`, check that every
         `gh pr create` and `gh issue create` in the skills passes a label,
         except those for another repository, and that no skill names
         `review/human` in a command.
     - _Requirements: 7.1, 7.4, 9.6, 10.4_
 
-- [ ] 5. Add the autonomous mode
-  - [ ] 5.1 Write `references/autonomous.md` (start gate, work without waiting,
+- [x] 5. Add the autonomous mode
+  - [x] 5.1 Write `references/autonomous.md` (start gate, work without waiting,
         decisions, hard stops, publication; design §2 to §4, checks 7 and the
         cost part of 8 left to their phases) and `references/run-results.md`
         (the form of the results and the script's commands). Put both in
@@ -114,14 +114,14 @@ commands, and records the results.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 3.1, 3.3, 3.4, 4.1, 4.2,
       4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 6.1, 6.2, 6.3,
       6.4, 6.5, 6.6, 7.2, 8.5, 8.9, 20.1, 20.4, 20.5_
-  - [ ] 5.2 In the same commit, add `--auto` to
+  - [x] 5.2 In the same commit, add `--auto` to
         `plugins/pfb-sdld/skills/pfb-implement/SKILL.md`: `argument-hint`, the
         `allowed-tools` of design §6, the full script command, the branch to
         `autonomous.md` at Step 1, the brief shown without waiting, "in an
         interactive run" in the hard rule on the brief, and the result saved at
         Step 7. The mode never changes during a run.
     - _Requirements: 1.7, 1.8, 3.1, 3.2, 3.3, 3.5, 12.1, 12.3, 20.2_
-  - [ ] 5.3 Add `--auto` to
+  - [x] 5.3 Add `--auto` to
         `plugins/pfb-sdld/skills/pfb-spec-implement/SKILL.md` the same way, with
         copies of `autonomous.md`, `run-results.md` and `github-input.md` in its
         `references/`: the gate for a specification, a deviation counted as a
@@ -129,14 +129,14 @@ commands, and records the results.
         named.
     - _Requirements: 1.8, 2.1, 2.2, 2.3, 3.3, 4.2, 5.9, 8.5, 8.8, 12.1, 12.3,
       20.2_
-  - [ ] 5.4 In `scripts/test_skill_references.py`, list the new copies (with 5.2
+  - [x] 5.4 In `scripts/test_skill_references.py`, list the new copies (with 5.2
         and 5.3, so that each commit passes), check that both skills keep
         `disable-model-invocation: true`, and check with `decide` from
         `scripts/test_claude_settings.py` that the commands of `autonomous.md`
         match no ask rule except `git push`.
     - _Requirements: 1.8, 3.1, 11.3, 11.4_
 
-- [ ] 6. Document phase 1
+- [x] 6. Document phase 1
   - `SECURITY.md`: add an "Autonomous runs" section with the content listed
     under the design's "Integration", and correct the two passages saying that
     nothing changes before the brief and nothing is posted before approval.
@@ -147,11 +147,11 @@ commands, and records the results.
     line per change under `Unreleased`.
   - _Requirements: 11.5, 11.6, 12.1_
 
-- [ ] 7. Checkpoint - Phase 1
+- [x] 7. Checkpoint - Phase 1
   - Run `just fmt-md`, then `just ci`.
   - Check that `git diff origin/main -- nono/` is empty.
 
-- [ ] 8. Run phase 1 for real **(with a person)**
+- [x] 8. Run phase 1 for real **(with a person)**
   - With `claude --plugin-dir`, in a project whose files are not
     security-sensitive: one issue taken to a draft pull request, one issue that
     must stop, one that fails the gate, and one small merged specification.
@@ -159,6 +159,9 @@ commands, and records the results.
     changed.
   - Record what happened in `specs/0003-software-factory/findings.md`, and fix
     what fails before the pull request.
+  - Not done: no specification was left to implement, so only the refusals of
+    the gate were tried on one. The next specification the team merges is the
+    first real run (`findings.md` §3.4).
   - _Requirements: 1.4, 2.1, 3.1, 5.3, 6.2, 6.3, 12.1, 12.2_
 
 ### Phase 2: Run report and cost limit

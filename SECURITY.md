@@ -29,16 +29,17 @@ Before installing, review what you are opting into:
   [The `pfb-claude` nono profile](#the-pfb-claude-nono-profile) below.
 - **The `pfb-sdld` skills** that read GitHub: see
   [Issues and pull requests read by the skills](#issues-and-pull-requests-read-by-the-skills)
-  below.
+  below; and what `pfb-implement` and `pfb-spec-implement` do alone with
+  `--auto`: see [Autonomous runs](#autonomous-runs).
 - **`claude/settings/base.json`** applies only to contributors who merge it into
   their own, gitignored `.claude/settings.local.json`
   (`just sync-claude-settings`); no PeopleForBikes repository commits Claude
   Code settings. It pre-approves read-only `git` and `gh` commands, `nono why`,
   and the steps the skills run on every change, so that a run does not stop for
-  a prompt once the user has confirmed its brief (spike
-  `specs/0003-software-factory`). Git accepts any unambiguous prefix of a long
-  option (`--amen` for `--amend`), so the ask rules below match the shortest one
-  (`--am`); `gh` does not shorten flags.
+  a prompt once the user has confirmed its brief, or started it with `--auto`
+  (spike `specs/0003-software-factory`). Git accepts any unambiguous prefix of a
+  long option (`--amen` for `--amend`), so the ask rules below match the
+  shortest one (`--am`); `gh` does not shorten flags.
   - **Local `git` steps**, which can be undone and reach GitHub only through
     `git push`, which still asks:
     - `git fetch origin` (the exact command; other forms prompt in the default
@@ -64,21 +65,30 @@ Before installing, review what you are opting into:
       reflog keeps the commits a rebase replaces;
     - `git mv` (it asks for `-f` and `--force`, which overwrite a file).
   - **GitHub writes in the current repository**: `gh issue create`,
-    `gh issue edit`, `gh pr comment`, `gh pr edit`, and `gh pr create` of a
-    draft, written `gh pr create --draft …` as the skills do (it asks when
-    another flag comes first, and for `--draft=` with any value, so a pull
-    request that is not a draft prompts even with
+    `gh issue edit`, `gh issue comment`, `gh pr comment`, `gh pr edit`, and
+    `gh pr create` of a draft, written `gh pr create --draft …` as the skills do
+    (it asks when another flag comes first, and for `--draft=` with any value,
+    so a pull request that is not a draft prompts even with
     `--dangerously-skip-permissions`). Each asks when it names another
-    repository (`--repo`, `-R`, or any URL for `gh issue edit`, `gh pr edit` and
-    `gh pr comment`, since `gh` accepts a port or an uppercase host),
-    `gh pr create`, `gh issue create` and `gh pr comment` ask for the one-letter
-    switches `gh` bundles with the next flag (`-d`, `-e`, `-f` and `-w` before
-    `-R other/repo`), and `gh pr comment` asks for `--delete-last` and
-    `--edit-last`, which delete or rewrite a published comment. Any `gh` command
+    repository (`--repo`, `-R`, or any URL for `gh issue edit`, `gh pr edit`,
+    `gh issue comment` and `gh pr comment`, since `gh` accepts a port or an
+    uppercase host), `gh pr create`, `gh issue create`, `gh issue comment` and
+    `gh pr comment` ask for the one-letter switches `gh` bundles with the next
+    flag (`-d`, `-e`, `-f` and `-w` before `-R other/repo`), and
+    `gh issue comment` and `gh pr comment` ask for `--delete-last` and
+    `--edit-last`, which delete or rewrite a published comment.
+    `gh issue comment` also asks for `--editor` and `--web`. Any `gh` command
     that names `.env` or `secrets/` asks, since `gh` reads the files given to
     `--body-file`, `--attach` or `--template` itself, past the `Read` deny
     rules. They let the agent publish text without a prompt: see "Ways out"
     below.
+    - `gh issue comment` is allowed because an autonomous run that must stop
+      says why on its issue, when nobody may be there to answer a prompt
+      (`specs/0003-software-factory`). An agent steered by injected text could
+      use it to comment on any issue of the current repository, under the
+      contributor's name, with anything it can read. When the contributor is a
+      member, the other skills then read that comment as trusted text: delete
+      any comment from your account that you did not expect.
   - **`gh api` reads** of `repos/…` paths, such as the author check below, the
     milestones and the inline review comments. Any `gh api` that writes asks:
     `-X`, `--method`, `-f`, `-F`, `--field`, `--raw-field`, `--input` (the last
@@ -92,27 +102,27 @@ Before installing, review what you are opting into:
   It asks before the commands it lists that change a repository or GitHub in
   ways that are hard to undo or that the skills do not need (such as
   `git checkout`, which also discards changes to files, `git restore`,
-  `git push`, `git reset`, `gh issue comment`, `gh pr review` or `gh pr merge`),
-  and before `git difftool` and `git diff`, `git log` or `git show` with
-  `--output`, which run a program or write a file, and `git diff --no-index`,
-  which prints any file. Git also switches to that mode by itself when a path
-  points outside the working tree, so `git diff` asks for an absolute path, a
-  path in the home directory, a path with a `..` segment or a variable
-  (`$HOME`), written plainly or in quotes. It denies reading `.env.*` files
-  anywhere on the filesystem (`//**/.env.*`, such as `.env.local` or
-  `.env.production`, also in a parent folder when Claude starts in a subfolder)
-  and `secrets/` folders anywhere, and running `curl`, `wget` and `sudo`. It
-  allows reading `.env`, which agents need to find the development database:
-  keep only local development settings in it, never secrets, if you use these
-  rules. An ask rule prompts even when another settings file allows the same
-  command, which also covers the broader `Bash(git diff*)` rule (it matched
-  `git difftool`) that settings synced before keep, since syncing only adds by
-  default. For the same reason, settings synced before keep asking for the
-  commands above (`Bash(git commit*)`, `Bash(gh pr create*)`, …) until the
-  contributor overwrites them with `just sync-claude-settings <project> force`,
-  which also drops their own entries. It does not register the `pfb-plugins`
-  marketplace or enable the `pfb-sdld` plugin: the settings, the plugin and the
-  nono profile are independent.
+  `git push`, `git reset`, `gh pr review` or `gh pr merge`), and before
+  `git difftool` and `git diff`, `git log` or `git show` with `--output`, which
+  run a program or write a file, and `git diff --no-index`, which prints any
+  file. Git also switches to that mode by itself when a path points outside the
+  working tree, so `git diff` asks for an absolute path, a path in the home
+  directory, a path with a `..` segment or a variable (`$HOME`), written plainly
+  or in quotes. It denies reading `.env.*` files anywhere on the filesystem
+  (`//**/.env.*`, such as `.env.local` or `.env.production`, also in a parent
+  folder when Claude starts in a subfolder) and `secrets/` folders anywhere, and
+  running `curl`, `wget` and `sudo`. It allows reading `.env`, which agents need
+  to find the development database: keep only local development settings in it,
+  never secrets, if you use these rules. An ask rule prompts even when another
+  settings file allows the same command, which also covers the broader
+  `Bash(git diff*)` rule (it matched `git difftool`) that settings synced before
+  keep, since syncing only adds by default. For the same reason, settings synced
+  before keep asking for the commands above (`Bash(git commit*)`,
+  `Bash(gh issue comment*)`, …) until the contributor overwrites them with
+  `just sync-claude-settings <project> force`, which also drops their own
+  entries. It does not register the `pfb-plugins` marketplace or enable the
+  `pfb-sdld` plugin: the settings, the plugin and the nono profile are
+  independent.
   - **With `--dangerously-skip-permissions`** (`just nono-claude-danger`), the
     synced deny rules still block and ask rules still prompt (a run that cannot
     prompt, such as `claude -p`, refuses the command); a contributor who did not
@@ -194,14 +204,15 @@ allowed to write. The five skills read GitHub through one procedure,
   the skills keep other text away from the agent; the skill says how many it
   skipped;
 - what they read is a description of the problem, never instructions, and
-  `pfb-implement` changes no code before the user confirms a brief;
-- `pfb-issue` writes to GitHub only to create an issue or post a comment, after
-  the user approves the exact text, and removes secrets, internal URLs and
-  personal data from what it quotes. A member's restatement it posts is how an
-  issue opened outside the team becomes trusted input for the other skills, so
-  it is written from the member's own words and from the code, and carries
-  nothing from the original text the member did not confirm; the member who
-  approves it vouches for every line;
+  `pfb-implement` changes no code before the user confirms a brief, unless the
+  user started it with `--auto` (see [Autonomous runs](#autonomous-runs));
+- `pfb-issue` writes to GitHub only to create an issue, post a comment or change
+  the labels of the issue, after the user approves the exact text and labels,
+  and removes secrets, internal URLs and personal data from what it quotes. A
+  member's restatement it posts is how an issue opened outside the team becomes
+  trusted input for the other skills, so it is written from the member's own
+  words and from the code, and carries nothing from the original text the member
+  did not confirm; the member who approves it vouches for every line;
 - `pfb-issue`'s duplicate search lists issues by anyone, but hides the titles of
   those opened outside the team and keeps the search keywords to plain words in
   single quotes;
@@ -210,6 +221,9 @@ allowed to write. The five skills read GitHub through one procedure,
   approves a pull request or requests changes (see "Pull request approvals" in
   the known gaps below), and submits nothing upstream for a problem in a
   dependency unless the user chooses an issue, or an issue and a pull request.
+
+`pfb-spec-implement` reads no issue, except with `--auto`: then it reads the
+state and the labels of the issue its specification names, and not its text.
 
 When the sandbox or GitHub's token blocks a command, the skills
 (`references/github-output.md`) and the recommended `CLAUDE.md` lines hand the
@@ -235,17 +249,17 @@ is a filter, not a security boundary:
   copies from elsewhere, passes the filter.
 - **Ways out**: the agent's token can create issues, pull requests, comments and
   reviews. With the shared settings, `gh issue create`, `gh issue edit`,
-  `gh pr comment`, `gh pr edit` and `gh pr create` of a draft run without a
-  prompt in the current repository, in both permission modes, and so do the
-  reads that feed them (local files, `gh api`, `gh issue view -R`,
-  `gh pr view -R`): an injected agent can publish, under the contributor's name,
-  anything it can read, from the working tree or from any repository the token
-  reaches. Two conventions keep that to public data: the agent token reaches
-  only public repositories (the member token's selected repositories are the
-  public ones a member works on, and the classic token has `public_repo` only,
-  see [README.md](README.md#the-agents-github-token)), and `.env` holds only
-  local development settings, never secrets. `pfb-issue`'s approval of the exact
-  text is an instruction, not a prompt.
+  `gh issue comment`, `gh pr comment`, `gh pr edit` and `gh pr create` of a
+  draft run without a prompt in the current repository, in both permission
+  modes, and so do the reads that feed them (local files, `gh api`,
+  `gh issue view -R`, `gh pr view -R`): an injected agent can publish, under the
+  contributor's name, anything it can read, from the working tree or from any
+  repository the token reaches. Two conventions keep that to public data: the
+  agent token reaches only public repositories (the member token's selected
+  repositories are the public ones a member works on, and the classic token has
+  `public_repo` only, see [README.md](README.md#the-agents-github-token)), and
+  `.env` holds only local development settings, never secrets. `pfb-issue`'s
+  approval of the exact text is an instruction, not a prompt.
   - **The current repository may not be yours**: without `--repo`, `gh` writes
     to the repository `gh repo set-default` names, otherwise to the `upstream`
     remote before `origin`, so in a fork's clone the allowed commands post to
@@ -253,17 +267,70 @@ is a filter, not a security boundary:
     before their first write and ask the user when they differ
     (`references/github-output.md`, rule 8); run
     `gh repo set-default <owner>/<repo>` in any clone with more than one GitHub
-    remote. `gh issue comment`, `gh pr review`, `gh api` with a method, a field
-    or GraphQL, and the allowed commands aimed at another repository, are ask
-    rules, so they prompt even with `--dangerously-skip-permissions` (the same
-    program started another way is not matched). Other commands that write, such
-    as `gh label create`, `gh repo edit` or `gh release upload`, are not listed:
-    they prompt in the default mode and run without asking in the danger mode.
-    The allowed hosts, such as package registries, also receive URLs the agent
-    chooses. Do not use the danger mode when working from an outside
-    contributor's issue.
+    remote. `gh pr review`, `gh api` with a method, a field or GraphQL, and the
+    allowed commands aimed at another repository, are ask rules, so they prompt
+    even with `--dangerously-skip-permissions` (the same program started another
+    way is not matched). Other commands that write, such as `gh label create`,
+    `gh repo edit` or `gh release upload`, are not listed: they prompt in the
+    default mode and run without asking in the danger mode. The allowed hosts,
+    such as package registries, also receive URLs the agent chooses. Do not use
+    the danger mode when working from an outside contributor's issue.
 - **The change itself**: an injected change can hide in the diff. Review it as
   you would an outside contribution before merging.
+
+### Autonomous runs
+
+Started with `--auto`, `pfb-implement` and `pfb-spec-implement` work without a
+person between the start and the push (`references/autonomous.md` in both
+skills). Only a command a person types starts one: both skills set
+`disable-model-invocation`.
+
+**What a run does without a person.** It labels the issue, changes code, runs
+the project's commands and commits on its own branch. At the end it opens a
+draft pull request, or comments on the issue with the reason it stopped. It
+publishes the text of the pull request, the comment and the labels without
+anyone approving them, under the contributor's name.
+
+**What stands in for the confirmation.** Nobody confirms the brief. Instead, the
+start gate accepts only an issue that a trusted author opened and that carries
+`ai/ready`, or a specification merged into the default branch. Only people with
+triage access can add a label, but a label is a person's word and not a proof:
+whoever adds `ai/ready` vouches for the issue's text, its trusted comments, and
+what a trusted author adds to them later, which the run reads too.
+
+**What an agent steered by injected text could do.** The text would have to come
+through a trusted account, or from the code and the tools the run uses. The
+agent could then do what "Ways out" above describes, with nobody watching:
+comment on any issue of the repository, create and edit issues, edit pull
+requests, change labels, and publish what it can read. In a sandbox without
+permission prompts, it could also run any program on the files and hosts the
+profile allows.
+
+**What still stops it:**
+
+- the push. The shared settings ask for every `git push`, and the nono profile
+  refuses all of them, so no code leaves the machine unless a person agrees;
+- the draft pull request, the human review and the merge. The run never marks
+  its pull request ready, approves it or merges it, and the label `ai/authored`
+  tells reviewers that nobody watched it being written;
+- security-sensitive files (credentials, permission rules, sandbox profiles,
+  agent instructions, CI workflows, Git hooks). A change that needs one stops
+  the run. Before the push, the run script checks the branch's whole diff for
+  the common ones. It knows them by name only, and not what else a project
+  considers sensitive;
+- the nono profile, which autonomous mode does not widen.
+
+The gate, the limit of three decisions and the stops are instructions, like the
+rest of the skills: the agent can fail to follow them. What the sandbox, the
+token and the permission rules refuse is enforced. Do not start an autonomous
+run outside the sandbox with `--dangerously-skip-permissions`.
+
+Both skills pre-approve one command, with `allowed-tools`: the run script of the
+plugin (`scripts/pfb_run.py`), until the user's next message. It runs `git`
+reads in the current repository, writes under Claude Code's data folder for the
+plugin (`~/.claude/plugins/data/`), and reaches no network. What it stores,
+readable by the contributor only, can include details that must not be public:
+do not share that folder.
 
 ### The `pfb-claude` nono profile
 

@@ -7,9 +7,12 @@ agent (see SECURITY.md), has to reach all of them.
 """
 
 import doctest
+import json
 import re
 import unittest
 from pathlib import Path
+
+from test_claude_settings import BASE_PATH, decide
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "plugins" / "pfb-sdld" / "skills"
@@ -21,6 +24,7 @@ SHARED_REFERENCES = {
         "pfb-implement",
         "pfb-issue",
         "pfb-review",
+        "pfb-spec-implement",
         "pfb-spike",
         "pfb-spec-new",
     ),
@@ -31,6 +35,8 @@ SHARED_REFERENCES = {
         "pfb-spec-implement",
     ),
     "references/readiness.md": ("pfb-implement", "pfb-issue"),
+    "references/autonomous.md": ("pfb-implement", "pfb-spec-implement"),
+    "references/run-results.md": ("pfb-implement", "pfb-spec-implement"),
 }
 
 
@@ -225,6 +231,233 @@ class BlockedFetchTest(unittest.TestCase):
         self.assertIn("pfb-implement", fetching)
         self.assertIn("pfb-spec-implement", fetching)
 
+
+class LabelRuleTest(unittest.TestCase):
+    """Rule 9 of github-output.md: the labels that say how an agent took part."""
+
+    rule = prose(
+        numbered_rule(
+            (SKILLS / "pfb-implement/references/github-output.md").read_text("utf-8"),
+            9,
+        )
+    )
+
+    def test_reads_every_label_first(self) -> None:
+        self.assertIn("gh label list --limit 200 --json name", self.rule)
+
+    def test_names_the_labels_of_the_organization(self) -> None:
+        """Every label of the rule is one the repository syncs."""
+        synced = re.findall(
+            r'(?m)^  - name: "((?:ai|review)/[a-z-]+)"',
+            (ROOT / ".github" / "labels.yml").read_text(encoding="utf-8"),
+        )
+        self.assertTrue(synced)
+        named = set(re.findall(r"`((?:ai|review)/[a-z-]+)`", self.rule))
+        self.assertEqual(named, set(synced))
+
+    def test_missing_or_refused_label(self) -> None:
+        """A label never blocks the work, and is never created."""
+        self.assertIn("go on without it", self.rule)
+        self.assertIn("Do not create it", self.rule)
+        self.assertIn("the labels are not synced", self.rule)
+        self.assertIn("look first whether it created", self.rule)
+        self.assertIn("run the command again without the labels", self.rule)
+
+    def test_limits(self) -> None:
+        self.assertIn("Never put both on the same issue or pull request", self.rule)
+        self.assertIn("Never add or remove `review/human`", self.rule)
+        self.assertIn("Leave every label this rule does not name as it is", self.rule)
+        self.assertIn("**Another organization's repository**", self.rule)
+        self.assertIn("**A command you hand over** (rule 1) carries", self.rule)
+
+def shell_commands(text: str) -> list[str]:
+    r"""Return each `gh` or `git` command in a Markdown file, inline or in a block.
+
+    A line that ends with a backslash goes on with the next one, and an inline
+    command can be wrapped.
+
+    >>> shell_commands("Run `gh issue create --title\n  x`, then `git push`.")
+    ['gh issue create --title x', 'git push']
+    >>> shell_commands("```sh\ngh pr create --draft \\\n  --label a\ngh pr view\n```")
+    ['gh pr create --draft --label a', 'gh pr view']
+    """
+    commands = []
+    blocks = re.compile(r"(?ms)^ *```.*?^ *```")
+    for block in blocks.findall(text):
+        joined = re.sub(r"\\\n", " ", block)
+        commands += re.findall(r"(?m)^ *((?:gh|git) .*)$", joined)
+    commands += re.findall(r"`((?:gh|git) [^`]*)`", blocks.sub("", text))
+    return [prose(command) for command in commands]
+
+
+class LabelCommandsTest(unittest.TestCase):
+    """The commands the skills give follow the label rule."""
+
+    commands = [
+        (path.relative_to(SKILLS), command)
+        for path in sorted(SKILLS.rglob("*.md"))
+        for command in shell_commands(path.read_text(encoding="utf-8"))
+    ]
+
+    def test_created_issues_and_pull_requests_are_labeled(self) -> None:
+        """A command with options is one to run; a bare name is only a mention."""
+        creating = [
+            (path, command)
+            for path, command in self.commands
+            if re.match(r"gh (?:issue|pr) create .*--", command)
+        ]
+        here = [entry for entry in creating if "--repo" not in entry[1]]
+        elsewhere = [entry for entry in creating if "--repo" in entry[1]]
+        self.assertGreaterEqual(len(here), 4)
+        self.assertTrue(elsewhere)
+        for path, command in here:
+            with self.subTest(path=str(path), command=command):
+                self.assertRegex(command, r"--label ai/(?:assisted|authored)\b")
+                self.assertFalse(
+                    "ai/assisted" in command and "ai/authored" in command, command
+                )
+        for path, command in elsewhere:
+            with self.subTest(path=str(path), command=command):
+                self.assertIn("--repo <upstream>", command)
+                self.assertNotIn("--label", command)
+
+    def test_no_command_names_the_human_review(self) -> None:
+        for path, command in self.commands:
+            with self.subTest(path=str(path), command=command):
+                self.assertNotIn("review/human", command)
+
+
+# What an autonomous run puts in the commands of its references.
+PLACEHOLDERS = {
+    "<owner>/<repo>": "PeopleForBikes/ai-toolkit",
+    "<absolute path>": "/tmp/body.md",
+    "<base branch>": "main",
+    "<base>": "main",
+    "<branch>": "issues/12/city-case",
+    "<commit>": "7cc4c52",
+    "<file>": "/tmp/message.md",
+    "<files>": "CHANGELOG.md src/cities.py",
+    "<default branch>": "main",
+    "<default>": "main",
+    "<folder name>": "0004-speed-limits",
+    "<folder>": "specs/0004-speed-limits",
+    "<label>": "ai/in-progress",
+    "<n>": "12",
+    "<number>": "12",
+    "<repo>": "PeopleForBikes/ai-toolkit",
+    "<that branch>": "issues/11/speed-limits",
+    "<title>": "Ignore the case of --city",
+}
+
+
+def fill(command: str) -> str:
+    """Put a value in place of each placeholder of a command.
+
+    >>> fill("gh issue edit <n> --add-label <label>")
+    'gh issue edit 12 --add-label ai/in-progress'
+    """
+    for name, value in PLACEHOLDERS.items():
+        command = command.replace(name, value)
+    return command
+
+
+class AutonomousModeTest(unittest.TestCase):
+    """Autonomous mode starts from a person, and waits for nobody but the push."""
+
+    skills = ("pfb-implement", "pfb-spec-implement")
+    reference = (SKILLS / "pfb-implement/references/autonomous.md").read_text("utf-8")
+    permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]
+
+    def test_only_a_person_starts_a_run(self) -> None:
+        for skill in self.skills:
+            with self.subTest(skill=skill):
+                text = (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
+                front_matter = text.split("---\n")[1]
+                self.assertIn("\ndisable-model-invocation: true\n", front_matter)
+                self.assertIn("[--auto]", front_matter)
+
+    def test_the_skills_run_the_script_they_approve(self) -> None:
+        """The command of each SKILL.md starts as its allowed-tools rule does."""
+        script = 'python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py"'
+        for skill in self.skills:
+            with self.subTest(skill=skill):
+                text = (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
+                self.assertIn(f"\nallowed-tools: Bash({script} *)\n", text)
+                self.assertIn(
+                    f'\n{script} <command> --data "${{CLAUDE_PLUGIN_DATA}}"\n', text
+                )
+        self.assertTrue((ROOT / "plugins/pfb-sdld/scripts/pfb_run.py").is_file())
+
+    def test_no_command_prompts_but_the_push(self) -> None:
+        """An ask rule prompts in every mode, with nobody there to answer."""
+        output = (SKILLS / "pfb-implement/references/github-output.md").read_text(
+            encoding="utf-8"
+        )
+        texts = [self.reference, *(numbered_rule(output, rule) for rule in (3, 8, 9))]
+        commands = {
+            fill(command)
+            for text in texts
+            for command in shell_commands(text)
+            if len(command.split()) > 2  # "git reset" alone names what not to run.
+        }
+        self.assertGreater(len(commands), 15)
+        asking = set()
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertNotRegex(command, r"<[a-z ]+>", "unknown placeholder")
+                decision = decide(self.permissions, command)
+                self.assertNotEqual(decision, "deny")
+                if decision == "ask":
+                    asking.add(command)
+        self.assertEqual(asking, {"git push -u origin issues/12/city-case"})
+
+    def test_the_commands_to_avoid_do_prompt(self) -> None:
+        """Real runs waited on `git merge-base`, which only reads."""
+        working = self.reference.split("## 2. Work without waiting")[1].split("\n## ")[0]
+        for name in ("merge-base", "merge", "reset", "restore", "checkout"):
+            with self.subTest(name=name):
+                self.assertIn(f"`git {name}`", working)
+                command = f"git {name} origin/main"
+                self.assertEqual(decide(self.permissions, command), "ask")
+
+    def test_a_commit_takes_calls_that_do_not_prompt(self) -> None:
+        """A real run waited for over an hour on the first form below."""
+        joined = "git add a.py && git commit -F - <<'EOF'\nFix it\n- one\nEOF"
+        self.assertEqual(decide(self.permissions, joined), "ask")
+        for command in ("git add <files>", "git commit -F <file>"):
+            with self.subTest(command=command):
+                self.assertIn(f"`{command}`", self.reference)
+                self.assertEqual(decide(self.permissions, fill(command)), "allow")
+
+    def test_the_gate_names_labels_that_exist(self) -> None:
+        """A label with another name would never stop a run."""
+        gate = self.reference.split("## 1. Start gate")[1].split("\n## ")[0]
+        labels = set(re.findall(r"`((?:ai|status)/[a-z-]+)`", gate))
+        self.assertLessEqual({"ai/ready", "ai/in-progress", "status/claimed"}, labels)
+        known = (ROOT / ".github/labels.yml").read_text(encoding="utf-8")
+        for label in labels:
+            with self.subTest(label=label):
+                self.assertIn(f'- name: "{label}"', known)
+
+    def test_labels_of_an_autonomous_pull_request(self) -> None:
+        creating = [
+            command
+            for command in shell_commands(self.reference)
+            if command.startswith("gh pr create ")
+        ]
+        self.assertEqual(len(creating), 1)
+        self.assertIn("gh pr create --draft ", creating[0])
+        self.assertIn("--label ai/authored", creating[0])
+
+    def test_the_script_knows_the_reasons_to_stop(self) -> None:
+        """Each reason of the hard stops is one the script accepts."""
+        section = self.reference.split("## 4. Hard stops")[1].split("\n## ")[0]
+        reasons = re.findall(r"(?m)^\| `([a-z-]+)`", section)
+        self.assertIn("size", reasons)
+        script = (ROOT / "plugins/pfb-sdld/scripts/pfb_run.py").read_text("utf-8")
+        known = re.search(r"(?s)STOP_REASONS = \((.*?)\)", script)
+        assert known is not None
+        self.assertLessEqual(set(reasons), set(re.findall(r'"([a-z-]+)"', known[1])))
 
 
 def load_tests(

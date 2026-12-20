@@ -35,9 +35,10 @@ later in its own session and branch, with its own context, tests and review.
   or temporary directory (Step 6).
 - **Never approve a pull request or request changes**, and do not post review
   comments on its code: the review's verdict belongs to the human reviewer. The
-  only thing this skill may post on the pull request is the summary comment of
-  Step 7, with the user's approval. An approval made from an agent session does
-  not count as a review (see the project's `SECURITY.md` where it has one).
+  only things this skill may write on the pull request are the summary comment
+  and the label `review/agent` of Step 7, with the user's approval. An approval
+  made from an agent session does not count as a review (see the project's
+  `SECURITY.md` where it has one).
 - **Ask, do not guess.** When a finding, the intent of the change, or the
   expected behavior is ambiguous, ask the user, using the agent's blocking
   question tool if it has one (`AskUserQuestion` in Claude Code), otherwise in
@@ -115,9 +116,9 @@ behavior is intended, ask the user instead of choosing.
 Show the user a table: finding, classification, severity from the review,
 `path:line`, and what you propose (the review summary, an issue, a question for
 the dependency, or nothing and why). Let the user change the classifications,
-choose which loosely connected findings become issues, and group related
-findings that share one cause and one fix. Answer the user's questions before
-going on.
+choose which loosely connected findings become issues, leave a finding that
+belongs to the branch as it is, and group related findings that share one cause
+and one fix. Answer the user's questions before going on.
 
 ## Step 5: File issues for loosely connected findings
 
@@ -186,6 +187,8 @@ Summarize for the user:
 - the pull request, the head commit reviewed, and the `/code-review` level;
 - the findings that belong to the branch, each with a permalink, the failure
   scenario and the expected behavior, for the author to fix on the branch;
+- the findings that belong to the branch and that the user chose to leave as
+  they are, each named, with the reason;
 - the other findings with their outcome: the issue or upstream URL, or why
   nothing was recorded;
 - the questions you asked and the answers that shaped the outcome;
@@ -193,8 +196,24 @@ Summarize for the user:
   `/pfb-spec-review` when a spec applies.
 
 Then offer to post one comment on the pull request with the findings that belong
-to the branch and the issues filed, following `references/github-output.md`.
-Post it only with the user's approval of the exact text, with:
+to the branch, those the user chose to leave, and the issues filed, following
+`references/github-output.md`. Along with it, propose what to do with the label
+`review/agent`, which tells human reviewers that the agent review left nothing
+to fix (rule 9). First read the pull request again:
+
+```sh
+gh pr view <number> --json headRefOid,labels \
+  --jq '{headRefOid, labels: [.labels[].name]}'
+```
+
+- **No finding is left to fix on the branch**, not counting those the user chose
+  to leave: propose to add the label, if `headRefOid` is still the commit you
+  reviewed. If it is not, do not add it, and say that the new commits were not
+  reviewed.
+- **Findings are left to fix**, and the pull request has the label: propose to
+  remove it.
+
+Post the comment only with the user's approval of the exact text, with:
 
 ```sh
 gh pr comment <number> --body-file <absolute path>
@@ -203,4 +222,7 @@ gh pr comment <number> --body-file <absolute path>
 Leave out `--repo` and `-R`: the shared settings allow this command but ask for
 those flags, which a permission rule cannot tell apart from a write to another
 repository. Rule 8 of `references/github-output.md` checks, before this first
-write, that `gh` writes to the repository of `origin`.
+write, that `gh` writes to the repository of `origin`. With the same approval,
+change the label with `gh pr edit <number> --add-label review/agent` or
+`gh pr edit <number> --remove-label review/agent`, also without `--repo`. Never
+add or remove `review/human`: it is for a person who read every line.
