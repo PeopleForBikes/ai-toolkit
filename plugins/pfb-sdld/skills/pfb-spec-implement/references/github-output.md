@@ -124,8 +124,10 @@ agreed to the action; they never replace asking.
 
    ```sh
    gh pr create --draft --base <base> --head <branch> \
-     --title "<title>" --body-file <absolute path>
+     --title "<title>" --body-file <absolute path> --label ai/assisted
    ```
+
+   Rule 9 gives the labels.
 
    For a pull request to another repository from a fork (an upstream fix), name
    the repository and the fork's owner:
@@ -165,3 +167,49 @@ agreed to the action; they never replace asking.
    (`gh repo set-default <owner>/<repo>` makes the choice stick). Never submit
    anything to a project outside the user's organization unless the user chose
    to.
+
+9. **Labels say how an agent took part.** They let people filter issues and pull
+   requests, and stop two runs from picking up the same issue. Before the first
+   one, read the labels the repository has (without `--limit`, `gh` shows 30):
+
+   ```sh
+   gh label list --limit 200 --json name --jq '.[].name'
+   ```
+
+   | Moment                                         | Issue                                                        | Pull request                                                   |
+   | :--------------------------------------------- | :----------------------------------------------------------- | :------------------------------------------------------------- |
+   | `pfb-issue` creates a ready issue              | `ai/assisted`, `ai/ready`                                    |                                                                |
+   | `pfb-issue` creates one that needs more work   | `ai/assisted`, `ai/needs-spec`                               |                                                                |
+   | Brief confirmed, or autonomous start           | add `ai/in-progress`                                         |                                                                |
+   | Work starts on a specification                 | add `ai/in-progress`, remove `ai/needs-spec`                 |                                                                |
+   | Interactive pull request                       | remove `ai/in-progress`                                      | `ai/assisted`                                                  |
+   | Autonomous pull request                        | remove `ai/in-progress`                                      | `ai/authored`, and `ai/assumptions` if the run made a decision |
+   | Run that ends with no pull request and no stop | remove `ai/in-progress`                                      |                                                                |
+   | Autonomous stop on a size signal               | add `ai/needs-spec`, remove `ai/ready` and `ai/in-progress`  |                                                                |
+   | Any other autonomous stop                      | add `ai/needs-human`, remove `ai/ready` and `ai/in-progress` |                                                                |
+   | `pfb-review` ends                              |                                                              | add `review/agent` if nothing is left to fix, else remove it   |
+
+   How to apply them:
+
+   - `ai/assisted` means that a person approved the text, the brief or the
+     specification; `ai/authored`, that an agent worked alone. Never put both on
+     the same issue or pull request.
+   - Never add or remove `review/human`: it records that a person read every
+     line. Leave every label this rule does not name as it is.
+   - **A label the repository does not have**: go on without it, whether it is
+     to add or to remove, since one unknown label can make the whole command
+     fail. Do not create it. In a PeopleForBikes repository, tell the user that
+     the labels are not synced.
+   - **Another organization's repository**, such as an upstream project: no
+     label at all.
+   - Change an issue's labels in one command, without `--repo`, after the check
+     of rule 8:
+     `gh issue edit <number> --add-label <label> --remove-label <label>,<label>`.
+   - **A command you hand over** (rule 1) carries the same labels, and the
+     commands that change labels are handed over with the others.
+   - **When a create command with labels fails**, look first whether it created
+     the issue or the pull request: `gh` can create it, then fail on a label.
+     Look with `gh pr list --head <branch> --json number,url`, or
+     `gh issue list --author @me --limit 5 --json number,title,url`. Only if it
+     does not exist, run the command again without the labels. Either way, tell
+     the user which label is missing.

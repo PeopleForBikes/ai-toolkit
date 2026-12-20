@@ -126,6 +126,8 @@ nobody checked.
    - carries `ai/ready`;
    - carries none of `ai/authored`, `ai/in-progress`, `ai/needs-human` and
      `ai/needs-spec`;
+   - does not carry `status/claimed`, which a maintainer removes after checking
+     that the person who claimed the issue no longer works on it;
    - has no linked pull request.
 3. The start gate SHALL require that the checkout has no uncommitted change.
 4. IF a condition of the start gate is not met, THEN the system SHALL end the
@@ -158,8 +160,8 @@ design was reviewed.
    - no branch or open pull request for the specification exists.
 2. The start gate SHALL apply criteria 1.3, 1.4, 1.6 and 1.8 to a specification.
 3. WHERE the specification names the issue it comes from, the start gate SHALL
-   also require that the issue is open and does not carry `ai/in-progress` or
-   `ai/needs-human`.
+   also require that the issue is open and carries none of `ai/in-progress`,
+   `ai/needs-human` and `status/claimed`.
 
 ### Requirement 3: Work without waiting
 

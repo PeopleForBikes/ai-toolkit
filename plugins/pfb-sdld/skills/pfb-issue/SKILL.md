@@ -22,7 +22,8 @@ and names the next step instead of pretending to be small.
 
 - **Post nothing without approval.** Show the final title, body and labels, and
   create the issue or post the comment only after the user approves that exact
-  text. Never edit or close someone else's issue.
+  text. Never edit or close someone else's issue, except for the labels the user
+  approves (Step 5).
 - **Public by default.** Before showing the draft, remove secrets, tokens,
   internal URLs, personal data and machine-specific paths from logs and outputs
   you quote, and tell the user what you removed.
@@ -83,8 +84,8 @@ skill there.
   instead, or stop. Read one only through `references/github-input.md`.
 
 - Read the repository's issue forms, if any, in `.github/ISSUE_TEMPLATE/*.yml`,
-  and its labels (`gh label list --json name,description`). The issue follows
-  the matching form's fields, so it reads like the others.
+  and its labels (`gh label list --limit 200 --json name,description`). The
+  issue follows the matching form's fields, so it reads like the others.
 
 ## Step 3: Check readiness and size
 
@@ -150,6 +151,20 @@ confirm it.
 module), and the issue type the matching form sets (its `type:` field, such as
 `Bug` or `Feature`). Do not create labels.
 
+Propose the `ai/*` labels with them, following rule 9 of
+`references/github-output.md`. They tell the team, and `pfb-implement`, where
+the issue stands:
+
+- **A new issue** gets `ai/assisted`, plus `ai/ready` when it is **Ready**, or
+  `ai/needs-spec` when it needs a spike or a specification.
+- **A restatement** changes the labels of the original issue: propose to add the
+  one of `ai/ready` and `ai/needs-spec` that applies now, and to remove the
+  other if the issue has it.
+- **An issue labeled `ai/authored`** was written by an agent alone, and nobody
+  has vouched for it. Do not propose `ai/ready` for it unless the user is a
+  member of the team and says that they vouch for the issue: ask. Then propose
+  to remove `ai/authored` too.
+
 **Milestone**: propose one of the open milestones, as described in
 `references/github-output.md`: the one that fits, or the pull request's when the
 issue comes from a review. The user may choose none.
@@ -163,11 +178,17 @@ Only once the user approves the final text, post it following
 `references/github-output.md`: try the command yourself, and when it is blocked,
 give the user the command with the draft's full path.
 
-- **New issue**: `gh issue create --title "<title>" --body-file <draft>`, with
-  `--label`, `--type` and `--milestone` as approved.
+- **New issue**:
+  `gh issue create --title "<title>" --body-file <draft> --label ai/assisted`,
+  with one more `--label` for each other label, `--type` and `--milestone` as
+  approved.
 - **Restatement of an existing issue**:
-  `gh issue comment <n> --repo <repo> --body-file <draft>`, opening with one
-  line saying it restates the issue for implementation.
+  `gh issue comment <n> --body-file <draft>`, opening with one line saying it
+  restates the issue for implementation. Then change the labels as approved, in
+  one command, such as
+  `gh issue edit <n> --add-label ai/ready --remove-label ai/needs-spec`. Leave
+  out `--repo` from both: the issue is in the current repository (Step 1), rule
+  8 checks where `gh` writes, and the shared settings ask for that flag.
 
 ## Step 6: Hand off
 

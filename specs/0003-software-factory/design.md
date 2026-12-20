@@ -118,14 +118,20 @@ it refuses (1.4):
 3. **Issue**: steps 1 and 2 of `github-input.md` give the author, the
    association and the state before any text is read. An untrusted author fails
    the gate: the "user agreed" path does not exist in autonomous mode. Step 4
-   then gives the labels and `linked_prs`.
+   then gives the labels and `linked_prs`. `status/claimed`, a label of the
+   organization, fails it too: an unattended run cannot ask the person who
+   claimed the issue.
 4. **Specification**: `git diff origin/<default> -- <folder>` and `git status`
    show no difference, `tasks.md` has an unchecked box, no document holds an
-   open question, and neither `gh api repos/<repo>/branches/<folder name>` nor
-   `gh pr list --head <folder name>` finds existing work.
+   open question, and neither `git log -1 <folder name> --` (a local branch, all
+   that a run cut short leaves), `gh api repos/<repo>/branches/<folder name>`
+   nor `gh pr list --head <folder name>` finds existing work. If it names its
+   issue, only the state and the labels of that issue are read, never its text.
 5. **Checkout**: `git status --porcelain` is empty.
 6. **Base**: rule 3 of `github-output.md`. This is the one check that may hand a
-   command to the user and wait, since the person is still there.
+   command to the user and wait, since the person is still there. It waits with
+   the blocking question tool, inside the turn: a new user message would end the
+   script's pre-approval (`findings.md` §2.1).
 7. **Repository checks** (`pfb-run` only, phase 5): each declared `Needs`
    command succeeds.
 8. **Run script**: `pfb_run.py start` succeeds, which from phase 2 also proves
@@ -133,10 +139,13 @@ it refuses (1.4):
 
 `pfb-review-local-fix` runs only checks 2, 5 and 8, on the branch it is given.
 
-The gate then says which limit applies and that nothing more will be asked. When
-the session's permission mode can prompt, it also warns that an unlisted command
-would make the run wait, and names the sandboxed recipe
-(`just nono-claude-danger`).
+The script's `start` command then prints the start message: what the run is
+based on, which limit applies, that nothing more will be asked, and that an
+unlisted command makes a session that can prompt wait, with the sandboxed recipe
+(`just nono-claude-danger`). The brief is shown the same way, by the `branch`
+command, which refuses the branch of an issue without it. Both come from the
+script because agents skipped them as messages, whatever the instructions said
+(`findings.md` §2.8).
 
 Comments and edits made after `ai/ready` are read. `background.md` §7.3 proposed
 to ignore them; since the gate only accepts a trusted author and the filter only
@@ -224,24 +233,25 @@ allowed-tools: Bash(python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" *)
 
 Every command also takes `--data "${CLAUDE_PLUGIN_DATA}"`.
 
-| Command                                                   | Phase | Does                                                                                  |
-| :-------------------------------------------------------- | :---- | :------------------------------------------------------------------------------------ |
-| `start --skill <s> --source <issue or spec> --base <ref>` | 1     | Creates the run, records the session and the time of the command, prints the run's ID |
-| `branch <run> <branch>`                                   | 1     | Records the run's branch                                                              |
-| `save <run> --file <result.json>`                         | 1     | Validates a step's result and stores it                                               |
-| `load <run or --branch b> <step>`                         | 1     | Prints a result if it covers `HEAD`                                                   |
-| `sensitive --base <ref>`                                  | 1     | Lists the security-sensitive files the branch changes                                 |
-| `start … --limit <usd>\|none`                             | 2     | Also checks that the session's transcript and the prices of its model are found       |
-| `cost <run>`                                              | 2     | Prints the cost so far and the limit                                                  |
-| `report <run>`                                            | 2     | Prints the run report in Markdown                                                     |
+| Command                                                   | Phase | Does                                                                                                    |
+| :-------------------------------------------------------- | :---- | :------------------------------------------------------------------------------------------------------ |
+| `start --skill <s> --source <issue or spec> --base <ref>` | 1     | Creates the run, records the session and the time it started, prints the run's ID and the start message |
+| `branch <run> <branch> [--brief <file>]`                  | 1     | Records the run's branch and the brief of an issue, which it requires, and prints the brief             |
+| `save <run> --file <result.json>`                         | 1     | Validates a step's result and stores it; refuses finished work in a run with no branch                  |
+| `load <run> <step>`, or `load <step> --branch <b>`        | 1     | Prints the last result of a step if it covers `HEAD`                                                    |
+| `sensitive --base <ref>`                                  | 1     | Lists the security-sensitive files the branch changes                                                   |
+| `start … --limit <usd>\|none`                             | 2     | Also checks that the session's transcript and the prices of its model are found                         |
+| `cost <run>`                                              | 2     | Prints the cost so far and the limit                                                                    |
+| `report <run>`                                            | 2     | Prints the run report in Markdown                                                                       |
 
 Exit codes: 0 fine; 2 wrong use or cannot run; 3 limit passed; 4 too many
 decisions; 5 result missing or not for `HEAD`; 6 sensitive files found.
 
 **Measuring.** The script reads `<config>/projects/*/<session>.jsonl` and every
 `*.jsonl` under that session's `subagents/`, keeps the records after the run
-started, and counts each API call once, by message ID. It takes the model,
-effort and Claude Code version from the same records, and counts as user
+started (for the duration, it looks for the command before them, see
+`findings.md` §1.1), and counts each API call once, by message ID. It takes the
+model, effort and Claude Code version from the same records, and counts as user
 messages those whose `origin.kind` is `human`, in the main session only. A
 prototype gave the spike's published cost, to the cent, for the five sessions
 compared (`d9403d28`, `265509d3`, `9deed111`, `2f139a26`, `4f88c219`).
@@ -382,11 +392,16 @@ suspected vulnerability, and it is never posted as it is.
   "repository": "PeopleForBikes/brokenspoke-analyzer",
   "base": "origin/main",
   "branch": "issues/1385/run-with-verbose",
+  "brief": "**Goal**: …",
   "sessions": ["2f139a26-…"],
   "started_at": "2026-12-18T20:15:00Z",
   "limit_usd": 10
 }
 ```
+
+`branch` and `brief` are `null` until the branch is recorded, `brief` stays
+`null` for a specification, and `limit_usd` is `null` when there is no limit, as
+in phase 1.
 
 **`NN-<step>.json`**, one per saved result, numbered in order; `step` is
 `implement`, `review`, `fix` or `verify`:
@@ -408,9 +423,19 @@ suspected vulnerability, and it is never posted as it is.
 - `outcome`: `done` or `stopped`; `stopped` also has `stop` with a `reason` (one
   of `size`, `decision`, `sensitive`, `scope`, `requirement`, `covered`,
   `dependency`, `quality`, `cost`, `findings`, `no-result`) and a `message`.
-- `implement` also has `brief` and `quality` (the command and its result).
+- `implement` also has `brief`, the text of the brief or the path of the
+  specification, and `quality` (the command and its result). Both can be `null`
+  when the step stopped before it had them. A step that is `done` passed its
+  quality command.
+- The script adds `saved_at` when it stores a result. Phase 2 needs it to tell
+  which API calls belong to which step.
+- The script refuses a field that is missing, wrong or not expected, and names
+  each one, so that the agent can correct the form.
 - A **decision** has `question`, `why`, `options`, `chosen`, `reason`,
-  `confidence`, `reversal_cost`, `would_change_if` and `where`.
+  `confidence`, `reversal_cost`, `would_change_if` and `where`. `confidence` and
+  `reversal_cost` are `low`, `medium` or `high`. A step saved again for a new
+  commit repeats its decisions, so the limit counts each `question` once per
+  run.
 - A **finding** has `title`, `class` (`branch`, `older`, `dependency`, `none` or
   `unclear`), `where`, `scenario`, `expected`, `vulnerability`, and `status`
   (`open`, `fixed`, `disputed` with its `reason`).
@@ -541,6 +566,11 @@ in `findings.md` as the spike recorded its own:
 | The agent's token can label a pull request (open in `spike.md` §7)                           | 1     | The label command joins the block handed to the user                     |
 | `/code-review` on a local range runs no command that prompts (it did when run by hand, §5.7) | 4     | Document the prompt; do not widen the `git diff` rules                   |
 | An agent can be continued with `SendMessage` after it finished                               | 4     | Start a new implementer for each fix                                     |
+
+Phase 1's two assumptions were checked on 2026-12-19 (`findings.md` §2.1 to
+§2.3). The token can label a pull request. `allowed-tools` applies after an
+agent reports back, but not after the user's next message, hence the way check 6
+of the start gate waits.
 
 ## Deployment Considerations
 

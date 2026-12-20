@@ -1,0 +1,263 @@
+# Findings: A Manually Started Software Factory
+
+Everything non-obvious learned while implementing this feature: behavior that
+looks like a bug unless you know it is deliberate, traps in the libraries and
+tools, and what worked. Each entry says what the rule is, how it was caught, and
+what it cost.
+
+Status: complete for phase 1 (`just ci` passes, 130 tests), with one gap: no
+specification has been implemented in autonomous mode yet, only refused by the
+gate (§3.4). Keep this file current as the code changes.
+
+## 1. Behavior that does not survive a naive implementation
+
+### 1.1 `started_at` is the end of the start gate, not the user's command
+
+The run script creates the run as the last check of the start gate, so that a
+refused run leaves nothing behind. `started_at` in `run.json` is therefore later
+than the command by the time the gate took, which can include a wait for a
+`git fetch` the user runs. Requirement 13.2 asks for the duration from the
+command: phase 2 has to read the time of the command from the session's
+transcript, the last message of the user before `started_at`, and not from
+`run.json`.
+
+**Caught by**: writing `start` (task 2.1) against the design, which said that it
+records the time of the command.
+
+### 1.2 A decision is counted by its question, once per run
+
+A step whose result is saved again, for a new commit, repeats its decisions.
+Counting every entry would turn two decisions into four and refuse the second
+save, so `count_decisions` in `plugins/pfb-sdld/scripts/pfb_run.py` counts each
+question once, spacing and case aside. The cost: an agent that rewords a
+question makes it count twice, which `references/run-results.md` warns about.
+
+**Caught by**: thinking through the publication, whose check saves the result
+again when the commit changed (`references/autonomous.md` §5).
+
+### 1.3 The stop on a fourth decision is saved without it
+
+`save` refuses a result that brings the run to four decisions, and that includes
+the result that reports the stop itself. The fourth one therefore goes in the
+message of the stop, not in `decisions`; otherwise the run would have no result
+at all.
+
+## 2. Library and tooling traps
+
+### 2.1 A skill's `allowed-tools` ends at the user's next message
+
+The pre-approval of `allowed-tools` still holds after an agent reports back, as
+the design assumed, but it is cleared when the user sends a message after the
+turn that started the skill. A start gate that hands a blocked `git fetch` over
+and ends its turn to wait would therefore lose the run script's pre-approval for
+the rest of the run, and prompt at each of its commands in the default
+permission mode. The gate has to wait inside the turn, with the blocking
+question tool (`AskUserQuestion`), whose answer is not a new message (design §2,
+check 6). Sessions that skip permissions are not affected.
+
+**Caught by**: task 1, on 2026-12-19, with Claude Code 2.1.353 and a throwaway
+plugin whose skill pre-approves one script, in the default permission mode:
+
+| Case                                                  | The script    |
+| :---------------------------------------------------- | :------------ |
+| Before an agent, then after it reported back          | ran, twice    |
+| The same skill without `allowed-tools` (control)      | refused twice |
+| After a second user message, in the same process      | refused       |
+| After a second user message, with `--resume`          | refused       |
+| Waiting on `AskUserQuestion` in the turn (not tested) | unknown       |
+
+The sessions were headless (`claude -p`), where a command that would prompt is
+refused. Claude Code's documentation on skills says the same: the grant clears
+when a message is sent after the turn ends.
+
+**Cost**: one change to the design before any code depended on it.
+
+### 2.2 The plugin's variables are replaced, and its data folder is writable
+
+`${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}` are replaced in the body of
+`SKILL.md`, and `${CLAUDE_PLUGIN_ROOT}` in its `allowed-tools`, both with
+`claude --plugin-dir` and for an installed plugin. The data folder is not the
+same in the two cases: `~/.claude/plugins/data/<plugin>-inline` with
+`--plugin-dir`, `<plugin>-<marketplace>` once installed, so a run started one
+way is not found by a session started the other way. The script wrote there from
+the `pfb-claude` sandbox without a new grant.
+
+**Caught by**: task 1, with the same throwaway plugin.
+
+### 2.3 The agent's token can label a pull request
+
+From the sandbox, `gh pr edit --add-label` then `--remove-label` both worked on
+the draft PeopleForBikes/brokenspoke-analyzer#1392 (2026-12-19, gh 2.108.0),
+which answers the question `spike.md` §7 left open.
+
+### 2.4 Prettier and markdownlint disagree on a table before a list
+
+Inside a numbered rule, Prettier 3.10.3 removes the blank line between a table
+and a list that follows it, and markdownlint then reports MD058. A line of prose
+between the two satisfies both (rule 9 of `references/github-output.md`).
+
+**Caught by**: `just lint-md`, one commit late: the commit of task 4.1 fails the
+lint, and the next one fixes it.
+
+### 2.5 In the default permission mode, reading the skill's references can prompt
+
+With `claude --plugin-dir` and a plugin outside the project, a headless session
+in the default permission mode was refused the `Read` of the skill's own
+`references/`, since they are outside its working directory. A person at the
+keyboard gets a prompt, at the very start of the run. Not checked: whether an
+installed plugin, under `~/.claude/plugins/cache/`, prompts too. Like the other
+prompts, this one does not exist in a session that skips permissions, which is
+how the README says to leave a run unattended.
+
+**Caught by**: the trial of the start gate (§3.3). The sessions ran in a clone
+of this repository and read its copies of the files instead, so they tested the
+right text.
+
+### 2.6 An ask rule for `git merge` also catches `git merge-base`
+
+`Bash(git merge*)` in `claude/settings/base.json` matches `git merge-base`,
+which only reads. Ask rules prompt even in a session that skips permission
+prompts, so two of the five real runs (§3.4) waited for a person in the middle
+of the unattended part or of the start gate, for a command no instruction
+mentions. The test of §3.1 cannot see this: it checks the commands the
+instructions give, not those an agent makes up.
+
+`references/autonomous.md` §2 now names the commands to avoid and gives
+`git log --oneline -1 <base>..<commit>` instead, which prints nothing when the
+base holds the commit. The rule itself is unchanged, since narrowing it would
+widen a permission.
+
+### 2.7 How a command is written decides whether it prompts
+
+Three real sessions were asked about commands that only read or that the
+settings allow, because of how they were written:
+
+| Command                                                            | Rule                 |
+| :----------------------------------------------------------------- | :------------------- |
+| `gh api repos/…/issues/$n` in a `for` loop, or with `$R` as a name | `Bash(gh api *$*)`   |
+| `git diff --stat origin/main...origin/$B`                          | `Bash(git diff *$*)` |
+| `gh pr view …`, then a subshell that reads the names in `.env`     | `Bash(gh *.env*)`    |
+| `git add a.py && git commit -F - <<'EOF'` and the message          | `Bash(git add * -*)` |
+
+In the last two, the command the rule is about does not hold what the rule looks
+for. Claude Code seems to match a rule against the whole text when it cannot
+split it (a subshell, a heredoc), and against each part when it can: a run that
+joined `gh api …` and `echo "---"` with `;` did not prompt, though the whole
+text matches `Bash(gh api *"-*)`. This is deduced from the transcripts, not
+documented.
+
+**What it cost**: the run on #1406 finished its work in 3 minutes, then waited
+for over an hour on its own commit. Claude Code suggests this very form, a
+heredoc, for commit messages.
+
+`autonomous.md` §2 now asks for one call per `gh` and `git` command, written in
+full, and for the commit message in a file. `references/github-input.md`, in
+every skill that reads GitHub, asks for no variable and no loop, since
+`/pfb-review` prompted six times in one session.
+
+A trial on #1408, in a scratch clone with every command that writes on GitHub
+denied, went from the gate to the push, and only the push would have prompted.
+The change to `github-input.md` was tried in that run only, not in a review.
+
+### 2.8 An agent skips a message that nothing depends on
+
+None of the three real runs that passed the gate said so, with the base, the
+missing cost limit and the advice on prompts. The one that wrote code never
+showed its brief, which requirement 3.2 asks for: the brief went straight into
+the saved result and the pull request's description.
+
+**Rewording does not fix it.** Two headless trials on #1381, in a scratch clone
+with every command that writes on GitHub denied, gave the same result:
+
+| Wording tried                                                                  | Start message | Brief |  Cost |
+| :----------------------------------------------------------------------------- | :------------ | :---- | ----: |
+| Each message has its place in the order of the work                            | missing       | never | $1.41 |
+| The exact text to write, and "the brief comes before the branch" in both files | missing       | never | $1.02 |
+
+Both wordings were removed again. What an agent must not skip has to be
+something the next step needs, so the run script now does it: `start` prints the
+start message, and `branch` prints the brief of an issue and refuses the branch
+without it. `save` refuses finished work in a run with no recorded branch, so
+that the step cannot be left out either.
+
+A third trial, with the script, showed both, and the brief came before the first
+change to a file ($0.91). The user reads them in the output of the commands, not
+as messages. One limit: nothing forces the agent to record the branch before it
+changes a file; the instructions ask for it.
+
+The same trials tested §2.6 and §2.7: no command would have prompted, apart from
+the two denied on purpose.
+
+## 3. Method — what actually worked
+
+### 3.1 Run the commands of the instructions through the permission matcher
+
+`AutonomousModeTest` in `scripts/test_skill_references.py` takes every `gh` and
+`git` command out of `references/autonomous.md` and the rules it relies on,
+fills the placeholders in, and checks them against `claude/settings/base.json`.
+Only the push may ask. A command added later that would leave an unattended run
+waiting fails `just ci`, and so does a placeholder the test does not know.
+
+### 3.2 Break the script on purpose
+
+19 broken copies of the run script (a dropped git option, a wrong limit, a
+skipped check) each made at least one test fail, as
+`specs/learnings/workflow/break-the-config-to-test-security-tests.md` suggests.
+
+### 3.3 Try the start gate where it must refuse
+
+Three headless sessions, in a scratch clone with every command that writes on
+GitHub disallowed, each refused to start with the right reason, created no run
+and changed nothing (2026-12-19, Claude Code 2.1.353):
+
+| Command                                                       | Refused because               |  Cost |
+| :------------------------------------------------------------ | :---------------------------- | ----: |
+| `/pfb-implement --auto make the labels lowercase`             | a description is not an issue | $0.34 |
+| `/pfb-implement --auto #39`                                   | the issue is not `ai/ready`   | $0.52 |
+| `/pfb-spec-implement --auto specs/0001-agent-github-identity` | no unchecked task             | $0.57 |
+
+This does not replace task 8: no run went past the gate, so the labels, the stop
+comment, the decisions and the publication have not been tried for real.
+
+### 3.4 The real runs of phase 1
+
+Nine sessions in PeopleForBikes/brokenspoke-analyzer (2026-12-19), started by a
+member with `claude --plugin-dir`, read back from their transcripts and from
+GitHub:
+
+| Started on                         | Ended                                                                                                                                          | Prompts                                        |
+| :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------- |
+| #1384, `--auto`                    | Stopped, `dependency`: the fix needs #1382, not merged. Comment posted, `ai/ready` replaced with `ai/needs-human`                              | none                                           |
+| #1383, `--auto`                    | Stopped, `size`: four members and a public option. Comment with the questions to settle, `ai/needs-spec`                                       | `git merge-base`                               |
+| #1391, `--auto`                    | Refused first, without `ai/ready`; then implemented and committed in 3 minutes, no decision, `just ci` passed                                  | `git push`, wanted                             |
+| `specs/0001-cache-warmer-s3`, auto | Refused: the code is on `main`, though no task is ticked. Nothing written                                                                      | `git merge-base`                               |
+| #1381, interactive                 | Brief shown, which announces the label `ai/in-progress`; nothing written before it is confirmed                                                | three, see §2.7                                |
+| #1406, `--auto`                    | Implemented and committed, no decision. The member ran the block of commands: draft #1407, labeled `ai/authored`, and `ai/in-progress` removed | `git add`, unwanted (§2.7); `git push`, wanted |
+| #1407, `/pfb-review`, twice        | Four findings for the branch, fixed at the member's request; two older problems filed as #1408 and #1409                                       | `gh api` with `$` (§2.7)                       |
+| `specs/0001-cache-warmer-s3`, auto | Refused: its update was not on `main`                                                                                                          | none                                           |
+
+- **What worked**: the gate, the choice between stopping and going on, the stop
+  comments, the labels, the saved results, and the block of commands at the end.
+  The sandbox refused the push over SSH after the user approved it, as expected,
+  and the run handed over the push, the draft pull request and the removal of
+  the label.
+- **What did not**: the prompts (§2.6) and the skipped messages (§2.8). The run
+  on #1384 also looked at the dependency before it set `ai/in-progress`, so the
+  label never appeared; the stop left the right labels all the same.
+- **What the gate did not see**: #1391 carries `status/claimed`, and a member
+  had told a contributor "It is yours!". The run went on and only mentioned it
+  at the end. The gate now refuses a claimed issue (requirements 1.2 and 2.3),
+  which a trial on #1391 confirmed ($0.34), and its work will not be published.
+- **What to choose for a run**: most open issues of that project need a city
+  database to prove the result. The sandbox cannot start one, so a run that
+  finds none running writes the change and then stops.
+- **What the reviews found** in #1407, which no agent had reviewed: the fix did
+  what the issue asked, but deleting the old data first turned a failed download
+  that the command only logged into a hole in the cache. The run had kept to its
+  brief, and the review is what saw the wider effect.
+- **What is left to try**: a specification implemented with `--auto`. None was
+  available: the one updated for this is already implemented, and the team keeps
+  the specification of an implemented feature as it was. What is particular to
+  one (the commit per task, the checkpoints, the stop on a wrong requirement) is
+  untested. The run script, the decisions and the publication are the same as
+  for an issue.
