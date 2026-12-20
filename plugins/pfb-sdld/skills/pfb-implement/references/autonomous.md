@@ -40,7 +40,9 @@ condition that failed and how to meet it, and give the same command without
    - have no linked pull request.
 
    `ai/in-progress` can be left over from a run that was cut short. Say so, and
-   that a person can remove it after looking for that run's branch.
+   that a person can remove it after looking for that run's branch. For
+   `ai/needs-human`, say that a member answers the earlier stop with
+   `/pfb-issue <issue URL>`, whose restatement removes it.
 
 4. **Specification**, with `<default>` the default branch:
    - its name does not end with `-yanked`, and it has no `yanked.md`;
@@ -205,7 +207,10 @@ Then, in this order:
    - the question a person must answer, or the command to run next, such as
      `/pfb-spec-new <issue URL>` for a size signal. For the reason `cost`, say
      what is done and what is left, and, when its work had no price, that only
-     the user can start the run again without a limit, with `--limit none`;
+     the user can start the run again without a limit, with `--limit none`. For
+     any reason but `size`, end with how the issue becomes ready again: a member
+     answers with `/pfb-issue <issue URL>`, whose restatement replaces
+     `ai/needs-human` with `ai/ready`;
    - the run report, last.
 
    Leave out secrets, local paths, names and email addresses, and anything

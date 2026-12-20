@@ -159,7 +159,9 @@ the issue stands:
   `ai/needs-spec` when it needs a spike or a specification.
 - **A restatement** changes the labels of the original issue: propose to add the
   one of `ai/ready` and `ai/needs-spec` that applies now, and to remove the
-  other if the issue has it.
+  other if the issue has it. Propose to remove `ai/needs-human` too, if the
+  issue has it: an autonomous run stopped there and asked a person, and the
+  restatement is the answer. Without that, the next run refuses the issue.
 - **An issue labeled `ai/authored`** was written by an agent alone, and nobody
   has vouched for it. Do not propose `ai/ready` for it unless the user is a
   member of the team and says that they vouch for the issue: ask. Then propose
@@ -186,9 +188,9 @@ give the user the command with the draft's full path.
   `gh issue comment <n> --body-file <draft>`, opening with one line saying it
   restates the issue for implementation. Then change the labels as approved, in
   one command, such as
-  `gh issue edit <n> --add-label ai/ready --remove-label ai/needs-spec`. Leave
-  out `--repo` from both: the issue is in the current repository (Step 1), rule
-  8 checks where `gh` writes, and the shared settings ask for that flag.
+  `gh issue edit <n> --add-label ai/ready --remove-label ai/needs-spec,ai/needs-human`.
+  Leave out `--repo` from both: the issue is in the current repository (Step 1),
+  rule 8 checks where `gh` writes, and the shared settings ask for that flag.
 
 ## Step 6: Hand off
 

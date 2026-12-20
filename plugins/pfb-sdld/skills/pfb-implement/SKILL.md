@@ -81,7 +81,11 @@ Compare the issue's `owner/name` with `gh repo view --json nameWithOwner`. If
 they differ, ask before going on: the change may belong in another repository.
 If the issue or pull request is closed or merged (`state` and `merged` in step 2
 of the procedure), or an issue already has a linked pull request (`linked_prs`
-in its step 4), say so and ask whether to continue.
+in its step 4), say so and ask whether to continue. If the issue already carries
+`ai/in-progress` (`labels` in step 4), another run may be working on it: say so
+and ask whether to continue. Unless the user says that the other work is over,
+the label is not this run's, and the run neither adds nor removes it (rule 9 of
+`references/github-output.md`).
 
 ## Step 2: Look for earlier work
 
@@ -168,7 +172,7 @@ Once the user confirms it, label the issue, following rule 9 of
 `references/github-output.md`:
 `gh issue edit <number> --add-label ai/in-progress`. If the run then ends
 without a pull request (the user drops the change, or Step 6 stops it), remove
-the label.
+the label, unless it is not this run's (Step 1).
 
 ## Step 6: Implement
 
@@ -228,8 +232,9 @@ the steps that follow the commit.
   1. `git push -u origin <branch>`;
   2. `gh pr create --draft --base <base> --head <branch> --label ai/assisted`,
      with `--title "<title>"` and `--body-file <path>`;
-  3. `gh issue edit <number> --remove-label ai/in-progress`, when the change
-     started from an issue;
+  3. `gh issue edit <number> --remove-label ai/in-progress,ai/needs-human`, when
+     the change started from an issue, with only the labels the issue carries
+     and `ai/in-progress` only if it is this run's (Step 1);
   4. `/pfb-review <pull request URL>`, in a new session.
 
   `/pfb-review` is a Claude Code command: with another agent, ask the user to
@@ -241,5 +246,6 @@ the steps that follow the commit.
 - If the user asks for a pull request, follow `references/github-output.md`: try
   the push and hand the commands over if it is blocked, create the pull request
   as a draft with the description file written above and the label
-  `ai/assisted`, remove `ai/in-progress` from the issue, then give the user
-  `/pfb-review <pull request URL>` to run in a new session (or after `/clear`).
+  `ai/assisted`, remove the issue's labels as in step 3 above, then give the
+  user `/pfb-review <pull request URL>` to run in a new session (or after
+  `/clear`).
