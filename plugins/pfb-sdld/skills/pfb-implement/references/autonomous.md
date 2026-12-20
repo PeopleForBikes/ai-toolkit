@@ -218,7 +218,11 @@ Then, in this order:
      - `decision`, `scope` or `requirement`, in a run from an issue: a member
        answers with `/pfb-issue <issue URL>`, whose restatement replaces
        `ai/needs-human` with `ai/ready` or `ai/needs-spec`;
-     - `covered`: the command of the line above;
+     - `covered`, by a specification that names this issue: the command of the
+       line above, since work starting on it removes `ai/needs-human`. By
+       anything else (a specification for another issue, a No-Go spike, a yanked
+       folder): a member closes the issue when what covers it settles it, or
+       else answers with `/pfb-issue <issue URL>`, as above;
      - any other reason, and every stop of a run from a specification: a person
        goes on interactively with the same command without `--auto`, after
        `/pfb-spec-update <folder>` when the specification is wrong. It resumes
