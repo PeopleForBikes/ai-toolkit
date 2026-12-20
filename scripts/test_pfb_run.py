@@ -473,8 +473,9 @@ class LimitTest(RunScriptTestCase):
         self.assertIn("more than the limit of $1: the run must stop", done.stdout)
 
     def test_below_the_limit_with_an_unknown_price(self) -> None:
+        """An agent of the start gate, before the start, leaves the limit on."""
         run = self.start("12", "--limit", "1")
-        self.write_transcript([a_call(self.ago(-6), "m", "claude-opus-9")], agent="a1")
+        self.write_transcript([a_call(self.ago(45), "m", "claude-opus-9")], agent="a1")
         done = self.run_script("cost", run)
         self.assert_exit(done, 0)
         self.assertIn("Cost so far: at least $0.10,", done.stdout)
@@ -520,6 +521,18 @@ class LimitTest(RunScriptTestCase):
         run = self.start("12", "--limit", "1")
         self.write_transcript([*self.records, gate, end, later])
         self.assert_exit(self.run_script("cost", run), 0)
+
+    def test_an_agent_without_a_price_stops_the_run(self) -> None:
+        """The limit would not count its work, as it would not count a session's."""
+        for change in ({"speed": "fast"}, {"model": "claude-opus-9"}):
+            with self.subTest(change=change):
+                run = self.start("12", "--limit", "1")
+                work = a_call(self.ago(-5), "msg_agent", **change)
+                self.write_transcript([work], agent="a1")
+                done = self.run_script("cost", run)
+                self.assert_exit(done, 3)
+                self.assertIn("a call of an agent since the start", done.stdout)
+                self.assertIn("--limit none", done.stdout)
 
     def test_no_start_above_the_limit(self) -> None:
         """The start gate alone can cost more: the work must not begin."""

@@ -1533,17 +1533,20 @@ def cost(store: Store, options: argparse.Namespace) -> int:
     if total > limit:
         print(f"This is more than the limit of {dollars(limit)}: the run must stop.")
         return EXIT_LIMIT
-    # A session that turned to fast mode, or to a model without a price, would
+    # A session or an agent in fast mode, or on a model without a price, would
     # go on past the limit: only the user can turn it off, with --limit none.
-    # Each of its calls since the start counts, not only the latest one: fast
+    # Each of their calls since the start counts, not only the latest one: fast
     # mode falls back to the standard speed for a while when it is rate limited.
     started = moment(record["started_at"])
     since = [
-        call
-        for call in measured.calls
-        if not call.agent and call.at.replace(microsecond=0) > started
+        call for call in measured.calls if call.at.replace(microsecond=0) > started
     ]
-    unpriced = unpriced_work(since, "a call of the session since the start")
+    unpriced = unpriced_work(
+        (call for call in since if not call.agent),
+        "a call of the session since the start",
+    ) or unpriced_work(
+        (call for call in since if call.agent), "a call of an agent since the start"
+    )
     if unpriced is not None:
         print(
             f"{unpriced[:1].upper()}{unpriced[1:]}: the run must stop. Only a run "
