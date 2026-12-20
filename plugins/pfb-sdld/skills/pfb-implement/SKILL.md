@@ -84,8 +84,8 @@ of the procedure), or an issue already has a linked pull request (`linked_prs`
 in its step 4), say so and ask whether to continue. If the issue already carries
 `ai/in-progress` (`labels` in step 4), another run may be working on it: say so
 and ask whether to continue. Unless the user says that the other work is over,
-the label is not this run's, and the run neither adds nor removes it (rule 9 of
-`references/github-output.md`).
+or that it is their own work continued, the label is not this run's, and the run
+neither adds nor removes it (rule 9 of `references/github-output.md`).
 
 ## Step 2: Look for earlier work
 
@@ -146,8 +146,12 @@ you learned, for example:
 ```
 
 When the request is an issue of the current repository, offer to replace its
-label `ai/ready` with `ai/needs-spec`, following rule 9 of
-`references/github-output.md`, and do it only if the user agrees.
+labels `ai/ready` and `ai/needs-human`, those it carries, with `ai/needs-spec`,
+following rule 9 of `references/github-output.md`, and do it only if the user
+agrees:
+`gh issue edit <number> --add-label ai/needs-spec --remove-label ai/ready,ai/needs-human`.
+`ai/needs-human` means that an autonomous run stopped and called a person:
+sending the issue to a specification answers it.
 
 ## Step 5: Brief, and confirm
 

@@ -52,6 +52,9 @@ ALLOWED = [
     "gh label list --limit 200 --json name --jq '.[].name'",
     "gh issue edit 12 --add-label ai/in-progress",
     "gh issue edit 12 --add-label ai/in-progress --remove-label ai/needs-spec",
+    "gh issue edit 12 --add-label ai/in-progress"
+    " --remove-label ai/needs-spec,ai/needs-human",
+    "gh issue edit 12 --add-label ai/needs-spec --remove-label ai/ready,ai/needs-human",
     "gh issue edit 12 --remove-label ai/in-progress",
     "gh issue edit 12 --remove-label ai/in-progress,ai/needs-human",
     "gh issue edit 12 --add-label ai/ready --remove-label ai/needs-spec,ai/needs-human",

@@ -181,8 +181,9 @@ agreed to the action; they never replace asking.
    | `pfb-issue` creates a ready issue              | `ai/assisted`, `ai/ready`                                                |                                                                |
    | `pfb-issue` creates one that needs more work   | `ai/assisted`, `ai/needs-spec`                                           |                                                                |
    | `pfb-issue` restates an issue                  | add `ai/ready` or `ai/needs-spec`, remove the other and `ai/needs-human` |                                                                |
+   | `pfb-implement` sends the issue to a spec      | add `ai/needs-spec`, remove `ai/ready` and `ai/needs-human`              |                                                                |
    | Brief confirmed, or autonomous start           | add `ai/in-progress`                                                     |                                                                |
-   | Work starts on a specification                 | add `ai/in-progress`, remove `ai/needs-spec`                             |                                                                |
+   | Work starts on a specification                 | add `ai/in-progress`, remove `ai/needs-spec` and `ai/needs-human`        |                                                                |
    | Interactive pull request                       | remove `ai/in-progress` and `ai/needs-human`                             | `ai/assisted`                                                  |
    | Autonomous pull request                        | remove `ai/in-progress`                                                  | `ai/authored`, and `ai/assumptions` if the run made a decision |
    | Run that ends with no pull request and no stop | remove `ai/in-progress`                                                  |                                                                |
@@ -199,11 +200,13 @@ agreed to the action; they never replace asking.
      line. Leave every label this rule does not name as it is.
    - **`ai/in-progress` that another run set**: an issue that already carries it
      when an interactive run starts may be in someone else's hands. Say so and
-     ask whether to go on. Unless the user says that the other work is over, the
-     label is not this run's: do not add it, and leave it on the issue when the
-     run ends, with or without a pull request.
+     ask whether to go on. Unless the user says that the other work is over, or
+     that it is their own work continued (such as a feature resumed on its
+     branch in a new session), the label is not this run's: do not add it, and
+     leave it on the issue when the run ends, with or without a pull request.
    - `ai/needs-human` stays until a person answers the stop: a restatement with
-     `pfb-issue`, or a pull request opened interactively, removes it.
+     `pfb-issue`, sending the issue to a specification, work starting on a
+     specification, or a pull request opened interactively removes it.
    - **A label the repository does not have**: go on without it, whether it is
      to add or to remove, since one unknown label can make the whole command
      fail. Do not create it. In a PeopleForBikes repository, tell the user that

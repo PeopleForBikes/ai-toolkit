@@ -41,8 +41,8 @@ condition that failed and how to meet it, and give the same command without
 
    `ai/in-progress` can be left over from a run that was cut short. Say so, and
    that a person can remove it after looking for that run's branch. For
-   `ai/needs-human`, say that a member answers the earlier stop with
-   `/pfb-issue <issue URL>`, whose restatement removes it.
+   `ai/needs-human`, say that an earlier run stopped, and that its stop comment
+   on the issue says how the work goes on (§4).
 
 4. **Specification**, with `<default>` the default branch:
    - its name does not end with `-yanked`, and it has no `yanked.md`;
@@ -63,6 +63,11 @@ condition that failed and how to meet it, and give the same command without
      `gh api repos/<repo>/issues/<n> --jq '[.labels[].name]'`, the one command
      this file adds to that procedure, and nothing else: the specification is
      what you implement, not the issue's text.
+
+   A branch named after the folder, or `ai/needs-human` on its issue, can come
+   from an earlier run that stopped. Say so, and that the work goes on
+   interactively, with the same command without `--auto`, which resumes the
+   feature's branch (§4).
 
 5. **Checkout.** `git status --porcelain` prints nothing.
 6. **Base.** Bring the base up to date with rule 3 of
@@ -207,10 +212,20 @@ Then, in this order:
    - the question a person must answer, or the command to run next, such as
      `/pfb-spec-new <issue URL>` for a size signal. For the reason `cost`, say
      what is done and what is left, and, when its work had no price, that only
-     the user can start the run again without a limit, with `--limit none`. For
-     any reason but `size`, end with how the issue becomes ready again: a member
-     answers with `/pfb-issue <issue URL>`, whose restatement replaces
-     `ai/needs-human` with `ai/ready`;
+     the user can start the run again without a limit, with `--limit none`;
+   - for any reason but `size`, how the work goes on, since the next `--auto`
+     run refuses the issue:
+     - `decision`, `scope` or `requirement`, in a run from an issue: a member
+       answers with `/pfb-issue <issue URL>`, whose restatement replaces
+       `ai/needs-human` with `ai/ready` or `ai/needs-spec`;
+     - `covered`: the command of the line above;
+     - any other reason, and every stop of a run from a specification: a person
+       goes on interactively from the work the run left (step 6 below says
+       where), with the same command without `--auto`, after
+       `/pfb-spec-update <folder>` when the specification is wrong. Its pull
+       request removes `ai/needs-human`. A new `--auto` run would stop on the
+       same thing, and the gate of a specification refuses while the run's
+       branch exists;
    - the run report, last.
 
    Leave out secrets, local paths, names and email addresses, and anything

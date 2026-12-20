@@ -133,13 +133,17 @@ label it as you start the first task, so that nobody else starts on it. Read its
 labels first, and nothing else of it:
 `gh api repos/<repo>/issues/<number> --jq '[.labels[].name]'`. If it already
 carries `ai/in-progress`, another run may be working on it: say so and ask
-whether to continue. Unless the user says that the other work is over, the label
-is not this run's, and the run neither adds nor removes it. Otherwise, tell the
-user, then follow rule 9 of `references/github-output.md`:
-`gh issue edit <number> --add-label ai/in-progress --remove-label ai/needs-spec`.
-If the specification names several issues and does not say which one it
-implements, ask the user. If the run ends without a pull request, because the
-user stops the work, remove `ai/in-progress` if it is this run's.
+whether to continue. When you resume the feature's existing branch, the label is
+most likely from the user's earlier session: say that too. Unless the user says
+that the other work is over, or that it is their own work continued, the label
+is not this run's, and the run neither adds nor removes it. When the label is
+absent or this run's, tell the user, then follow rule 9 of
+`references/github-output.md`:
+`gh issue edit <number> --add-label ai/in-progress --remove-label ai/needs-spec,ai/needs-human`,
+with only the labels to remove that the issue carries. If the specification
+names several issues and does not say which one it implements, ask the user. If
+the run ends without a pull request, because the user stops the work, remove
+`ai/in-progress` if it is this run's.
 
 ## Execution loop
 
