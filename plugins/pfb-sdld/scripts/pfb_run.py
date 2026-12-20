@@ -39,7 +39,7 @@ import re
 import secrets
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, NamedTuple, Optional, Sequence
@@ -749,8 +749,12 @@ class Call:
     effort: Optional[str]
     version: Optional[str]
     tokens: Tokens
-    # False when something else than the tokens and the model changes its price.
+    # False when something else than the tokens and the model changes its price,
+    # in the way the session works: its speed, its service tier, its region.
     standard: bool
+    # The API bills each of its own web searches on top of the tokens, for this
+    # call alone.
+    searched: bool
 
 
 @dataclass(frozen=True)
@@ -920,9 +924,8 @@ def read_call(record: dict[str, Any], at: datetime) -> Optional[Call]:
             and get(usage, "service_tier") == "standard"
             # The models that cannot be kept in a region say "not_available".
             and get(usage, "inference_geo") in (None, "global", "not_available")
-            # The API bills each of its own web searches on top of the tokens.
-            and not get(get(usage, "server_tool_use"), "web_search_requests")
         ),
+        searched=bool(get(get(usage, "server_tool_use"), "web_search_requests")),
     )
 
 
@@ -982,7 +985,7 @@ def measure(run: dict[str, Any]) -> Measurement:
 
 def price_of(call: Call) -> Optional[Price]:
     """Return the price that applies to a call, or ``None`` if it is not known."""
-    if not call.standard:
+    if not call.standard or call.searched:
         return None
     model = MODEL_DATE.sub("", call.model)
     if model in LONG_PROMPT_PRICES:
@@ -1008,15 +1011,24 @@ def known_cost(calls: Iterable[Call]) -> tuple[float, Optional[str]]:
     return total, unknown
 
 
+def works_unpriced(call: Call) -> bool:
+    """
+    Tell whether a call has no price because of the way the session works, in
+    fast mode or on a model without a price, rather than for this call alone, as
+    a web search.
+    """
+    return price_of(replace(call, searched=False)) is None
+
+
 def unpriced_work(measured: Measurement) -> Optional[str]:
     """
     Say why the limit cannot count the work of the run's sessions, if it cannot:
-    the price of their latest call is not known.
+    their latest call has no price because of the way they work.
     """
     latest = measured.latest
     if latest is None:
         return "the sessions of the run made no API call of their own"
-    if price_of(latest) is None:
+    if works_unpriced(latest):
         return (
             f"the price of the latest call of the session, to {latest.model}, is "
             "not known, and the limit would not count its work"

@@ -436,6 +436,19 @@ class LimitTest(RunScriptTestCase):
         self.write_transcript([self.records[0], fast, a_call(self.ago(30), "msg_end")])
         self.start("12", "--limit", "1")
 
+    def test_a_web_search_is_not_a_way_of_working(self) -> None:
+        """It takes away the price of its own call alone, and leaves the limit on."""
+        searched = {"server_tool_use": {"web_search_requests": 1}}
+        gate = a_call(self.ago(45), "msg_search", **searched)
+        self.write_transcript([*self.records, gate])
+        run = self.start("12", "--limit", "1")
+        work = a_call(self.ago(-5), "msg_work", **searched)
+        self.write_transcript([*self.records, gate, work])
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 0)
+        self.assertIn("the price of a call to claude-opus-5-5 is not known", done.stdout)
+        self.assertIn("only compared with the calls whose price is known", done.stdout)
+
     def test_below_and_above(self) -> None:
         """The start gate already cost 10 cents."""
         run = self.start("12", "--limit", "1")

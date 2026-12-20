@@ -324,9 +324,10 @@ profile allows.
 - the cost limit, $10 unless the command sets another. The run compares its cost
   only after each step or task, so it can pass the limit before it stops. A call
   whose price is unknown leaves the limit compared with the other calls alone,
-  but not the session's latest call: when its price is not known, as in fast
-  mode, the run cannot start with a limit, and stops when it happens later. The
-  run goes on if the cost becomes unreadable;
+  but not the session's latest call: when it has no price because of the way it
+  works, as in fast mode and unlike a web search, the run cannot start with a
+  limit, and stops when it happens later. The run goes on if the cost becomes
+  unreadable;
 - the nono profile, which autonomous mode does not widen.
 
 The gate, the limit of three decisions, the cost limit and the stops are
