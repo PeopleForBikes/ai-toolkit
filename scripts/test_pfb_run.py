@@ -494,17 +494,31 @@ class LimitTest(RunScriptTestCase):
                 if code:
                     self.assertIn("Cost so far: at least $0.10,", done.stdout)
                     self.assertIn(
-                        "The price of the latest call of the session, to "
+                        "The price of a call of the session since the start, to "
                         "claude-opus-5-5, is not known, and the limit would not "
                         "count its work: the run must stop.",
                         done.stdout,
                     )
                     self.assertIn("--limit none", done.stdout)
-        # Turned off again, it lets the run go on.
+
+    def test_fast_mode_between_two_comparisons(self) -> None:
+        """A call at the standard speed, as when fast mode is rate limited, hides
+        none of the fast calls before it."""
         self.write_transcript(self.records)
         run = self.start("12", "--limit", "1")
+        fast = a_call(self.ago(-5), "msg_fast", speed="fast")
         later = a_call(self.ago(-6), "msg_later")
         self.write_transcript([*self.records, fast, later])
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 3)
+        self.assertIn("a call of the session since the start", done.stdout)
+        # Fast mode in the start gate alone, turned off before the start, does not
+        # stop the run.
+        gate = a_call(self.ago(45), "msg_gate_fast", speed="fast")
+        end = a_call(self.ago(30), "msg_end")
+        self.write_transcript([*self.records, gate, end])
+        run = self.start("12", "--limit", "1")
+        self.write_transcript([*self.records, gate, end, later])
         self.assert_exit(self.run_script("cost", run), 0)
 
     def test_no_start_above_the_limit(self) -> None:

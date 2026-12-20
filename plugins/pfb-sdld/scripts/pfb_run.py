@@ -755,6 +755,8 @@ class Call:
     # The API bills each of its own web searches on top of the tokens, for this
     # call alone.
     searched: bool
+    # Whether one of the sessions' agents made the call, not a session itself.
+    agent: bool
 
 
 @dataclass(frozen=True)
@@ -764,9 +766,6 @@ class Measurement:
     began: datetime
     calls: list[Call]
     messages: int
-    # The latest call of the sessions themselves, not of their agents: it shows
-    # how the run works now, in fast mode for example.
-    latest: Optional[Call]
 
 
 def moment(value: Any) -> datetime:
@@ -893,7 +892,9 @@ def find_command(
     return max(commands or messages)
 
 
-def read_call(record: dict[str, Any], at: datetime) -> Optional[Call]:
+def read_call(
+    record: dict[str, Any], at: datetime, agent: bool = False
+) -> Optional[Call]:
     """Read an API call, or return ``None`` for a text Claude Code wrote itself."""
     message = record.get("message")
     model = get(message, "model")
@@ -926,6 +927,7 @@ def read_call(record: dict[str, Any], at: datetime) -> Optional[Call]:
             and get(usage, "inference_geo") in (None, "global", "not_available")
         ),
         searched=bool(get(get(usage, "server_tool_use"), "web_search_requests")),
+        agent=agent,
     )
 
 
@@ -942,29 +944,27 @@ def measure(run: dict[str, Any]) -> Measurement:
     -------
     Measurement
         The time of the user's command, then, from that time on, the API calls in
-        order, the number of messages the user sent and the latest call of the
-        sessions themselves, if they made one.
+        order, and the number of messages the user sent.
     """
     sessions = [read_session(session) for session in run["sessions"]]
     own, _ = sessions[0]
     began = find_command(own, run["skill"], moment(run["started_at"]))
     calls: dict[str, Call] = {}
     messages = set()
-    latest: Optional[Call] = None
     for own, agents in sessions:
         for record in own:
             if is_human(record) and moment(record.get("timestamp")) > began:
                 messages.add(record["timestamp"])
-        # Whether a record belongs to the session itself, or to one of its agents.
-        sources = [(True, record) for record in own]
-        sources += [(False, record) for record in agents]
-        for mine, record in sources:
+        # Whether a record belongs to one of the session's agents, or to itself.
+        sources = [(False, record) for record in own]
+        sources += [(True, record) for record in agents]
+        for agent, record in sources:
             if record.get("type") != "assistant":
                 continue
             at = moment(record.get("timestamp"))
             if at < began:
                 continue
-            found = read_call(record, at)
+            found = read_call(record, at, agent)
             if found is None:
                 continue
             # A call has one record per part of its answer, each with the usage of
@@ -973,14 +973,10 @@ def measure(run: dict[str, Any]) -> Measurement:
             if not isinstance(identifier, str):
                 raise Unmeasured("an API call has no ID")
             calls[identifier] = found
-            if mine and (latest is None or found.at > latest.at):
-                latest = found
     if not calls:
         raise Unmeasured("the transcript holds no API call of the run")
     ordered = sorted(calls.values(), key=lambda found: found.at)
-    return Measurement(
-        began=began, calls=ordered, messages=len(messages), latest=latest
-    )
+    return Measurement(began=began, calls=ordered, messages=len(messages))
 
 
 def price_of(call: Call) -> Optional[Price]:
@@ -1020,19 +1016,17 @@ def works_unpriced(call: Call) -> bool:
     return price_of(replace(call, searched=False)) is None
 
 
-def unpriced_work(measured: Measurement) -> Optional[str]:
+def unpriced_work(calls: Iterable[Call], which: str) -> Optional[str]:
     """
-    Say why the limit cannot count the work of the run's sessions, if it cannot:
-    their latest call has no price because of the way they work.
+    Say why the limit cannot count some work, if it cannot: one of its calls,
+    described by ``which``, has no price because of the way it was made.
     """
-    latest = measured.latest
-    if latest is None:
-        return "the sessions of the run made no API call of their own"
-    if works_unpriced(latest):
-        return (
-            f"the price of the latest call of the session, to {latest.model}, is "
-            "not known, and the limit would not count its work"
-        )
+    for call in calls:
+        if works_unpriced(call):
+            return (
+                f"the price of {which}, to {call.model}, is not known, and the "
+                "limit would not count its work"
+            )
     return None
 
 
@@ -1348,7 +1342,10 @@ def start(store: Store, options: argparse.Namespace) -> int:
         try:
             measured = measure(record)
             gate, unknown = known_cost(measured.calls)
-            unpriced = unpriced_work(measured)
+            own = [call for call in measured.calls if not call.agent]
+            if not own:
+                raise Unmeasured("the session made no API call of its own")
+            unpriced = unpriced_work(own[-1:], "the latest call of the session")
             if unpriced is not None:
                 raise Unmeasured(unpriced)
         except Unmeasured as problem:
@@ -1538,7 +1535,15 @@ def cost(store: Store, options: argparse.Namespace) -> int:
         return EXIT_LIMIT
     # A session that turned to fast mode, or to a model without a price, would
     # go on past the limit: only the user can turn it off, with --limit none.
-    unpriced = unpriced_work(measured)
+    # Each of its calls since the start counts, not only the latest one: fast
+    # mode falls back to the standard speed for a while when it is rate limited.
+    started = moment(record["started_at"])
+    since = [
+        call
+        for call in measured.calls
+        if not call.agent and call.at.replace(microsecond=0) > started
+    ]
+    unpriced = unpriced_work(since, "a call of the session since the start")
     if unpriced is not None:
         print(
             f"{unpriced[:1].upper()}{unpriced[1:]}: the run must stop. Only a run "

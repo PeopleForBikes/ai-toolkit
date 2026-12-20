@@ -35,12 +35,13 @@ from the user's command on. `branch`, `save` and `cost` add the session they run
 in to the run's sessions: a session which takes over joins the run at its first
 comparison, and all its work since the user's command counts. Run them only in a
 session that works on the run. In `start` and `cost`, a call whose price is not
-known leaves the limit compared with the others alone, except the session's
-latest call: `cost` returns 3 when it has no price for a reason other than a web
-search, as `start` refuses to start. A call belongs to the step whose result is
-saved next, so save each result as soon as its step ends. The report takes the
-rest from the results, as counts and fixed words: it shows no text from them but
-the quality command, when that is a plain one.
+known leaves the limit compared with the others alone, unless it has none for a
+reason other than a web search and is the session's latest call, in `start`,
+which then refuses to start, or any call of the session since the start, in
+`cost`, which then returns 3. A call belongs to the step whose result is saved
+next, so save each result as soon as its step ends. The report takes the rest
+from the results, as counts and fixed words: it shows no text from them but the
+quality command, when that is a plain one.
 
 `<issue or folder>` is the issue's number, or the specification's folder from
 the repository's root. `<ref>` is the base with its remote, such as
