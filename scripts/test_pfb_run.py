@@ -1486,11 +1486,17 @@ class MeasureTest(RunScriptTestCase):
         # A result that names its searches otherwise, or no longer gives them.
         unnamed = a_search_result(self.ago(29))
         del unnamed["toolUseResult"]["searchCount"]
+        # A record without the details of its result, as most of an agent's are.
+        bare = a_search_result(self.ago(29))
+        del bare["toolUseResult"]
         for result in (
             a_search_result(self.ago(29), searches="1"),
             a_search_result(self.ago(29), searches=1.0),
             a_search_result(self.ago(29), searches=None),
             unnamed,
+            bare,
+            {**a_search_result(self.ago(29)), "toolUseResult": None},
+            {**a_search_result(self.ago(29)), "toolUseResult": [{"searchCount": 1}]},
             # The record would hold the details of only one of its results.
             shared,
         ):

@@ -976,9 +976,12 @@ def tool_searches(result: Any, alone: bool) -> int:
     unknown = Unmeasured("a web search tool records its searches in a form not known")
     if not alone:
         raise unknown
-    # A failed search has a text as its result, and made no search.
-    if not isinstance(result, dict):
+    # A failed search has a text as its result, and made no search. A result with
+    # no details at all, as most of an agent's tools have, says nothing of them.
+    if isinstance(result, str):
         return 0
+    if not isinstance(result, dict):
+        raise unknown
     searches = result.get("searchCount")
     if type(searches) is not int:
         raise unknown

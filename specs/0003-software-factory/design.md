@@ -279,11 +279,13 @@ the tool. The script reads the searches from the tool's result
 (`toolUseResult.searchCount`, matched by `tool_use_id`) and adds them to the
 call that used the tool, so they count in its step, for its session or agent,
 and once however often a transcript repeats them. A failed search, whose result
-is a text, adds nothing. A result without a `searchCount`, one in a form that is
-not known, or a result that shares its record with another, cannot be measured.
-The tokens of the search call are not estimated, and the 6% above does not cover
-them, since none of the five sessions compared used the tool: a run that
-searches often can be low by more than that.
+is a text, adds nothing. A result without a `searchCount`, a record without the
+`toolUseResult` that holds it (as most results of an agent's tools are recorded,
+though an agent's WebSearch result kept it when checked, with Claude Code
+2.1.353), one in a form that is not known, or a result that shares its record
+with another, cannot be measured. The tokens of the search call are not
+estimated, and the 6% above does not cover them, since none of the five sessions
+compared used the tool: a run that searches often can be low by more than that.
 
 ### 7. Implementer (`agents/implementer.md`)
 
