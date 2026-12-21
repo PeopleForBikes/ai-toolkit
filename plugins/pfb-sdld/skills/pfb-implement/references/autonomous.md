@@ -214,8 +214,8 @@ Then, in this order:
    - what the run found, with links to the code on GitHub;
    - the question a person must answer, or the command to run next, such as
      `/pfb-spec-new <issue URL>` for a size signal. For the reason `cost`, say
-     what is done and what is left, and, when its work had no price, that only
-     the user can start the run again without a limit, with `--limit none`;
+     what is done and what is left, and, when its work had no price, that no
+     cost limit could be compared with it;
    - for any reason but `size`, how the work goes on, since the next `--auto`
      run refuses the issue:
      - `decision`, `scope` or `requirement`, in a run from an issue: a member
