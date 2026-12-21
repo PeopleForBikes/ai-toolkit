@@ -214,9 +214,9 @@ The cost is what the run's API calls would cost at Anthropic's list prices, the
 start gate included, whatever your plan. It is compared with the limit after
 each step, and after each task of a specification, so a run can pass the limit
 by the cost of the work between two comparisons: for an issue, the whole
-implementation. When the cost cannot be measured, for example because the script
-does not know the price of your model yet, the run does not start, unless you
-turn the limit off.
+implementation. When the cost of its work cannot be measured, for example in
+fast mode or because the script does not know the price of your model yet, the
+run does not start, or stops, unless you turn the limit off.
 
 **Each run ends with a report**, in the pull request's description or in the
 comment that says why it stopped: its duration, its tokens and cost by step, the

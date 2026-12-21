@@ -389,10 +389,15 @@ class LimitTest(RunScriptTestCase):
 
     def test_no_start_without_a_cost(self) -> None:
         """A limit that cannot be enforced refuses the run, unless it is off."""
-        unknown = a_call(self.ago(45), "msg_unknown", "claude-opus-9")
+        fast = a_call(self.ago(50), "msg_gate", speed="fast")
         for records, reason in (
             (self.records[:1], "no API call"),
-            ([*self.records, unknown], "the price of a call to claude-opus-9"),
+            # In fast mode, the limit would never stop the run.
+            (
+                [self.records[0], fast],
+                "the price of the latest call of the session, to claude-opus-5-5, "
+                "is not known, and the limit would not count its work",
+            ),
             ([], "command"),
             (None, "not found"),
         ):
@@ -410,6 +415,40 @@ class LimitTest(RunScriptTestCase):
                 self.assertFalse(self.data.exists())
         self.start("12", "--limit", "none")
 
+    def test_no_start_in_fast_mode(self) -> None:
+        """The session's latest call shows how the run works, whatever came before."""
+        fast = a_call(self.ago(40), "msg_fast", speed="fast")
+        start = ("start", "--skill", "pfb-implement", "--source", "12")
+        # An agent on a model that fast mode leaves alone has a price.
+        self.write_transcript([a_call(self.ago(45), "msg_agent")], agent="a1")
+        for records in (
+            [self.records[0], a_call(self.ago(50), "msg_gate", speed="fast")],
+            # Fast mode turned on during the start gate.
+            [*self.records, fast],
+        ):
+            with self.subTest(records=len(records)):
+                self.write_transcript(records)
+                done = self.run_script(*start, "--base", "main")
+                self.assert_exit(done, 2, "the latest call of the session")
+                self.assertIn("--limit none", done.stderr)
+                self.assertFalse(self.data.exists())
+        # Fast mode turned off during the start gate.
+        self.write_transcript([self.records[0], fast, a_call(self.ago(30), "msg_end")])
+        self.start("12", "--limit", "1")
+
+    def test_a_web_search_is_not_a_way_of_working(self) -> None:
+        """It takes away the price of its own call alone, and leaves the limit on."""
+        searched = {"server_tool_use": {"web_search_requests": 1}}
+        gate = a_call(self.ago(45), "msg_search", **searched)
+        self.write_transcript([*self.records, gate])
+        run = self.start("12", "--limit", "1")
+        work = a_call(self.ago(-5), "msg_work", **searched)
+        self.write_transcript([*self.records, gate, work])
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 0)
+        self.assertIn("the price of a call to claude-opus-5-5 is not known", done.stdout)
+        self.assertIn("only compared with the calls whose price is known", done.stdout)
+
     def test_below_and_above(self) -> None:
         """The start gate already cost 10 cents."""
         run = self.start("12", "--limit", "1")
@@ -422,6 +461,101 @@ class LimitTest(RunScriptTestCase):
         done = self.run_script("cost", run)
         self.assert_exit(done, 3)
         self.assertIn("more than the limit of $1: the run must stop", done.stdout)
+
+    def test_the_calls_with_a_price_are_enough_to_stop(self) -> None:
+        """A call whose price is not known does not turn the limit off."""
+        run = self.start("12", "--limit", "1")
+        self.write_transcript([a_call(self.ago(-6), "m", speed="fast")], agent="a1")
+        self.spend(45_001)
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 3)
+        self.assertIn("Cost so far: at least $1.00,", done.stdout)
+        self.assertIn("more than the limit of $1: the run must stop", done.stdout)
+
+    def test_below_the_limit_with_an_unknown_price(self) -> None:
+        """An agent of the start gate, before the start, leaves the limit on."""
+        run = self.start("12", "--limit", "1")
+        self.write_transcript([a_call(self.ago(45), "m", "claude-opus-9")], agent="a1")
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 0)
+        self.assertIn("Cost so far: at least $0.10,", done.stdout)
+        self.assertIn("the price of a call to claude-opus-9 is not known", done.stdout)
+        self.assertIn("only compared with the calls whose price is known", done.stdout)
+
+    def test_fast_mode_stops_the_run(self) -> None:
+        """Turned on after the start, it would leave the limit counting nothing."""
+        for option, code in (("1", 3), ("none", 0)):
+            with self.subTest(limit=option):
+                self.write_transcript(self.records)
+                run = self.start("12", "--limit", option)
+                fast = a_call(self.ago(-5), "msg_fast", speed="fast")
+                self.write_transcript([*self.records, fast])
+                done = self.run_script("cost", run)
+                self.assert_exit(done, code)
+                if code:
+                    self.assertIn("Cost so far: at least $0.10,", done.stdout)
+                    self.assertIn(
+                        "The price of a call of the session since the start, to "
+                        "claude-opus-5-5, is not known, and the limit would not "
+                        "count its work: the run must stop.",
+                        done.stdout,
+                    )
+                    self.assertIn("--limit none", done.stdout)
+
+    def test_fast_mode_between_two_comparisons(self) -> None:
+        """A call at the standard speed, as when fast mode is rate limited, hides
+        none of the fast calls before it."""
+        self.write_transcript(self.records)
+        run = self.start("12", "--limit", "1")
+        fast = a_call(self.ago(-5), "msg_fast", speed="fast")
+        later = a_call(self.ago(-6), "msg_later")
+        self.write_transcript([*self.records, fast, later])
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 3)
+        self.assertIn("a call of the session since the start", done.stdout)
+        # Fast mode in the start gate alone, turned off before the start, does not
+        # stop the run.
+        gate = a_call(self.ago(45), "msg_gate_fast", speed="fast")
+        end = a_call(self.ago(30), "msg_end")
+        self.write_transcript([*self.records, gate, end])
+        run = self.start("12", "--limit", "1")
+        self.write_transcript([*self.records, gate, end, later])
+        self.assert_exit(self.run_script("cost", run), 0)
+
+    def test_an_agent_without_a_price_stops_the_run(self) -> None:
+        """The limit would not count its work, as it would not count a session's."""
+        for change in ({"speed": "fast"}, {"model": "claude-opus-9"}):
+            with self.subTest(change=change):
+                run = self.start("12", "--limit", "1")
+                work = a_call(self.ago(-5), "msg_agent", **change)
+                self.write_transcript([work], agent="a1")
+                done = self.run_script("cost", run)
+                self.assert_exit(done, 3)
+                self.assertIn("a call of an agent since the start", done.stdout)
+                self.assertIn("--limit none", done.stdout)
+
+    def test_no_start_above_the_limit(self) -> None:
+        """The start gate alone can cost more: the work must not begin."""
+        start = ("start", "--skill", "pfb-implement", "--source", "12")
+        done = self.run_script(*start, "--base", "main", "--limit", "0.09")
+        self.assert_exit(done, 3, "the start gate alone cost $0.10")
+        self.assertIn("the limit of $0.09", done.stderr)
+        self.assertEqual(done.stdout, "")
+        self.assertFalse(self.data.exists())
+        self.start("12", "--limit", "0.10")
+
+    def test_a_start_gate_with_an_unknown_price(self) -> None:
+        """The limit applies to the calls that have a price, as in cost."""
+        unknown = a_call(self.ago(45), "msg_unknown", "claude-opus-9")
+        self.write_transcript([unknown], agent="a1")
+        start = ("start", "--skill", "pfb-implement", "--source", "12")
+        done = self.run_script(*start, "--base", "main", "--limit", "0.09")
+        self.assert_exit(done, 3, "the start gate alone cost at least $0.10")
+        self.assertFalse(self.data.exists())
+        done = self.run_script(*start, "--base", "main", "--limit", "1")
+        self.assert_exit(done, 0)
+        self.assertIn("The price of a call to claude-opus-9 is not known:", done.stdout)
+        self.assertIn("compared with\n  the other calls alone.", done.stdout)
 
     def test_default_limit(self) -> None:
         run = self.start()
@@ -919,6 +1053,15 @@ class SensitiveTest(RunScriptTestCase):
             ".env",
             ".env.example",
             "secrets/key.pem",
+            ".mcp.json",
+            "CLAUDE.local.md",
+            "GEMINI.md",
+            ".github/copilot-instructions.md",
+            ".github/instructions/python.instructions.md",
+            ".cursor/rules/style.mdc",
+            ".cursorrules",
+            ".claude-plugin/marketplace.json",
+            "plugins/demo/hooks/hooks.json",
         ]
         for path in paths:
             for place in (path, f"packages/lib/{path}"):
@@ -934,6 +1077,8 @@ class SensitiveTest(RunScriptTestCase):
             "claude/README.md",
             "docs/CLAUDE.md.txt",
             ".envrc",
+            "src/hooks/useCity.ts",
+            "src/plugins/cities.py",
         ):
             with self.subTest(path=path):
                 self.assertFalse(pfb_run.is_sensitive(path))
@@ -986,6 +1131,50 @@ class SensitiveTest(RunScriptTestCase):
         self.git("switch", "--quiet", "city-case")
         self.commit({"src/cities.py": "x = 2\n"})
         self.assert_sensitive()
+
+    def test_every_file_of_a_plugin(self) -> None:
+        """Its hooks and scripts run on the machine of whoever installs it."""
+        self.git("switch", "--quiet", "main")
+        manifest = "plugins/é a/.claude-plugin/plugin.json"
+        script = "plugins/é a/scripts/run.py"
+        self.commit({manifest: "{}\n", script: "\n", "plugins/notes.md": "\n"})
+        self.git("switch", "--quiet", "-C", "city-case")
+        self.commit({script: "x = 1\n", "plugins/notes.md": "a\n"})
+        self.assert_sensitive(script)
+        # Removing the manifest does not hide the rest, whatever the folder.
+        self.git("rm", "--quiet", manifest)
+        self.git("commit", "--quiet", "-m", "Delete")
+        self.repository = self.repository / "src"
+        self.assert_sensitive(script, manifest)
+
+    def test_a_plugin_the_branch_adds(self) -> None:
+        manifest = "tools/.claude-plugin/plugin.json"
+        self.commit({manifest: "{}\n", "tools/hooks/check.sh": "\n"})
+        self.assert_sensitive(manifest, "tools/hooks/check.sh")
+
+    def test_a_plugin_without_a_manifest(self) -> None:
+        """The marketplace's entry is its manifest: bin/ is on the Bash PATH."""
+        self.git("switch", "--quiet", "main")
+        listed = {
+            "metadata": {"pluginRoot": "./plugins"},
+            "plugins": [
+                {"name": "lint", "source": "./tools/lint"},
+                {"name": "fmt", "source": "fmt"},
+                {"name": "far", "source": {"source": "github", "repo": "a/b"}},
+            ],
+        }
+        work = ["tools/lint/bin/check", "plugins/fmt/scripts/run.py", "src/cities.py"]
+        marketplace = {".claude-plugin/marketplace.json": json.dumps(listed)}
+        self.commit({**marketplace, **{path: "\n" for path in work}})
+        self.git("switch", "--quiet", "-C", "city-case")
+        self.commit({path: "x = 1\n" for path in work})
+        self.assert_sensitive(*work[:2])
+
+    def test_a_marketplace_that_cannot_be_read(self) -> None:
+        """All its folder is a plugin, then: what it lists is not known."""
+        marketplace = "market/.claude-plugin/marketplace.json"
+        self.commit({marketplace: "{", "market/run.sh": "\n", "src/a.py": "\n"})
+        self.assert_sensitive(marketplace, "market/run.sh")
 
     def test_unknown_base(self) -> None:
         done = self.run_script("sensitive", "--base", "origin/missing")
@@ -1086,6 +1275,40 @@ class MeasureTest(RunScriptTestCase):
         self.write_transcript([*self.records, headless, other, later])
         self.assertEqual(stamp(self.measure().began), stamp(self.ago(55)))
         self.assertEqual(self.measure().messages, 2)
+
+    def test_a_text_after_an_older_command(self) -> None:
+        """The work done before it in the session is not part of the run."""
+        older = a_command(self.ago(90))
+        for name in ("/pfb-implement", "/pfb-sdld:pfb-implement"):
+            typed = a_message(self.ago(60), f"Please run {name} --auto #13")
+            queued = {
+                "type": "attachment",
+                "timestamp": stamp(self.ago(60)),
+                "attachment": {
+                    "type": "queued_command",
+                    "origin": {"kind": "human"},
+                    "prompt": typed["message"]["content"],
+                },
+            }
+            for record in (typed, queued):
+                with self.subTest(name=name, type=record["type"]):
+                    # A correction sent during the start gate is not its command.
+                    note = a_message(self.ago(55), "See /pfb-implement too.")
+                    self.write_transcript([older, record, note, self.records[1]])
+                    self.assertEqual(stamp(self.measure().began), stamp(self.ago(60)))
+
+    def test_an_interactive_command_starts_no_run(self) -> None:
+        older = a_command(self.ago(90))
+        content = older["message"]["content"].replace("--auto ", "")
+        older["message"]["content"] = content
+        typed = a_message(self.ago(60), "Now do #13 alone, with the same skill.")
+        # Neither the path of a skill nor a flag on another line is a command.
+        path = a_message(self.ago(70), "Read skills/pfb-implement --auto")
+        other_line = a_message(self.ago(65), "Run /pfb-implement #13\nThen --auto.")
+        self.write_transcript([older, path, other_line, self.records[1]])
+        self.assertEqual(stamp(self.measure().began), stamp(self.ago(65)))
+        self.write_transcript([older, typed, self.records[1]])
+        self.assertEqual(stamp(self.measure().began), stamp(self.ago(60)))
 
     def test_a_command_that_is_only_quoted(self) -> None:
         command = a_command(self.ago(45))["message"]["content"]
@@ -1262,13 +1485,32 @@ class CostTest(RunScriptTestCase):
         self.environment["CLAUDE_CODE_SESSION_ID"] = OTHER_SESSION
         work = a_call(self.ago(-5), "msg_work", output_tokens=2_000)
         self.write_transcript([work], session=OTHER_SESSION)
-        # Looking at the cost of a run is not working on it.
-        self.assertIn("$0.10,", self.run_script("cost", run).stdout)
-        self.assertEqual(self.read_run(run)["sessions"], [SESSION])
+        # From its first comparison on: a specification saves only at its end.
         for _ in range(2):
-            self.assert_exit(self.save(run, a_result()), 0)
-        self.assertEqual(self.read_run(run)["sessions"], [SESSION, OTHER_SESSION])
-        self.assertIn("$0.14,", self.run_script("cost", run).stdout)
+            self.assertIn("$0.14,", self.run_script("cost", run).stdout)
+            self.assertEqual(self.read_run(run)["sessions"], [SESSION, OTHER_SESSION])
+        # A third session that saves counts too, and what the second did stays.
+        third = OTHER_SESSION.replace("4f88c219", "5a99d320")
+        self.environment["CLAUDE_CODE_SESSION_ID"] = third
+        self.write_transcript([a_call(self.ago(-6), "msg_end")], session=third)
+        self.assert_exit(self.save(run, a_result()), 0)
+        self.assertIn("$0.15,", self.run_script("cost", run).stdout)
+
+    def test_a_session_that_takes_over_in_fast_mode(self) -> None:
+        run = self.start_on_branch()
+        self.environment["CLAUDE_CODE_SESSION_ID"] = OTHER_SESSION
+        work = a_call(self.ago(-5), "msg_work", speed="fast")
+        self.write_transcript([work], session=OTHER_SESSION)
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 3)
+        self.assertIn("the run must stop", done.stdout)
+
+    def test_the_limit_stops_a_session_that_takes_over(self) -> None:
+        run = self.start_on_branch()
+        self.environment["CLAUDE_CODE_SESSION_ID"] = OTHER_SESSION
+        work = a_call(self.ago(-5), "msg_work", output_tokens=1_250_000)
+        self.write_transcript([work], session=OTHER_SESSION)
+        self.assert_exit(self.run_script("cost", run), 3)
 
 
 class ReportTest(RunScriptTestCase):
@@ -1419,7 +1661,7 @@ class ReportTest(RunScriptTestCase):
         total = "| **Total** | 1,000 | 0 | 0 | 1,000 | **not available** |\n"
         self.assertIn(total, report)
         self.assertIn("**Duration:** 18 min", report)
-        self.assertIn("(not enforced: ", report)
+        self.assertIn("$10 (compared with the calls whose price is known)", report)
         self.assertIn("claude-opus-9 (effort not available)", report)
 
     def test_a_limit_that_was_not_enforced_once(self) -> None:
@@ -1501,6 +1743,9 @@ class ReportTest(RunScriptTestCase):
             "check `whoami`",
             "just ci\njodoe",
             "check " + "a" * 100,
+            "DB_PASSWORD=hunter2 just ci",
+            "API_TOKEN=abc123 DB_HOST=db.internal.example.org pytest tests",
+            "check --token=abc123",
         ):
             with self.subTest(command=command):
                 self.assertEqual(shown(command), "passed")

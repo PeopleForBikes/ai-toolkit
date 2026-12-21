@@ -80,7 +80,8 @@ condition that failed and how to meet it, and give the same command without
    one, the script applies its default, $10. The check fails if the script is
    missing or returns anything but 0. When the cost cannot be measured, say that
    only the user can start the run without a limit, with `--limit none`: do not
-   add it yourself.
+   add it yourself. When it returns 3, the start gate alone cost more than the
+   limit: say that the user can start the run again with a higher one.
 
 When everything passed:
 
@@ -125,9 +126,11 @@ From here to the push, ask nothing and wait for no confirmation.
   saved or published.
 - **Compare the cost with the limit** with the run script's `cost` command, once
   the step's result is saved and, for a specification, after the commit of each
-  task. On 0, go on, even when it says that the cost cannot be measured. On 3,
-  stop (§4), with the reason `cost`: start nothing else, not even a task that
-  looks small.
+  task. Run it in the session that does the work, even when the run started in
+  another one: the comparison adds that session to the run, with all its work
+  since the user's command. On 0, go on, even when it says that the cost cannot
+  be measured. On 3, stop (§4), with the reason `cost`: start nothing else, not
+  even a task that looks small.
 - **Do not hand a command over** (rule 1 of `references/github-output.md`)
   before the publication. When one is blocked, do without it if the work does
   not need it; otherwise stop (§4), with the reason `requirement`.
@@ -181,7 +184,7 @@ whatever is already done:
 | `covered`     | A specification, a No-Go spike or a yanked folder covers the issue                                    |
 | `dependency`  | The work needs a pull request that is not merged, and the user's text does not name it                |
 | `quality`     | The quality command still fails after you tried to fix it within the brief or the specification       |
-| `cost`        | The run script's `cost` command returns 3: the run has cost more than its limit                       |
+| `cost`        | The run script's `cost` command returns 3: the run cost more than its limit, or its work has no price |
 | `no-result`   | The step's result cannot be saved, or does not cover the commit to publish, and you cannot correct it |
 
 A **security-sensitive file** holds or controls credentials, authentication,
@@ -201,7 +204,8 @@ Then, in this order:
    - what the run found, with links to the code on GitHub;
    - the question a person must answer, or the command to run next, such as
      `/pfb-spec-new <issue URL>` for a size signal. For the reason `cost`, say
-     what is done and what is left;
+     what is done and what is left, and, when its work had no price, that only
+     the user can start the run again without a limit, with `--limit none`;
    - the run report, last.
 
    Leave out secrets, local paths, names and email addresses, and anything
