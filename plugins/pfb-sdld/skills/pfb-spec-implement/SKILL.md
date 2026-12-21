@@ -110,6 +110,13 @@ branch adds to it.
 
 - When resuming a feature whose branch already exists, switch to it instead, and
   ask the user for its base if you do not know it.
+- When this checkout does not have the feature's branch
+  (`git log --oneline -1 <branch> --` finds no local branch) but the
+  specification's issue carries `ai/needs-human` (read its labels as the next
+  section says), an autonomous run may have stopped with its work on that
+  branch. Such a run pushes nothing, so the branch is on the machine that ran
+  it, and the run's stop comment on the issue names it. Say so, and ask the user
+  whether to go on there or start from a new branch, before creating one.
 - Before switching, check that the spec folder is on the base you will branch
   from: `git log --oneline -1 <base> -- <spec folder>` must list a commit. If it
   does not, the feature's branch would start without its spec, so look at
