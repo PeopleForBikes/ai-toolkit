@@ -39,7 +39,7 @@ import re
 import secrets
 import subprocess
 import sys
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, NamedTuple, Optional, Sequence
@@ -155,23 +155,44 @@ class Price(NamedTuple):
 # To update together, from https://platform.claude.com/docs/en/about-claude/pricing
 # (see CONTRIBUTING.md). A model that is not here has no price, and a run that uses
 # it needs --limit none.
-PRICES_DATE = "2026-12-19"
+PRICES_DATE = "2026-12-21"
 PRICES = {
     "claude-fable-5-2": Price(8, 10, 16, 0.20, 40),
     "claude-fable-5-1": Price(10, 12.50, 20, 0.25, 50),
     "claude-fable-5": Price(10, 12.50, 20, 1, 50),
+    "claude-mythos-5-2": Price(8, 10, 16, 0.20, 40),
+    "claude-mythos-5-1": Price(10, 12.50, 20, 0.25, 50),
+    "claude-mythos-5": Price(10, 12.50, 20, 1, 50),
+    "claude-opus-5-6": Price(4, 5, 8, 0.20, 20),
     "claude-opus-5-5": Price(4, 5, 8, 0.20, 20),
     "claude-opus-5": Price(5, 6.25, 10, 0.50, 25),
     "claude-opus-4-8": Price(5, 6.25, 10, 0.50, 25),
     "claude-opus-4-7": Price(5, 6.25, 10, 0.50, 25),
     "claude-opus-4-6": Price(5, 6.25, 10, 0.50, 25),
     "claude-opus-4-5": Price(5, 6.25, 10, 0.50, 25),
+    "claude-opus-4-1": Price(15, 18.75, 30, 1.50, 75),
+    "claude-opus-4": Price(15, 18.75, 30, 1.50, 75),
+    "claude-sonnet-5-6": Price(2, 2.50, 4, 0.10, 10),
     "claude-sonnet-5-5": Price(2, 2.50, 4, 0.10, 10),
     "claude-sonnet-5": Price(2, 2.50, 4, 0.20, 10),
     "claude-sonnet-4-6": Price(3, 3.75, 6, 0.30, 15),
+    "claude-sonnet-4-5": Price(3, 3.75, 6, 0.30, 15),
+    "claude-sonnet-4": Price(3, 3.75, 6, 0.30, 15),
     "claude-haiku-5-5": Price(0.10, 0.125, 0.20, 0.01, 0.50),
     "claude-haiku-4-5": Price(1, 1.25, 2, 0.10, 5),
 }
+# The input and output prices of the models in fast mode. The prices of the cache
+# follow from the input, by the same multipliers as at the standard speed. A model
+# that is not here has no price in fast mode.
+FAST_PRICES = {
+    "claude-fable-5-2": (16, 80),
+    "claude-mythos-5-2": (16, 80),
+    "claude-opus-5-6": (8, 40),
+    "claude-opus-5-5": (8, 40),
+    "claude-opus-5": (10, 50),
+}
+# Each web search, in US dollars, on top of the tokens.
+WEB_SEARCH_PRICE = 10 / 1000
 # The models that cost more for a call whose prompt, cache included, is longer than
 # a number of tokens.
 LONG_PROMPT_PRICES = {
@@ -749,12 +770,13 @@ class Call:
     effort: Optional[str]
     version: Optional[str]
     tokens: Tokens
-    # False when something else than the tokens and the model changes its price,
-    # in the way the session works: its speed, its service tier, its region.
+    # "standard" or "fast", as the transcript gives it, or None.
+    speed: Optional[str]
+    # False when something else than the tokens, the model and the speed changes
+    # its price: the service tier or the region.
     standard: bool
-    # The API bills each of its own web searches on top of the tokens, for this
-    # call alone.
-    searched: bool
+    # The web searches the API made and billed, on top of the tokens.
+    searches: int
     # Whether one of the sessions' agents made the call, not a session itself.
     agent: bool
 
@@ -913,6 +935,10 @@ def read_call(
         raise Unmeasured("an API call is recorded in a form that is not known")
     if tokens.write_5m + tokens.write_1h != get(usage, "cache_creation_input_tokens"):
         raise Unmeasured("an API call writes to a cache that is not known")
+    searches = get(get(usage, "server_tool_use"), "web_search_requests") or 0
+    if type(searches) is not int:
+        raise Unmeasured("an API call records its web searches in a form not known")
+    speed = get(usage, "speed")
     effort, version = record.get("effort"), record.get("version")
     return Call(
         at=at,
@@ -920,13 +946,13 @@ def read_call(
         effort=effort if isinstance(effort, str) else None,
         version=version if isinstance(version, str) else None,
         tokens=tokens,
+        speed=speed if isinstance(speed, str) else None,
         standard=(
-            get(usage, "speed") == "standard"
-            and get(usage, "service_tier") == "standard"
+            get(usage, "service_tier") == "standard"
             # The models that cannot be kept in a region say "not_available".
             and get(usage, "inference_geo") in (None, "global", "not_available")
         ),
-        searched=bool(get(get(usage, "server_tool_use"), "web_search_requests")),
+        searches=searches,
         agent=agent,
     )
 
@@ -981,9 +1007,24 @@ def measure(run: dict[str, Any]) -> Measurement:
 
 def price_of(call: Call) -> Optional[Price]:
     """Return the price that applies to a call, or ``None`` if it is not known."""
-    if not call.standard or call.searched:
+    if not call.standard:
         return None
     model = MODEL_DATE.sub("", call.model)
+    if call.speed == "fast":
+        if model not in FAST_PRICES or model not in PRICES:
+            return None
+        # The same prices across the whole context window, a long prompt included.
+        (fast_input, fast_output), standard = FAST_PRICES[model], PRICES[model]
+        scale = fast_input / standard.input
+        return Price(
+            fast_input,
+            standard.write_5m * scale,
+            standard.write_1h * scale,
+            standard.read * scale,
+            fast_output,
+        )
+    if call.speed != "standard":
+        return None
     if model in LONG_PROMPT_PRICES:
         most, price = LONG_PROMPT_PRICES[model]
         tokens = call.tokens
@@ -1004,25 +1045,17 @@ def known_cost(calls: Iterable[Call]) -> tuple[float, Optional[str]]:
             unknown = unknown or f"the price of a call to {call.model} is not known"
             continue
         total += sum(one * many for one, many in zip(price, call.tokens)) / 1_000_000
+        total += call.searches * WEB_SEARCH_PRICE
     return total, unknown
-
-
-def works_unpriced(call: Call) -> bool:
-    """
-    Tell whether a call has no price because of the way the session works, in
-    fast mode or on a model without a price, rather than for this call alone, as
-    a web search.
-    """
-    return price_of(replace(call, searched=False)) is None
 
 
 def unpriced_work(calls: Iterable[Call], which: str) -> Optional[str]:
     """
     Say why the limit cannot count some work, if it cannot: one of its calls,
-    described by ``which``, has no price because of the way it was made.
+    described by ``which``, has no price, as on a model without a price.
     """
     for call in calls:
-        if works_unpriced(call):
+        if price_of(call) is None:
             return (
                 f"the price of {which}, to {call.model}, is not known, and the "
                 "limit would not count its work"
@@ -1337,8 +1370,8 @@ def start(store: Store, options: argparse.Namespace) -> int:
     if options.limit is not None:
         # A limit that could not be applied must not be promised. A call whose
         # price is not known leaves it compared with the others, as in cost, but
-        # not the session's latest one: the run works as it does, in fast mode
-        # for example, and the limit would not count its work.
+        # not the session's latest one: the run works as it does, on a model
+        # without a price for example, and the limit would not count its work.
         try:
             measured = measure(record)
             gate, unknown = known_cost(measured.calls)
@@ -1533,10 +1566,10 @@ def cost(store: Store, options: argparse.Namespace) -> int:
     if total > limit:
         print(f"This is more than the limit of {dollars(limit)}: the run must stop.")
         return EXIT_LIMIT
-    # A session or an agent in fast mode, or on a model without a price, would
-    # go on past the limit: only the user can turn it off, with --limit none.
-    # Each of their calls since the start counts, not only the latest one: fast
-    # mode falls back to the standard speed for a while when it is rate limited.
+    # A session or an agent on a model without a price, or in a region or a
+    # service tier without one, would go on past the limit: only the user can
+    # turn it off, with --limit none. Each of their calls since the start counts,
+    # not only the latest one.
     started = moment(record["started_at"])
     since = [
         call for call in measured.calls if call.at.replace(microsecond=0) > started

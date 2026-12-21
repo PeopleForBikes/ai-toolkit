@@ -270,6 +270,19 @@ time), because the member was there. Unattended, the run would have waited until
 someone came back. `autonomous.md` §2 now says to overwrite the files or to
 write to a new folder. The new wording has not been tried in a run.
 
+### 2.14 Fast mode and web searches have a price
+
+Phase 2 left calls in fast mode and calls with a web search without a price,
+although the pricing page gives both: the input and output prices of each model
+in fast mode, with the cache multipliers on top, and $10 per 1,000 searches
+(read on 2026-12-21). Telling which calls without a price should stop a run took
+the four rounds of review of #45, each finding a new gap, and made a run in fast
+mode with a limit refuse to start. Pricing them left only one case, a model the
+table does not know, and one rule: such a call is not counted, and stops the run
+when the session or an agent makes it after the start.
+
+**Caught by**: the reviews of #45, which kept finding gaps in the special case.
+
 ## 3. Method — what actually worked
 
 ### 3.1 Run the commands of the instructions through the permission matcher

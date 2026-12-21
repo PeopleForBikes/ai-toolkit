@@ -99,6 +99,10 @@ def a_call(
     }
 
 
+# A way of working that has no price: inference kept in the United States.
+UNPRICED = {"inference_geo": "us"}
+
+
 class RunScriptTestCase(unittest.TestCase):
     """A repository with one commit on main, and a data folder beside it."""
 
@@ -389,12 +393,12 @@ class LimitTest(RunScriptTestCase):
 
     def test_no_start_without_a_cost(self) -> None:
         """A limit that cannot be enforced refuses the run, unless it is off."""
-        fast = a_call(self.ago(50), "msg_gate", speed="fast")
+        unpriced = a_call(self.ago(50), "msg_gate", **UNPRICED)
         for records, reason in (
             (self.records[:1], "no API call"),
-            # In fast mode, the limit would never stop the run.
+            # Without a price, the limit would never stop the run.
             (
-                [self.records[0], fast],
+                [self.records[0], unpriced],
                 "the price of the latest call of the session, to claude-opus-5-5, "
                 "is not known, and the limit would not count its work",
             ),
@@ -415,16 +419,16 @@ class LimitTest(RunScriptTestCase):
                 self.assertFalse(self.data.exists())
         self.start("12", "--limit", "none")
 
-    def test_no_start_in_fast_mode(self) -> None:
+    def test_no_start_without_a_price_for_the_latest_call(self) -> None:
         """The session's latest call shows how the run works, whatever came before."""
-        fast = a_call(self.ago(40), "msg_fast", speed="fast")
+        unpriced = a_call(self.ago(40), "msg_unpriced", **UNPRICED)
         start = ("start", "--skill", "pfb-implement", "--source", "12")
-        # An agent on a model that fast mode leaves alone has a price.
+        # An agent that works with a price does not change it.
         self.write_transcript([a_call(self.ago(45), "msg_agent")], agent="a1")
         for records in (
-            [self.records[0], a_call(self.ago(50), "msg_gate", speed="fast")],
-            # Fast mode turned on during the start gate.
-            [*self.records, fast],
+            [self.records[0], a_call(self.ago(50), "msg_gate", **UNPRICED)],
+            # A way of working without a price, chosen during the start gate.
+            [*self.records, unpriced],
         ):
             with self.subTest(records=len(records)):
                 self.write_transcript(records)
@@ -432,22 +436,24 @@ class LimitTest(RunScriptTestCase):
                 self.assert_exit(done, 2, "the latest call of the session")
                 self.assertIn("--limit none", done.stderr)
                 self.assertFalse(self.data.exists())
-        # Fast mode turned off during the start gate.
-        self.write_transcript([self.records[0], fast, a_call(self.ago(30), "msg_end")])
+        # Given up during the start gate.
+        end = a_call(self.ago(30), "msg_end")
+        self.write_transcript([self.records[0], unpriced, end])
         self.start("12", "--limit", "1")
 
-    def test_a_web_search_is_not_a_way_of_working(self) -> None:
-        """It takes away the price of its own call alone, and leaves the limit on."""
-        searched = {"server_tool_use": {"web_search_requests": 1}}
-        gate = a_call(self.ago(45), "msg_search", **searched)
+    def test_fast_mode_and_web_searches_have_a_price(self) -> None:
+        """A run in fast mode that searches the web keeps its limit."""
+        fast = {"speed": "fast", "server_tool_use": {"web_search_requests": 2}}
+        gate = a_call(self.ago(45), "msg_fast_gate", **fast)
         self.write_transcript([*self.records, gate])
         run = self.start("12", "--limit", "1")
-        work = a_call(self.ago(-5), "msg_work", **searched)
+        work = a_call(self.ago(-5), "msg_work", **fast)
         self.write_transcript([*self.records, gate, work])
         done = self.run_script("cost", run)
         self.assert_exit(done, 0)
-        self.assertIn("the price of a call to claude-opus-5-5 is not known", done.stdout)
-        self.assertIn("only compared with the calls whose price is known", done.stdout)
+        # The gate's 10 cents, then 4 for each fast call: 2 of output, 2 of searches.
+        self.assertIn("Cost so far: $0.18,", done.stdout)
+        self.assertIn("The limit is $1.", done.stdout)
 
     def test_below_and_above(self) -> None:
         """The start gate already cost 10 cents."""
@@ -465,7 +471,7 @@ class LimitTest(RunScriptTestCase):
     def test_the_calls_with_a_price_are_enough_to_stop(self) -> None:
         """A call whose price is not known does not turn the limit off."""
         run = self.start("12", "--limit", "1")
-        self.write_transcript([a_call(self.ago(-6), "m", speed="fast")], agent="a1")
+        self.write_transcript([a_call(self.ago(-6), "m", **UNPRICED)], agent="a1")
         self.spend(45_001)
         done = self.run_script("cost", run)
         self.assert_exit(done, 3)
@@ -482,14 +488,14 @@ class LimitTest(RunScriptTestCase):
         self.assertIn("the price of a call to claude-opus-9 is not known", done.stdout)
         self.assertIn("only compared with the calls whose price is known", done.stdout)
 
-    def test_fast_mode_stops_the_run(self) -> None:
-        """Turned on after the start, it would leave the limit counting nothing."""
+    def test_work_without_a_price_stops_the_run(self) -> None:
+        """Chosen after the start, it would leave the limit counting nothing."""
         for option, code in (("1", 3), ("none", 0)):
             with self.subTest(limit=option):
                 self.write_transcript(self.records)
                 run = self.start("12", "--limit", option)
-                fast = a_call(self.ago(-5), "msg_fast", speed="fast")
-                self.write_transcript([*self.records, fast])
+                unpriced = a_call(self.ago(-5), "msg_unpriced", **UNPRICED)
+                self.write_transcript([*self.records, unpriced])
                 done = self.run_script("cost", run)
                 self.assert_exit(done, code)
                 if code:
@@ -502,20 +508,19 @@ class LimitTest(RunScriptTestCase):
                     )
                     self.assertIn("--limit none", done.stdout)
 
-    def test_fast_mode_between_two_comparisons(self) -> None:
-        """A call at the standard speed, as when fast mode is rate limited, hides
-        none of the fast calls before it."""
+    def test_work_without_a_price_between_two_comparisons(self) -> None:
+        """A call with a price hides none of the calls without one before it."""
         self.write_transcript(self.records)
         run = self.start("12", "--limit", "1")
-        fast = a_call(self.ago(-5), "msg_fast", speed="fast")
+        unpriced = a_call(self.ago(-5), "msg_unpriced", **UNPRICED)
         later = a_call(self.ago(-6), "msg_later")
-        self.write_transcript([*self.records, fast, later])
+        self.write_transcript([*self.records, unpriced, later])
         done = self.run_script("cost", run)
         self.assert_exit(done, 3)
         self.assertIn("a call of the session since the start", done.stdout)
-        # Fast mode in the start gate alone, turned off before the start, does not
-        # stop the run.
-        gate = a_call(self.ago(45), "msg_gate_fast", speed="fast")
+        # Work without a price in the start gate alone, given up before the start,
+        # does not stop the run.
+        gate = a_call(self.ago(45), "msg_gate_unpriced", **UNPRICED)
         end = a_call(self.ago(30), "msg_end")
         self.write_transcript([*self.records, gate, end])
         run = self.start("12", "--limit", "1")
@@ -524,7 +529,7 @@ class LimitTest(RunScriptTestCase):
 
     def test_an_agent_without_a_price_stops_the_run(self) -> None:
         """The limit would not count its work, as it would not count a session's."""
-        for change in ({"speed": "fast"}, {"model": "claude-opus-9"}):
+        for change in (UNPRICED, {"model": "claude-opus-9"}):
             with self.subTest(change=change):
                 run = self.start("12", "--limit", "1")
                 work = a_call(self.ago(-5), "msg_agent", **change)
@@ -1427,7 +1432,42 @@ class PriceTest(unittest.TestCase):
                 self.assertAlmostEqual(price.write_1h, price.input * 2)
                 self.assertAlmostEqual(price.output, price.input * 5)
                 self.assertLess(price.read, price.input)
+        for model, (fast_input, fast_output) in pfb_run.FAST_PRICES.items():
+            with self.subTest(model=model, speed="fast"):
+                self.assertIn(model, pfb_run.PRICES)
+                self.assertAlmostEqual(fast_output, fast_input * 5)
+                self.assertGreater(fast_input, pfb_run.PRICES[model].input)
         self.assertRegex(pfb_run.PRICES_DATE, r"^\d{4}-\d\d-\d\d$")
+
+    def test_fast_mode(self) -> None:
+        """Twice the price of Claude Opus 5.5, the cache by the same multipliers."""
+        prices = {
+            "input_tokens": 8,
+            "ephemeral_5m_input_tokens": 10,
+            "ephemeral_1h_input_tokens": 16,
+            "cache_read_input_tokens": 0.4,
+            "output_tokens": 40,
+        }
+        for name, price in prices.items():
+            with self.subTest(type=name):
+                cost = self.cost(speed="fast", **{name: 1_000_000})
+                self.assertAlmostEqual(cost, price)
+        # Claude Haiku 5.5 has no fast mode, nor its long prompt price.
+        with self.assertRaises(pfb_run.Unmeasured):
+            self.cost("claude-haiku-5-5", speed="fast", output_tokens=1)
+        long = {"input_tokens": 1, "cache_read_input_tokens": 200_000}
+        self.assertAlmostEqual(self.cost(speed="fast", **long), 0.080008, places=6)
+
+    def test_web_searches(self) -> None:
+        """A cent each, on top of the tokens."""
+        searches = {"server_tool_use": {"web_search_requests": 3}}
+        self.assertAlmostEqual(self.cost(**searches), 0.03)
+        self.assertAlmostEqual(self.cost(output_tokens=1_000, **searches), 0.05)
+        for count in ("3", 1.5, True):
+            with self.subTest(count=count):
+                with self.assertRaises(pfb_run.Unmeasured):
+                    self.cost(server_tool_use={"web_search_requests": count})
+        self.assertEqual(self.cost(server_tool_use={}), 0)
 
     def test_long_prompt(self) -> None:
         """Claude Haiku 5.5 costs more above 100,000 tokens, cache included."""
@@ -1447,11 +1487,11 @@ class PriceTest(unittest.TestCase):
                 with self.assertRaisesRegex(pfb_run.Unmeasured, model):
                     self.cost(model, output_tokens=1)
         for usage in (
-            {"speed": "fast"},
+            {"speed": "fast", "inference_geo": "us"},
+            {"speed": "turbo"},
             {"speed": None},
             {"service_tier": "priority"},
             {"inference_geo": "us"},
-            {"server_tool_use": {"web_search_requests": 1}},
         ):
             with self.subTest(usage=usage):
                 with self.assertRaises(pfb_run.Unmeasured):
@@ -1496,10 +1536,10 @@ class CostTest(RunScriptTestCase):
         self.assert_exit(self.save(run, a_result()), 0)
         self.assertIn("$0.15,", self.run_script("cost", run).stdout)
 
-    def test_a_session_that_takes_over_in_fast_mode(self) -> None:
+    def test_a_session_that_takes_over_without_a_price(self) -> None:
         run = self.start_on_branch()
         self.environment["CLAUDE_CODE_SESSION_ID"] = OTHER_SESSION
-        work = a_call(self.ago(-5), "msg_work", speed="fast")
+        work = a_call(self.ago(-5), "msg_work", **UNPRICED)
         self.write_transcript([work], session=OTHER_SESSION)
         done = self.run_script("cost", run)
         self.assert_exit(done, 3)
