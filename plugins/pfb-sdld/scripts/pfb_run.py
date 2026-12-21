@@ -971,11 +971,17 @@ def tool_searches(result: Any, alone: bool) -> int:
     Return the web searches that a result of Claude Code's WebSearch tool made.
 
     ``alone`` tells whether the result is the only one of its record, which holds
-    the details of one result only. A failed search has a text as its result.
+    the details of one result only.
     """
-    searches = get(result, "searchCount") or 0
-    if not alone or type(searches) is not int:
-        raise Unmeasured("a web search tool records its searches in a form not known")
+    unknown = Unmeasured("a web search tool records its searches in a form not known")
+    if not alone:
+        raise unknown
+    # A failed search has a text as its result, and made no search.
+    if not isinstance(result, dict):
+        return 0
+    searches = result.get("searchCount")
+    if type(searches) is not int:
+        raise unknown
     return searches
 
 

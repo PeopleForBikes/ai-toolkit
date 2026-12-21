@@ -1483,9 +1483,14 @@ class MeasureTest(RunScriptTestCase):
         shared = a_search_result(self.ago(29))
         other = {"type": "tool_result", "tool_use_id": "toolu_read", "content": "x"}
         shared["message"]["content"].append(other)
+        # A result that names its searches otherwise, or no longer gives them.
+        unnamed = a_search_result(self.ago(29))
+        del unnamed["toolUseResult"]["searchCount"]
         for result in (
             a_search_result(self.ago(29), searches="1"),
             a_search_result(self.ago(29), searches=1.0),
+            a_search_result(self.ago(29), searches=None),
+            unnamed,
             # The record would hold the details of only one of its results.
             shared,
         ):
