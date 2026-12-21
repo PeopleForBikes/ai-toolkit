@@ -15,6 +15,8 @@ and this project adheres to
   draft pull request or a stop that calls a person.
 - Autonomous runs stop above a cost limit, $10 or `--limit`.
 - Autonomous runs end with a report of their duration, tokens and cost.
+- The cost of a run includes fast mode, web searches and the models released
+  since.
 - Skills apply the `ai/*` and `review/agent` labels.
 
 ### Fixed

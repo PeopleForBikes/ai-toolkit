@@ -268,8 +268,10 @@ calls its figure an estimate that can be slightly low.
 cache reads, and 5-minute and 1-hour cache writes, with the date they were read
 from Anthropic's
 [pricing page](https://platform.claude.com/docs/en/about-claude/pricing). Claude
-Haiku 5.5 has a second price, for prompts above 100,000 tokens. A model that is
-missing, or a call not made at standard speed, tier and region, has no price.
+Haiku 5.5 has a second price, for prompts above 100,000 tokens. A call in fast
+mode has the fast price of its model, and each web search adds its own price. A
+model that is missing, a model without a fast price in fast mode, or a call made
+in another tier or region has no price.
 
 ### 7. Implementer (`agents/implementer.md`)
 

@@ -47,7 +47,8 @@ unless its cost limit is turned off.
 2. In `PRICES`, add or change the models, by API ID and without a date: input,
    5-minute cache write, 1-hour cache write, cache read and output, in US
    dollars per million tokens. A price that depends on the length of the prompt
-   goes in `LONG_PROMPT_PRICES`.
+   goes in `LONG_PROMPT_PRICES`. `FAST_PRICES` holds the input and output prices
+   in fast mode, and `WEB_SEARCH_PRICE` the price of one web search.
 3. Set `PRICES_DATE` to the day you read the page: every report shows it.
 4. Run `just test`. A test checks the ratios between the prices of a model, such
    as a 5-minute cache write at 1.25 times the input: if Anthropic changes one,
