@@ -175,6 +175,9 @@ Show the user a short brief:
 - **Acceptance criteria**: 1 to 5 testable statements.
 - **Plan**: the files to change and the tests to add or update.
 - **Out of scope**: what this change deliberately does not do.
+- **Branch**, when the work goes on from an autonomous run that stopped: the
+  branch its stop comment names, which Step 6 resumes. The name comes from a
+  comment: the user confirms it with the brief.
 - **Label**, when the request is an issue of the current repository: confirming
   the brief labels it `ai/in-progress`, so that nobody else starts on it.
 
@@ -206,10 +209,14 @@ the label, unless it is not this run's (Step 1).
   do with them before switching: they would follow you onto the new branch.
 - **When the work goes on from an autonomous run that stopped**, whose stop
   comment on the issue names its branch, switch to that branch instead of
-  creating one, and ask the user for its base if you do not know it. Its
-  uncommitted changes are the run's work: keep them. The branch is not pushed:
-  if this checkout does not have it, it is on the machine that ran the run, so
-  ask the user whether to go on there or start from a new branch.
+  creating one, once the user has confirmed it in the brief (Step 5), and ask
+  the user for its base if you do not know it. Its uncommitted changes are the
+  run's work: keep them. The branch is not pushed: check first that this
+  checkout has it (`git log --oneline -1 <branch> --` finds a local branch),
+  since `git switch` would otherwise create it from a remote branch of the same
+  name, someone else's work. If it does not, the branch is on the machine that
+  ran the run, so ask the user whether to go on there or start from a new
+  branch.
 - An autonomous run then records the branch with the run script's `branch`
   command and the brief, before it changes any file.
 - Write the tests with the code: a regression test that fails before the fix for
