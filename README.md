@@ -226,8 +226,9 @@ figures come from Claude Code's own records of the sessions, and one that cannot
 be measured is shown as not available. The report covers the run up to its
 publication. Its cost can be slightly low, by up to 6% in the sessions compared,
 since Claude Code makes small background calls that its records leave out. The
-WebSearch tool searches in such a call: each search is counted, but not the
-tokens of that call.
+WebSearch tool searches in another call they leave out, which none of those
+sessions made: each search is counted, but not the tokens of its call, so the
+cost of a run that searches often can be lower still.
 
 To leave a run unattended:
 

@@ -281,8 +281,9 @@ call that used the tool, so they count in its step, for its session or agent,
 and once however often a transcript repeats them. A failed search, whose result
 is a text, adds nothing. A result without a `searchCount`, one in a form that is
 not known, or a result that shares its record with another, cannot be measured.
-The tokens of the search call are not estimated: they are among the background
-calls above, which make the report slightly low.
+The tokens of the search call are not estimated, and the 6% above does not cover
+them, since none of the five sessions compared used the tool: a run that
+searches often can be low by more than that.
 
 ### 7. Implementer (`agents/implementer.md`)
 

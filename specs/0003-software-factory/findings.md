@@ -287,7 +287,8 @@ call that uses the tool records 0 searches in its usage (in all 17,148 assistant
 records of the local transcripts checked). Only the tool's result gives them, as
 `toolUseResult.searchCount`. They are now read from there and added to the call
 that used the tool (#48). The tokens of the search call stay unknown, one more
-reason why the report can be slightly low.
+reason why the report can be low, and one the 6% measured on sessions without
+searches does not bound.
 
 **Caught by**: the reviews of #45, which kept finding gaps in the special case,
 and the review of #47 for the WebSearch tool.
