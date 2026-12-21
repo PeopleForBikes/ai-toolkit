@@ -40,7 +40,9 @@ condition that failed and how to meet it, and give the same command without
    - have no linked pull request.
 
    `ai/in-progress` can be left over from a run that was cut short. Say so, and
-   that a person can remove it after looking for that run's branch.
+   that a person can remove it after looking for that run's branch. For
+   `ai/needs-human`, say that an earlier run stopped, and that its stop comment
+   on the issue says how the work goes on (§4).
 
 4. **Specification**, with `<default>` the default branch:
    - its name does not end with `-yanked`, and it has no `yanked.md`;
@@ -61,6 +63,14 @@ condition that failed and how to meet it, and give the same command without
      `gh api repos/<repo>/issues/<n> --jq '[.labels[].name]'`, the one command
      this file adds to that procedure, and nothing else: the specification is
      what you implement, not the issue's text.
+
+   A branch named after the folder can come from an earlier run that stopped.
+   Say so, and that the work goes on interactively, with the same command
+   without `--auto`, which resumes that branch (§4). `ai/needs-human` on its
+   issue, with no such branch, means that a run stopped before any work on this
+   specification, often a run from the issue. Say so, and that the stop comment
+   on the issue says how the work goes on. The same command without `--auto`
+   also removes the label when it starts the work.
 
 5. **Checkout.** `git status --porcelain` prints nothing.
 6. **Base.** Bring the base up to date with rule 3 of
@@ -204,8 +214,26 @@ Then, in this order:
    - what the run found, with links to the code on GitHub;
    - the question a person must answer, or the command to run next, such as
      `/pfb-spec-new <issue URL>` for a size signal. For the reason `cost`, say
-     what is done and what is left, and, when its work had no price, that only
-     the user can start the run again without a limit, with `--limit none`;
+     what is done and what is left, and, when its work had no price, that no
+     cost limit could be compared with it;
+   - for any reason but `size`, how the work goes on, since the next `--auto`
+     run refuses the issue:
+     - `decision`, `scope` or `requirement`, in a run from an issue: a member
+       answers with `/pfb-issue <issue URL>`, whose restatement replaces
+       `ai/needs-human` with `ai/ready` or `ai/needs-spec`;
+     - `covered`, by a specification that names this issue: the command of the
+       line above, since work starting on it removes `ai/needs-human`. By
+       anything else (a specification for another issue, a No-Go spike, a yanked
+       folder): a member closes the issue when what covers it settles it, or
+       else answers with `/pfb-issue <issue URL>`, as above;
+     - any other reason, and every stop of a run from a specification: a person
+       goes on interactively with the same command without `--auto`, after
+       `/pfb-spec-update <folder>` when the specification is wrong. It resumes
+       the run's branch: name it, and say that it is not pushed and stays on the
+       machine that ran the run. Its pull request removes `ai/needs-human`.
+       Until then, a new `--auto` run refuses the issue, even once the cause is
+       gone (the pull request it needed merged, or a higher limit would do), and
+       the gate of a specification also refuses while the run's branch exists;
    - the run report, last.
 
    Leave out secrets, local paths, names and email addresses, and anything

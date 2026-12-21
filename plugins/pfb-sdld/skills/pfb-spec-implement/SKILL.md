@@ -110,6 +110,13 @@ branch adds to it.
 
 - When resuming a feature whose branch already exists, switch to it instead, and
   ask the user for its base if you do not know it.
+- When this checkout does not have the feature's branch
+  (`git log --oneline -1 <branch> --` finds no local branch) but the
+  specification's issue carries `ai/needs-human` (read its labels as the next
+  section says), an autonomous run may have stopped with its work on that
+  branch. Such a run pushes nothing, so the branch is on the machine that ran
+  it, and the run's stop comment on the issue names it. Say so, and ask the user
+  whether to go on there or start from a new branch, before creating one.
 - Before switching, check that the spec folder is on the base you will branch
   from: `git log --oneline -1 <base> -- <spec folder>` must list a commit. If it
   does not, the feature's branch would start without its spec, so look at
@@ -129,12 +136,21 @@ branch adds to it.
 
 When the specification names the issue it comes from (usually in the
 introduction of `requirements.md`), and that issue is in the current repository,
-label it as you start the first task, so that nobody else starts on it. Tell the
-user first, then follow rule 9 of `references/github-output.md`:
-`gh issue edit <number> --add-label ai/in-progress --remove-label ai/needs-spec`.
-If the specification names several issues and does not say which one it
-implements, ask the user. If the run ends without a pull request, because the
-user stops the work, remove `ai/in-progress`.
+label it as you start the first task, so that nobody else starts on it. Read its
+labels first, and nothing else of it:
+`gh api repos/<repo>/issues/<number> --jq '[.labels[].name]'`. If it already
+carries `ai/in-progress`, another run may be working on it: say so and ask
+whether to continue. When you resume the feature's existing branch, the label is
+most likely from the user's earlier session: say that too. Unless the user says
+that the other work is over, or that it is their own work continued, the label
+is not this run's, and the run neither adds nor removes it. When the label is
+absent or this run's, tell the user, then follow rule 9 of
+`references/github-output.md`:
+`gh issue edit <number> --add-label ai/in-progress --remove-label ai/needs-spec,ai/needs-human`,
+with only the labels to remove that the issue carries. If the specification
+names several issues and does not say which one it implements, ask the user. If
+the run ends without a pull request, because the user stops the work, remove
+`ai/in-progress` if it is this run's.
 
 ## Execution loop
 
@@ -224,8 +240,10 @@ in place of the rest.
   based the feature on, without the remote (`main` for `origin/main`, or the
   base pull request's branch for a stacked feature), and `<path>` is the
   description file's absolute path. Remove `ai/in-progress` from the
-  specification's issue, if you labeled it:
-  `gh issue edit <number> --remove-label ai/in-progress`. Give the user
+  specification's issue, if you labeled it, and `ai/needs-human`, if the issue
+  carries it:
+  `gh issue edit <number> --remove-label ai/in-progress,ai/needs-human`, with
+  only those of the two that apply. Give the user
   `/pfb-review <pull request URL>` to run in a new session.
 - Tell the user that the last step, once the reviewer approves and before
   merging, is `/pfb-learning <spec folder>`: it goes through `findings.md` and

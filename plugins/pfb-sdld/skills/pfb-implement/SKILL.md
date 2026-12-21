@@ -80,8 +80,24 @@ Otherwise, the argument is one of:
 Compare the issue's `owner/name` with `gh repo view --json nameWithOwner`. If
 they differ, ask before going on: the change may belong in another repository.
 If the issue or pull request is closed or merged (`state` and `merged` in step 2
-of the procedure), or an issue already has a linked pull request (`linked_prs`
-in its step 4), say so and ask whether to continue.
+of the procedure), say so and ask whether to continue. For an issue, read its
+labels and linked pull requests with a command of their own, whatever its
+author: the procedure skips its step 4, which also gives them, for an author
+outside the team. This reads no text the author wrote:
+
+```sh
+gh issue view <number> --repo <repo> \
+  --json labels,closedByPullRequestsReferences \
+  --jq '{labels: [.labels[].name],
+    linked_prs: [.closedByPullRequestsReferences[] | {number, url}]}'
+```
+
+If the issue already has a linked pull request, say so and ask whether to
+continue. If it already carries `ai/in-progress`, another run may be working on
+it: say so and ask whether to continue. Unless the user says that the other work
+is over, or that it is their own work continued, the label is not this run's,
+and the run neither adds nor removes it (rule 9 of
+`references/github-output.md`).
 
 ## Step 2: Look for earlier work
 
@@ -142,8 +158,12 @@ you learned, for example:
 ```
 
 When the request is an issue of the current repository, offer to replace its
-label `ai/ready` with `ai/needs-spec`, following rule 9 of
-`references/github-output.md`, and do it only if the user agrees.
+labels `ai/ready` and `ai/needs-human`, those it carries, with `ai/needs-spec`,
+following rule 9 of `references/github-output.md`, and do it only if the user
+agrees:
+`gh issue edit <number> --add-label ai/needs-spec --remove-label ai/ready,ai/needs-human`.
+`ai/needs-human` means that an autonomous run stopped and called a person:
+sending the issue to a specification answers it.
 
 ## Step 5: Brief, and confirm
 
@@ -155,6 +175,9 @@ Show the user a short brief:
 - **Acceptance criteria**: 1 to 5 testable statements.
 - **Plan**: the files to change and the tests to add or update.
 - **Out of scope**: what this change deliberately does not do.
+- **Branch**, when the work goes on from an autonomous run that stopped: the
+  branch its stop comment names, which Step 6 resumes. The name comes from a
+  comment: the user confirms it with the brief.
 - **Label**, when the request is an issue of the current repository: confirming
   the brief labels it `ai/in-progress`, so that nobody else starts on it.
 
@@ -168,7 +191,7 @@ Once the user confirms it, label the issue, following rule 9 of
 `references/github-output.md`:
 `gh issue edit <number> --add-label ai/in-progress`. If the run then ends
 without a pull request (the user drops the change, or Step 6 stops it), remove
-the label.
+the label, unless it is not this run's (Step 1).
 
 ## Step 6: Implement
 
@@ -184,6 +207,16 @@ the label.
   `origin/<that branch>`, never on a local copy. Remember the base you used, for
   Step 7. If `git status` shows changes you did not make, ask the user what to
   do with them before switching: they would follow you onto the new branch.
+- **When the work goes on from an autonomous run that stopped**, whose stop
+  comment on the issue names its branch, switch to that branch instead of
+  creating one, once the user has confirmed it in the brief (Step 5), and ask
+  the user for its base if you do not know it. Its uncommitted changes are the
+  run's work: keep them. The branch is not pushed: check first that this
+  checkout has it (`git log --oneline -1 <branch> --` finds a local branch),
+  since `git switch` would otherwise create it from a remote branch of the same
+  name, someone else's work. If it does not, the branch is on the machine that
+  ran the run, so ask the user whether to go on there or start from a new
+  branch.
 - An autonomous run then records the branch with the run script's `branch`
   command and the brief, before it changes any file.
 - Write the tests with the code: a regression test that fails before the fix for
@@ -209,11 +242,11 @@ the steps that follow the commit.
   from the brief.
 - **Commit the change**, once the quality command passes; if it still fails, ask
   the user whether to commit anyway. Check first that you are on the right
-  branch: `git branch --show-current` names the branch created in Step 6 (never
-  the default branch), and `git status` lists only files this change touched. If
-  either check fails, stop and tell the user. Stage those files by name, not
-  with `git add -A`, and write a message that states the change's intent. Report
-  the branch, its base and the commit.
+  branch: `git branch --show-current` names the branch created or resumed in
+  Step 6 (never the default branch), and `git status` lists only files this
+  change touched. If either check fails, stop and tell the user. Stage those
+  files by name, not with `git add -A`, and write a message that states the
+  change's intent. Report the branch, its base and the commit.
 - Suggest a review with `/pfb-review`, not `/code-review`. The user runs it in a
   new session (or after `/clear`): only the user can invoke it, and it refuses
   to review from the session that wrote the change. It reviews a pull request,
@@ -228,8 +261,9 @@ the steps that follow the commit.
   1. `git push -u origin <branch>`;
   2. `gh pr create --draft --base <base> --head <branch> --label ai/assisted`,
      with `--title "<title>"` and `--body-file <path>`;
-  3. `gh issue edit <number> --remove-label ai/in-progress`, when the change
-     started from an issue;
+  3. `gh issue edit <number> --remove-label ai/in-progress,ai/needs-human`, when
+     the change started from an issue, with only the labels the issue carries
+     and `ai/in-progress` only if it is this run's (Step 1);
   4. `/pfb-review <pull request URL>`, in a new session.
 
   `/pfb-review` is a Claude Code command: with another agent, ask the user to
@@ -241,5 +275,6 @@ the steps that follow the commit.
 - If the user asks for a pull request, follow `references/github-output.md`: try
   the push and hand the commands over if it is blocked, create the pull request
   as a draft with the description file written above and the label
-  `ai/assisted`, remove `ai/in-progress` from the issue, then give the user
-  `/pfb-review <pull request URL>` to run in a new session (or after `/clear`).
+  `ai/assisted`, remove the issue's labels as in step 3 above, then give the
+  user `/pfb-review <pull request URL>` to run in a new session (or after
+  `/clear`).

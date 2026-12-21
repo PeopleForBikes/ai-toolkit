@@ -52,7 +52,17 @@ ALLOWED = [
     "gh label list --limit 200 --json name --jq '.[].name'",
     "gh issue edit 12 --add-label ai/in-progress",
     "gh issue edit 12 --add-label ai/in-progress --remove-label ai/needs-spec",
+    "gh issue edit 12 --add-label ai/in-progress"
+    " --remove-label ai/needs-spec,ai/needs-human",
+    "gh issue edit 12 --add-label ai/needs-spec --remove-label ai/ready,ai/needs-human",
     "gh issue edit 12 --remove-label ai/in-progress",
+    "gh issue edit 12 --remove-label ai/in-progress,ai/needs-human",
+    "gh issue edit 12 --add-label ai/ready --remove-label ai/needs-spec,ai/needs-human",
+    "gh api repos/PeopleForBikes/ai-toolkit/issues/12 --jq '[.labels[].name]'",
+    "gh issue view 12 --repo PeopleForBikes/ai-toolkit"
+    " --json labels,closedByPullRequestsReferences"
+    " --jq '{labels: [.labels[].name],"
+    " linked_prs: [.closedByPullRequestsReferences[] | {number, url}]}'",
     "gh issue edit 12 --add-label ai/needs-human"
     " --remove-label ai/ready,ai/in-progress",
     "gh issue edit 12 --add-label ai/needs-spec --remove-label ai/ready",

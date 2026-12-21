@@ -256,7 +256,7 @@ says that a person read every line.
 | `ai/ready`       | `pfb-issue` finds the issue ready, and you approve                            |
 | `ai/needs-spec`  | The issue needs a spike or a specification first                              |
 | `ai/in-progress` | Work starts on the issue; removed when its pull request opens or the run ends |
-| `ai/needs-human` | An autonomous run stopped; the reason is in a comment                         |
+| `ai/needs-human` | An autonomous run stopped, reason in a comment; removed once a person answers |
 | `ai/assisted`    | A person approved the text, the brief or the specification                    |
 | `ai/authored`    | An autonomous run opened the pull request                                     |
 | `ai/assumptions` | The pull request lists decisions the run made alone, for you to check         |
