@@ -281,7 +281,16 @@ mode with a limit refuse to start. Pricing them left only one case, a model the
 table does not know, and one rule: such a call is not counted, and stops the run
 when the session or an agent makes it after the start.
 
-**Caught by**: the reviews of #45, which kept finding gaps in the special case.
+The searches of Claude Code's WebSearch tool still went uncounted: the tool
+searches in an API call of its own, which the transcripts leave out, and the
+call that uses the tool records 0 searches in its usage (in all 17,148 assistant
+records of the local transcripts checked). Only the tool's result gives them, as
+`toolUseResult.searchCount`. They are now read from there and added to the call
+that used the tool (#48). The tokens of the search call stay unknown, one more
+reason why the report can be slightly low.
+
+**Caught by**: the reviews of #45, which kept finding gaps in the special case,
+and the review of #47 for the WebSearch tool.
 
 ## 3. Method — what actually worked
 

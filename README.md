@@ -214,10 +214,10 @@ The cost is what the run's API calls would cost at Anthropic's list prices, the
 start gate included, whatever your plan. It is compared with the limit after
 each step, and after each task of a specification, so a run can pass the limit
 by the cost of the work between two comparisons: for an issue, the whole
-implementation. Fast mode and web searches are priced too. When the cost of its
-work cannot be measured, for example because the script does not know the price
-of your model yet, the run does not start, or stops, unless you turn the limit
-off.
+implementation. Fast mode and web searches are priced too, the searches of
+Claude Code's WebSearch tool included. When the cost of its work cannot be
+measured, for example because the script does not know the price of your model
+yet, the run does not start, or stops, unless you turn the limit off.
 
 **Each run ends with a report**, in the pull request's description or in the
 comment that says why it stopped: its duration, its tokens and cost by step, the
@@ -225,7 +225,9 @@ messages you sent, the decisions it made and the versions it ran with. The
 figures come from Claude Code's own records of the sessions, and one that cannot
 be measured is shown as not available. The report covers the run up to its
 publication. Its cost can be slightly low, by up to 6% in the sessions compared,
-since Claude Code makes small background calls that its records leave out.
+since Claude Code makes small background calls that its records leave out. The
+WebSearch tool searches in such a call: each search is counted, but not the
+tokens of that call.
 
 To leave a run unattended:
 

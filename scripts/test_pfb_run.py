@@ -99,6 +99,36 @@ def a_call(
     }
 
 
+def a_search(
+    at: datetime, identifier: str, *uses: str, **usage: Any
+) -> dict[str, Any]:
+    """Return the record of an API call that uses Claude Code's WebSearch tool."""
+    call = a_call(at, identifier, **usage)
+    call["message"]["content"] = [
+        {"type": "tool_use", "id": use, "name": "WebSearch", "input": {"query": "q"}}
+        for use in uses or ("toolu_search",)
+    ]
+    return call
+
+
+def a_search_result(
+    at: datetime, use: str = "toolu_search", searches: Any = 1
+) -> dict[str, Any]:
+    """Return the record of a result of the WebSearch tool, with its searches."""
+    answer = {"type": "tool_result", "tool_use_id": use, "content": "Links."}
+    return {
+        "type": "user",
+        "timestamp": stamp(at),
+        "message": {"role": "user", "content": [answer]},
+        "toolUseResult": {
+            "query": "q",
+            "results": [],
+            "durationSeconds": 1.5,
+            "searchCount": searches,
+        },
+    }
+
+
 # A way of working that has no price: inference kept in the United States.
 UNPRICED = {"inference_geo": "us"}
 
@@ -1382,6 +1412,87 @@ class MeasureTest(RunScriptTestCase):
                     self.write_transcript([*self.records, record])
                     self.assert_unmeasured(message)
 
+    def searches(self, records: list[Any], **options: Any) -> list[int]:
+        """Return the web searches of each call that is counted, in order."""
+        self.write_transcript([*self.records, *records])
+        return [call.searches for call in self.measure(**options).calls]
+
+    def test_searches_of_the_web_search_tool(self) -> None:
+        """Claude Code makes them in a call of its own, which is not recorded."""
+        search = a_search(self.ago(30), "msg_search")
+        failed = {**a_search_result(self.ago(29)), "toolUseResult": "Error: offline"}
+        other = a_search(self.ago(30), "msg_other", "toolu_other")
+        other["message"]["content"][0]["name"] = "Read"
+        cases: dict[str, tuple[list[Any], int]] = {
+            "one": ([search, a_search_result(self.ago(29))], 1),
+            "none": ([search, a_search_result(self.ago(29), searches=0)], 0),
+            "failed": ([search, failed], 0),
+            "cut short, without a result": ([search], 0),
+            "another tool": ([other, a_search_result(self.ago(29), "toolu_other")], 0),
+            "another tool, in a form not known": (
+                [other, a_search_result(self.ago(29), "toolu_other", "many")],
+                0,
+            ),
+            "two in a call": (
+                [
+                    a_search(self.ago(30), "msg_search", "toolu_1", "toolu_2"),
+                    a_search_result(self.ago(29), "toolu_1"),
+                    a_search_result(self.ago(28), "toolu_2"),
+                ],
+                2,
+            ),
+            "with those of the call itself": (
+                [
+                    a_search(
+                        self.ago(30),
+                        "msg_search",
+                        server_tool_use={"web_search_requests": 2},
+                    ),
+                    a_search_result(self.ago(29)),
+                ],
+                3,
+            ),
+        }
+        for case, (records, searches) in cases.items():
+            with self.subTest(case=case):
+                self.assertEqual(self.searches(records), [0, searches])
+
+    def test_repeated_searches_count_once(self) -> None:
+        """As a resumed or a forked session repeats them, with their calls."""
+        search = a_search(self.ago(30), "msg_search")
+        result = a_search_result(self.ago(29))
+        self.assertEqual(self.searches([search, result, search, result]), [0, 1])
+        self.write_transcript([self.records[1], search, result], OTHER_SESSION)
+        both = (SESSION, OTHER_SESSION)
+        self.assertEqual(self.searches([search, result], sessions=both), [0, 1])
+
+    def test_searches_of_agents(self) -> None:
+        records = [a_search(self.ago(30), "msg_agent"), a_search_result(self.ago(29))]
+        self.write_transcript(records, agent="a1")
+        found = [(call.searches, call.agent) for call in self.measure().calls]
+        self.assertEqual(found, [(0, False), (1, True)])
+
+    def test_searches_before_the_command(self) -> None:
+        """They belong to a call that is not part of the run."""
+        search = a_search(self.ago(80), "msg_before")
+        self.write_transcript([search, a_search_result(self.ago(59)), *self.records])
+        self.assertEqual([call.searches for call in self.measure().calls], [0])
+
+    def test_searches_in_a_form_not_known(self) -> None:
+        search = a_search(self.ago(30), "msg_search")
+        shared = a_search_result(self.ago(29))
+        other = {"type": "tool_result", "tool_use_id": "toolu_read", "content": "x"}
+        shared["message"]["content"].append(other)
+        for result in (
+            a_search_result(self.ago(29), searches="1"),
+            a_search_result(self.ago(29), searches=1.0),
+            # The record would hold the details of only one of its results.
+            shared,
+        ):
+            with self.subTest(result=result):
+                self.write_transcript([*self.records, search, result])
+                self.assert_unmeasured("web search tool records its searches")
+
     def test_damaged_line(self) -> None:
         path = self.write_transcript(self.records)
         content = path.read_text(encoding="utf-8")
@@ -1509,6 +1620,16 @@ class CostTest(RunScriptTestCase):
         self.assert_exit(done, 0)
         self.assertIn("Cost so far: $0.14,", done.stdout)
         self.assertIn(pfb_run.PRICES_DATE, done.stdout)
+
+    def test_searches_of_the_web_search_tool(self) -> None:
+        """The call that uses the tool records none of them in its usage."""
+        run = self.start()
+        work = a_search(self.ago(-5), "msg_work", output_tokens=2_000)
+        self.write_transcript([*self.records, work, a_search_result(self.ago(-6))])
+        done = self.run_script("cost", run)
+        self.assert_exit(done, 0)
+        # The 14 cents of the tokens, and one search.
+        self.assertIn("Cost so far: $0.15,", done.stdout)
 
     def test_not_measured(self) -> None:
         run = self.start()
@@ -1713,6 +1834,15 @@ class ReportTest(RunScriptTestCase):
         report = self.report(run)
         self.assertIn("**$0.01** |", report)
         self.assertIn("$10 (not enforced: the cost could not be measured)", report)
+
+    def test_searches_of_the_web_search_tool(self) -> None:
+        """They count in the step of the call that used the tool."""
+        run = self.start_earlier()
+        search = a_search(self.ago(950), "msg_search")
+        self.write_transcript([*self.records, search, a_search_result(self.ago(949))])
+        self.save_at(run, 900, a_result())
+        # 1.4 cents for the gate, 1 for the search call's tokens, 1 for the search.
+        self.assertIn("| Implement | 1,000 | 0 | 0 | 1,000 | $0.03 |\n", self.report(run))
 
     def test_no_result(self) -> None:
         done = self.run_script("report", self.start_earlier())

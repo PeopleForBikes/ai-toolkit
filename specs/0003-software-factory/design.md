@@ -273,6 +273,16 @@ mode has the fast price of its model, and each web search adds its own price. A
 model that is missing, a model without a fast price in fast mode, or a call made
 in another tier or region has no price.
 
+Claude Code's WebSearch tool searches in an API call of its own, which the
+transcripts leave out: `web_search_requests` stays at 0 in the call that uses
+the tool. The script reads the searches from the tool's result
+(`toolUseResult.searchCount`, matched by `tool_use_id`) and adds them to the
+call that used the tool, so they count in its step, for its session or agent,
+and once however often a transcript repeats them. A `searchCount` in a form that
+is not known, or a result that shares its record with another, cannot be
+measured. The tokens of the search call are not estimated: they are among the
+background calls above, which make the report slightly low.
+
 ### 7. Implementer (`agents/implementer.md`)
 
 Used by `pfb-review-local-fix` for fixes and by `pfb-run` for the whole
