@@ -160,7 +160,8 @@ Return the result of the step `verify`, as JSON, in the form of
   shortened to what decides. Leave out secrets and local paths.
 - `decisions` and `findings` are empty: you decide nothing, and a failed
   criterion speaks for itself.
-- `open` holds the questions and files a person must look at.
+- `open` holds the questions and files a person must look at. `learnings` holds
+  what is worth keeping, and is there even when it is empty.
 
 After the JSON, say in one line which repository checks ran, which do not apply,
 or that the repository declares none.

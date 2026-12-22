@@ -261,7 +261,7 @@ commands, and records the results.
 - [x] 18. Checkpoint - Phase 3
   - Run `just fmt-md`, then `just ci`.
 
-- [ ] 19. Run phase 3 for real **(with a person)**
+- [x] 19. Run phase 3 for real **(with a person)**
   - `/pfb-verify` on a spike pull request whose result is known, on a branch
     with a planted error, and with the database stopped halfway. Record the runs
     in `specs/0003-software-factory/findings.md`.
