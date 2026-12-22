@@ -252,13 +252,13 @@ commands, and records the results.
     of design §8, with commands tried there first.
   - _Requirements: 16.1, 16.2_
 
-- [ ] 17. Document phase 3
+- [x] 17. Document phase 3
   - `README.md`: `pfb-verify`, how a repository declares its checks, and the
     layout. `CLAUDE.md`: the skill and the agent. `SECURITY.md`: the check runs
     the branch's code on the contributor's machine. `CHANGELOG.md`.
   - _Requirements: 11.6, 15.8, 16.2_
 
-- [ ] 18. Checkpoint - Phase 3
+- [x] 18. Checkpoint - Phase 3
   - Run `just fmt-md`, then `just ci`.
 
 - [ ] 19. Run phase 3 for real **(with a person)**
