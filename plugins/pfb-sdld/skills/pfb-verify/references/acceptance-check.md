@@ -17,7 +17,9 @@ hash of the commit under check, `<default>` the repository's default branch.
    - the criteria, each with an ID and its text, word for word;
    - `<base>`, `<commit>`, `<default>` and the repository's root;
    - whether the checkout is clean and at `<commit>`;
-   - an empty folder of its own, in the scratch or temporary directory.
+   - an empty folder of its own, in the session's scratch directory, or else in
+     a temporary one outside `~/.claude`, where Claude Code can refuse the
+     verifier's writes.
 
    Give it nothing else: not the implementer's reasoning, decisions or tests,
    nor your own opinion of the change. They would tell it what to find.
@@ -31,6 +33,11 @@ hash of the commit under check, `<default>` the repository's default branch.
    result, once. After that, there is no result: never complete it yourself, and
    never read a missing result as a pass.
 
+The verifier can take as long as the repository's checks: wait for its report,
+and give no result before it. **If it is stopped, or ends without one**, what it
+started can still be running and hold a database: look for the commands that
+name its folder, stop those, and remove its worktrees.
+
 ## 2. Where to run
 
 - **The change**: in the checkout when it is clean and at `<commit>`. Otherwise,
@@ -41,6 +48,9 @@ hash of the commit under check, `<default>` the repository's default branch.
 - Do not edit, commit, stash or switch anything in the checkout, and send the
   output of the checks to your folder. What a build leaves in ignored files is
   fine.
+- To provoke an error, such as a file that cannot be read, use a copy in your
+  folder (with `HOME` set to it, for example), and check the path before you
+  change anything. Never touch the user's own files, caches or settings.
 - Use the services that already run, such as a local database. Do not start,
   stop or reconfigure one: a person does. Do not run a check that would write to
   a service other people use.
@@ -80,8 +90,9 @@ choose: it is `not-run`, and the question goes in `open`.
   nothing: find a better one.
 - **A long command** outlives one call. Start it in the background, with its
   output and then its exit code written to files in your folder, and wait for
-  the second file in calls shorter than the limit of your tool. Do not report
-  back while it runs.
+  the second file in calls shorter than the limit of your tool. Name your folder
+  in the command, so that it can be found if you are stopped. Do not report back
+  while it runs.
 
 Give each criterion one result:
 

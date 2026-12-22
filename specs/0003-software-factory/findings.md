@@ -314,6 +314,33 @@ searches does not bound.
 **Caught by**: the reviews of #45, which kept finding gaps in the special case,
 and the review of #47 for the WebSearch tool.
 
+### 2.15 A headless session leaves its background agent after ten minutes
+
+With `claude -p`, a session that waits for an agent in the background is ended
+ten minutes after its last turn: the first run of §3.8 printed "the verifier is
+running in the background" as its result, and nothing else. A test of
+`/pfb-verify` with a long check needs `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`.
+A session with a person is called back when the agent reports, however long it
+takes.
+
+**What it cost**: a run of ten minutes and $0.85, and the next entry.
+
+### 2.16 A check cut short leaves its commands running
+
+When that session ended, the `bna-bench` that the verifier had started in the
+background went on, holding the database that the next check needs. Nothing in
+the report could say so. The skill now says to look for what a verifier that did
+not finish has started, and to stop it.
+
+### 2.17 A temporary folder under `~/.claude` can refuse the verifier's files
+
+In the sandbox, `TMPDIR` is `~/.claude/tmp/…`. The verifier of one run (§3.8)
+could not write its plan in a folder made there with `mktemp`: Claude Code calls
+such a file sensitive, and a headless session cannot answer. The session's own
+scratch directory, although under `~/.claude` too, worked in another run. The
+coordinator started a new verifier with a folder under `/private/tmp`; the
+reference now says where the folder goes.
+
 ## 3. Method — what actually worked
 
 ### 3.1 Run the commands of the instructions through the permission matcher
@@ -468,3 +495,33 @@ service that stops halfway. Task 19 covers them.
 Eight broken copies of the skill, the agent and the reference (an Edit tool
 given back, a declaration read from the checkout, a command that prompts, …)
 each made a test of `AcceptanceCheckTest` or `SharedReferencesTest` fail.
+
+### 3.8 The real runs of phase 3
+
+In scratch copies of PeopleForBikes/brokenspoke-analyzer (2026-12-22), whose
+default branch already held the declaration of `bna-bench` (task 16). Headless
+sessions, a database started by a member, nothing written on GitHub:
+
+| Started on                                       | Ended                                                                                                                  | Time    |  Cost |
+| :----------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- | :------ | ----: |
+| A branch with a planted error, one city declared | Two criteria `passed`, "no exported result changes" and `bna-bench` `failed`, with the files, the columns and the rows | 4.5 min | $0.83 |
+| The branch of #1382, for issue #314, 11 cities   | Both criteria `failed` on one command, `bna-bench` `passed` with 11 cities `SAME`                                      | 33 min  | $2.50 |
+
+- **The planted error** was a condition removed from the parks query, in a
+  commit that adds a flag and says "results unchanged". The overall score of the
+  city did not move: 2 of 22 files differed, in 3 of 10 rows and 2 of 132. The
+  verifier named the line that explains them, without being told of it.
+- **The commands of the declaration** were first run by hand on #1382: 11 cities
+  `SAME`, exit code 0, in 27 minutes (5 for the XS file, 22 for the S one).
+- **`bna-bench` keeps its trees in the user's cache**, where those of another
+  clone can have the same name. The copies declared a `--work-dir` of their own.
+- **What it found in #1382**, which two rounds of review had not: the issue
+  wants the stack trace at the level DEBUG only, and `bna cache clean` prints it
+  at every level, since it catches the error itself
+  (`packages/cli/src/bna/cli/cache.py:46` there). The verifier provoked four
+  errors, three of which behave as asked. Reproduced by hand afterwards.
+- **What it did well on its own**: to make a cache unreadable, it set `HOME` to
+  its folder and checked the path first. The reference now asks for it.
+- **A first try on #1382** could not read the issue, which the test had blocked
+  by mistake. It stopped, and asked for the criteria rather than take them from
+  the diff ($0.37).
