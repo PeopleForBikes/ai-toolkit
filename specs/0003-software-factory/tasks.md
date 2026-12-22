@@ -246,7 +246,7 @@ commands, and records the results.
         skill cannot be invoked by the model.
     - _Requirements: 1.8, 15.5_
 
-- [ ] 16. Declare the checks of brokenspoke-analyzer **(with a person)**
+- [x] 16. Declare the checks of brokenspoke-analyzer **(with a person)**
   - In a separate pull request in `PeopleForBikes/brokenspoke-analyzer`, add an
     "Acceptance checks" section to its `CLAUDE.md` for `bna-bench`, in the form
     of design §8, with commands tried there first.
