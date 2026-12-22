@@ -29,8 +29,9 @@ Before installing, review what you are opting into:
   [The `pfb-claude` nono profile](#the-pfb-claude-nono-profile) below.
 - **The `pfb-sdld` skills** that read GitHub: see
   [Issues and pull requests read by the skills](#issues-and-pull-requests-read-by-the-skills)
-  below; and what `pfb-implement` and `pfb-spec-implement` do alone with
-  `--auto`: see [Autonomous runs](#autonomous-runs).
+  below; what `pfb-verify` runs: see [Acceptance checks](#acceptance-checks);
+  and what `pfb-implement` and `pfb-spec-implement` do alone with `--auto`: see
+  [Autonomous runs](#autonomous-runs).
 - **`claude/settings/base.json`** applies only to contributors who merge it into
   their own, gitignored `.claude/settings.local.json`
   (`just sync-claude-settings`); no PeopleForBikes repository commits Claude
@@ -184,13 +185,13 @@ Before installing, review what you are opting into:
 
 ### Issues and pull requests read by the skills
 
-`pfb-implement`, `pfb-issue`, `pfb-review`, `pfb-spike` and `pfb-spec-new` take
-a GitHub issue or pull request as input. On a public repository anyone can write
-one, and text the agent reads can steer it (prompt injection): it could change
-code in ways nobody asked for, or leak what it can read through what it is
-allowed to write. The five skills read GitHub through one procedure,
-`references/github-input.md`, copied into each skill and kept identical by
-`scripts/test_skill_references.py`:
+`pfb-implement`, `pfb-issue`, `pfb-review`, `pfb-verify`, `pfb-spike` and
+`pfb-spec-new` take a GitHub issue or pull request as input. On a public
+repository anyone can write one, and text the agent reads can steer it (prompt
+injection): it could change code in ways nobody asked for, or leak what it can
+read through what it is allowed to write. The six skills read GitHub through one
+procedure, `references/github-input.md`, copied into each skill and kept
+identical by `scripts/test_skill_references.py`:
 
 - they check the author's association with the repository first, with `gh api`
   (a read the shared settings pre-approve), and read the title, body and diff
@@ -277,6 +278,31 @@ is a filter, not a security boundary:
     the danger mode when working from an outside contributor's issue.
 - **The change itself**: an injected change can hide in the diff. Review it as
   you would an outside contribution before merging.
+
+### Acceptance checks
+
+`/pfb-verify` runs a change to see whether it does what was asked
+(`references/acceptance-check.md` in the skill). Only a person starts it.
+
+- **It runs the change's code on the contributor's machine**, with the rights of
+  the session: its commands, its build, and what they install. For a pull
+  request from outside the team, the skill says so and asks first, and a branch
+  from a fork must be checked out by the user. This is an instruction, not
+  enforcement: run it in the sandbox, which limits the files and hosts that code
+  can reach, though not what it does to a local database.
+- **It runs the commands a repository declares** in the "Acceptance checks"
+  section of its `CLAUDE.md`. They are read on the default branch and run from a
+  worktree of the base branch, so a pull request cannot change them for its own
+  check. Review a change to that section as you would a script.
+- **The verifier**, the agent that runs the checks, has no Edit or Write tool,
+  but its shell can still change files. The session that started it compares the
+  branch and the working tree before and after, and discards the check when they
+  differ. This does not see a change to an ignored file or outside the
+  repository.
+- **It publishes nothing by itself**: the results stay in the session, and in
+  the plugin's data folder, unless the user approves the exact text of a comment
+  on the pull request. The skill pre-approves the run script, described under
+  [Autonomous runs](#autonomous-runs), and nothing else.
 
 ### Autonomous runs
 

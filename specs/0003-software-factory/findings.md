@@ -89,6 +89,9 @@ commit would blame the change for what the base gained since. `git merge-base`
 prompts (§2.6), so the reference uses `git rev-parse <base>...<commit>`, whose
 line that starts with `^` is that commit.
 
+`bna-bench` depends on it: its baseline must be an ancestor of the branch, so
+the last commit of a base branch that moved on would be refused.
+
 ## 2. Library and tooling traps
 
 ### 2.1 A skill's `allowed-tools` ends at the user's next message

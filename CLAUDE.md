@@ -8,15 +8,18 @@ this file.
 The PeopleForBikes AI Toolkit: shared AI resources for PeopleForBikes projects,
 published publicly under the MIT license.
 
-- `plugins/pfb-sdld/`: a Claude Code plugin with nine agent skills (`pfb-spike`,
+- `plugins/pfb-sdld/`: a Claude Code plugin with ten agent skills (`pfb-spike`,
   `pfb-spec-new`, `pfb-spec-implement`, `pfb-implement`, `pfb-issue`,
-  `pfb-review`, `pfb-spec-review`, `pfb-spec-update`, `pfb-learning`), published
-  through the marketplace `.claude-plugin/marketplace.json` (marketplace name
-  `pfb-plugins`).
+  `pfb-review`, `pfb-verify`, `pfb-spec-review`, `pfb-spec-update`,
+  `pfb-learning`), published through the marketplace
+  `.claude-plugin/marketplace.json` (marketplace name `pfb-plugins`).
   - `pfb-implement` and `pfb-spec-implement` have an autonomous mode (`--auto`),
     defined in `references/autonomous.md` and `references/run-results.md`. Most
     changes to this repository stop such a run, since they touch
     security-sensitive files.
+  - `agents/verifier.md`, in the plugin, is the agent `pfb-verify` starts to
+    check a change by running it. It has no Edit or Write tool, and must not get
+    one. Like the script, it exists once.
   - `scripts/pfb_run.py`, in the plugin, keeps the record of these runs, limits
     their cost and writes their report. Its price table is updated by hand
     (`CONTRIBUTING.md`). Unlike the references, it exists once. Its tests are in

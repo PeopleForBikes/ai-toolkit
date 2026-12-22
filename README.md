@@ -57,6 +57,7 @@ and create [the agent's GitHub token](#the-agents-github-token) first.
 | `pfb-implement`      | Implement a small, clear change from an issue, a PR or a description; redirects bigger work to a spike/spec |
 | `pfb-issue`          | Write a GitHub issue `pfb-implement` can act on, or one that hands larger work to a spike or a spec         |
 | `pfb-review`         | Review a PR with `/code-review high`; fixes nothing, files loosely connected problems as issues             |
+| `pfb-verify`         | Check a change's acceptance criteria by running the software; reports the evidence, fixes nothing           |
 | `pfb-spec-review`    | Strict review of an implementation against its spec (report only)                                           |
 | `pfb-spec-update`    | Sync a spec while its feature is being built, or yank a cancelled feature or No-Go spike                    |
 | `pfb-learning`       | Capture a lesson in `specs/learnings/`, or review an approved feature's `findings.md` before merging        |
@@ -73,6 +74,8 @@ Examples:
 /pfb-issue the export fails when a city name contains an apostrophe
 /pfb-issue https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
 /pfb-review https://github.com/PeopleForBikes/brokenspoke-analyzer/pull/1359
+/pfb-verify issues/1346/city-case
+/pfb-verify https://github.com/PeopleForBikes/brokenspoke-analyzer/pull/1359
 /pfb-spec-review specs/0006-version-flag
 /pfb-spec-update specs/0006-version-flag yank superseded by #1234
 /pfb-learning specs/0006-version-flag
@@ -82,9 +85,9 @@ Examples:
 The fully qualified names (`/pfb-sdld:pfb-spec-new`, …) also work and are what
 `/help` lists.
 
-`pfb-spec-implement`, `pfb-implement` and `pfb-review` only run when invoked
-explicitly. The other skills can also be picked up automatically when a request
-matches their description.
+`pfb-spec-implement`, `pfb-implement`, `pfb-review` and `pfb-verify` only run
+when invoked explicitly. The other skills can also be picked up automatically
+when a request matches their description.
 
 `pfb-implement` is for changes that do not need a specification. Before writing
 code it reads the issue or pull request with `gh`, looks for related specs,
@@ -142,12 +145,12 @@ they resolve with a closing keyword (`Closes #N`), followed by
 on each issue when one fits; prose in each body wrapped at 80 columns; and the
 [labels](#labels) that say how an agent took part.
 
-`pfb-spike` and `pfb-spec-new` also accept an issue or pull request URL. All
-five read GitHub the same way: they check who wrote the issue or pull request
-before reading it, and skip text from anyone who is not an owner, member or
-collaborator of the repository unless you agree. See
-[SECURITY.md](SECURITY.md#issues-and-pull-requests-read-by-the-skills) for why
-and for what this does not cover.
+`pfb-spike` and `pfb-spec-new` also accept an issue or pull request URL, and
+`pfb-verify` a pull request. All of them read GitHub the same way: they check
+who wrote the issue or pull request before reading it, and skip text from anyone
+who is not an owner, member or collaborator of the repository unless you agree.
+See [SECURITY.md](SECURITY.md#issues-and-pull-requests-read-by-the-skills) for
+why and for what this does not cover.
 
 `pfb-spec-review` always runs in a fresh context (`context: fork` with
 `agent: general-purpose` in its frontmatter): Claude Code starts a separate
@@ -160,6 +163,47 @@ inferred from the branch, the review stops and lists the candidates. The report
 comes back to the main session when the subagent finishes. Other agents, such as
 Copilot, may ignore these frontmatter fields and run the review inline; start a
 new session before reviewing there.
+
+### Acceptance check
+
+A review reads a change; `/pfb-verify` runs it. Give it a branch or a pull
+request, or nothing for the current branch. It takes the acceptance criteria
+from the brief of the autonomous run that wrote the change, else from its
+specification, else from the issue it closes, and gives them to a verifier, an
+agent with a context of its own that did not write the change and is not told
+how its author reasoned. The verifier writes down the result it expects for each
+criterion, runs the software, and reports what it saw:
+
+- **passed**: it ran the software and saw what it expected. Reading the code, or
+  the tests written with the change, is never enough;
+- **failed**: it saw something else;
+- **not run**, and why: for example, the database is not running.
+
+It fixes nothing, and posts the results on the pull request only if you agree.
+The check runs the change's code on your machine: use the
+[sandbox](#nono-profiles), above all for a change from outside the team.
+
+**A repository can declare checks of its own**, such as a comparison of its
+results with those of the base branch. Add a section with this exact heading to
+its `CLAUDE.md`, on the default branch:
+
+```markdown
+## Acceptance checks
+
+### bna-bench
+
+- **Applies to:** `packages/lib/**`, `packages/cli/**`
+- **Needs:** a command that succeeds when the database answers
+- **Run:** the command, with `<base>` and `<branch>` as placeholders
+- **Read:** how to tell "same" from "differs" in its output
+- **Takes:** about 30 minutes
+```
+
+The verifier runs the checks that apply to the files the change touches. It
+reads this section on the default branch and runs each check from a copy of the
+base branch, so that a change cannot edit the check that judges it, and names
+the change's own edits to a check for you to look at. A difference it did not
+expect is a failure.
 
 ### Autonomous runs
 
@@ -368,6 +412,8 @@ one lesson from the current session.
 - Make sure the project's `CLAUDE.md` / `AGENTS.md` names its quality command
   (e.g. `just ci`, `cargo test`, `npm test`) and states that `docs/` is the
   published documentation website and must not receive planning material.
+- Optionally declare the project's own [acceptance checks](#acceptance-check) in
+  `CLAUDE.md`.
 - Optionally mention `specs/learnings/` in `CLAUDE.md` / `AGENTS.md` up front;
   otherwise `pfb-learning` offers to add the line the first time it runs.
 - Add the organization's rules for agents to `CLAUDE.md` / `AGENTS.md`; they
@@ -678,6 +724,7 @@ ai-toolkit/
 ├── .github/workflows/ci.yaml         # runs `just ci`
 ├── plugins/pfb-sdld/
 │   ├── .claude-plugin/plugin.json
+│   ├── agents/verifier.md            # runs the acceptance check
 │   ├── scripts/pfb_run.py            # record and report of autonomous runs
 │   └── skills/
 │       ├── pfb-spike/                # SKILL.md + assets/spike-template.md
@@ -686,6 +733,7 @@ ai-toolkit/
 │       ├── pfb-implement/            # small changes without a spec
 │       ├── pfb-issue/                # issues pfb-implement can act on
 │       ├── pfb-review/               # PR review: /code-review high → issues
+│       ├── pfb-verify/               # acceptance check, by running the change
 │       ├── pfb-spec-review/
 │       ├── pfb-spec-update/
 │       └── pfb-learning/             # SKILL.md + assets/learning-template.md
