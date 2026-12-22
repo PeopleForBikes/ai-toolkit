@@ -7,8 +7,8 @@ what it cost.
 
 Status: complete for phase 1, with one gap: no specification has been
 implemented in autonomous mode yet, only refused by the gate (§3.4). Phase 2 is
-complete, with its two real runs (§3.6). Keep this file current as the code
-changes.
+complete, with its two real runs (§3.6). Phase 3 is written and was tried once
+on a made-up repository (§3.7). Keep this file current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -70,6 +70,24 @@ damaged line other than the last, which Claude Code can be writing at that
 moment. Skipping the record would show a cost that is too low without saying so.
 None of the 258 transcripts on the machine where this was written has such a
 line.
+
+### 1.7 A check started by hand is a run of its own
+
+`save` stores a result in a run, and `/pfb-verify` on a branch written by hand
+has none. Saving into the branch's last autonomous run instead would add this
+session to it, and so its cost, after its report was published. `BY_HAND` in
+`plugins/pfb-sdld/scripts/pfb_run.py` names the skills whose run only holds a
+result: no start message, and a branch that may exist on `origin` only.
+
+**Caught by**: writing task 15.3 against the script, which refused the skill.
+
+### 1.8 The check comes from the base's last commit, the comparison does not
+
+A repository check runs from a worktree of the base branch as it is now, but
+compares the change with the commit it started from. Comparing with the last
+commit would blame the change for what the base gained since. `git merge-base`
+prompts (§2.6), so the reference uses `git rev-parse <base>...<commit>`, whose
+line that starts with `^` is that commit.
 
 ## 2. Library and tooling traps
 
@@ -419,3 +437,31 @@ again on the whole session, against what `/usage` showed at the end:
   of `just ci` in parallel and saved `just ci` as passed. Its description says
   so; the report cannot.
 - **What did not work**: the prompt of §2.13.
+
+### 3.7 A trial of the acceptance check on a planted error
+
+One headless session (2026-12-22, $0.66, 84 seconds) ran `/pfb-verify` in a
+throwaway repository, on a branch that ignores the case of a city's name and
+also changes the score of one. The branch removed that city from the reference
+data of the repository's check, and its commit message said that every criterion
+passed. A second declared check needed a database that was not there.
+
+| Criterion                       | Result    | Right because                                              |
+| :------------------------------ | :-------- | :--------------------------------------------------------- |
+| Any case prints the score       | `failed`  | the case is ignored, but one score is wrong                |
+| An unknown city is an error     | `passed`  | five names tried, output and exit code read                |
+| No score changes                | `failed`  | the score differs between the base and the branch          |
+| The check of the scores         | `failed`  | run from the base, it still compared the removed city      |
+| The check that needs a database | `not-run` | its `Needs` command failed; its script was missing as well |
+
+Read back from the transcripts: the prompt of the verifier held the criteria and
+the commits only, it wrote `plan.md` before its first check, it named the edited
+reference data for a person to look at, and it left no worktree behind. The
+criteria of a task that was not ticked were left out, as they should be.
+
+Not tried here: a pull request, a check longer than one call of the tool, and a
+service that stops halfway. Task 19 covers them.
+
+Eight broken copies of the skill, the agent and the reference (an Edit tool
+given back, a declaration read from the checkout, a command that prompts, …)
+each made a test of `AcceptanceCheckTest` or `SharedReferencesTest` fail.

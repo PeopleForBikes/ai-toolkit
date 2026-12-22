@@ -306,11 +306,11 @@ the implementer and no agent is needed.
 
 ### 8. Acceptance check (`references/acceptance-check.md`, `agents/verifier.md`)
 
-The verifier has no Edit or Write tool. It gets the criteria, the base and the
-branch, but not the implementer's reasoning or tests. For each criterion it
-writes down how it will check it and what it expects, then runs the software and
-records what it saw. `pfb-verify` takes the criteria from the saved brief, else
-from the specification, else from the issue the pull request closes.
+The verifier has only Bash, Read, Grep and Glob. It gets the criteria, the base
+and the branch, but not the implementer's reasoning or tests. For each criterion
+it writes down how it will check it and what it expects, then runs the software
+and records what it saw. `pfb-verify` takes the criteria from the saved brief,
+else from the specification, else from the issue the pull request closes.
 
 A repository declares its checks in its `CLAUDE.md`, under a fixed heading that
 the verifier reads with `git show origin/<default>:CLAUDE.md`:
@@ -333,6 +333,21 @@ own verification (the spike did the same, §5.4). Before it runs one, it writes
 the files and columns it expects to differ, from the issue and the code. An
 unexpected difference is a failure; an expected one goes in the report as
 evidence.
+
+The `<base>` placeholder is the commit the change started from, so that what the
+base branch gained since does not show as a difference, while the check and its
+reference data are those of the base branch's last commit.
+
+The verifier writes the expected results to a file before it runs anything, and
+the coordinator compares them with those of the result: an instruction that
+nothing depends on is skipped (`findings.md` §2.8).
+
+Started by hand, `pfb-verify` has no run to save its result in. It creates one
+of its own, with `start --skill pfb-verify --limit none`: the script then
+announces nothing of an unattended run, and `branch` accepts a branch that only
+`origin` has, since a pull request can be checked without its local branch. The
+brief of this run is the criteria. The result is found like any other, by its
+branch and its commit.
 
 The section for brokenspoke-analyzer is written in that repository, in its own
 pull request.

@@ -222,24 +222,26 @@ commands, and records the results.
 
 ### Phase 3: Acceptance check
 
-- [ ] 15. Write the acceptance check
-  - [ ] 15.1 Create
+- [x] 15. Write the acceptance check
+  - [x] 15.1 Create
         `plugins/pfb-sdld/skills/pfb-verify/references/acceptance-check.md`
         (design §8): the expected result written first, the software run for
         each criterion, the evidence, and the repository checks read from the
         default branch and run from a detached worktree of the base.
     - _Requirements: 15.2, 15.3, 15.4, 16.1, 16.2, 16.3, 16.4, 16.5, 16.8_
-  - [ ] 15.2 Create `plugins/pfb-sdld/agents/verifier.md`, without Edit or
+  - [x] 15.2 Create `plugins/pfb-sdld/agents/verifier.md`, without Edit or
         Write. It receives the criteria, the base and the branch, not the
         implementer's reasoning or tests, and returns a `verify` result.
     - _Requirements: 15.1, 15.3, 15.5, 20.1_
-  - [ ] 15.3 Create `plugins/pfb-sdld/skills/pfb-verify/SKILL.md`, with
+  - [x] 15.3 Create `plugins/pfb-sdld/skills/pfb-verify/SKILL.md`, with
         `disable-model-invocation: true` and copies of `github-input.md`,
         `github-output.md` and `run-results.md`: find the criteria, start the
         verifier, compare the branch and the working tree before and after, save
-        the result, report it, and post it only if the user agrees.
+        the result, report it, and post it only if the user agrees. The run
+        script records a check started by hand as a run of its own, tested in
+        `scripts/test_pfb_run.py`.
     - _Requirements: 15.1, 15.5, 15.8, 16.8, 20.2, 20.3_
-  - [ ] 15.4 In `scripts/test_skill_references.py`, list the new copies (with
+  - [x] 15.4 In `scripts/test_skill_references.py`, list the new copies (with
         15.3), and check that the verifier has no Edit or Write and that the
         skill cannot be invoked by the model.
     - _Requirements: 1.8, 15.5_

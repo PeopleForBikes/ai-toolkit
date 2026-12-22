@@ -48,6 +48,10 @@ the repository's root. `<ref>` is the base with its remote, such as
 refused for a specification, which is its own brief. `save` refuses a step that
 is `done` in a run without a recorded branch.
 
+A check that a person starts by hand with `/pfb-verify` is a run of its own,
+with one result. It starts with `--limit none`, since the person is there, and
+its brief is the criteria. Its branch can be one that only `origin` has.
+
 | Exit code | Meaning                                                                      |
 | --------: | :--------------------------------------------------------------------------- |
 |         0 | Fine                                                                         |
@@ -124,6 +128,10 @@ A step that reached a hard stop has the outcome `stopped` and one more field:
 is then the current commit, even if files changed since, and `brief` and
 `quality` are `null` when the step stopped before it had them. A run that stops
 on a fourth decision lists the first three, and puts the fourth in `message`.
+
+In the result of a `verify` step, the `id` of a check the repository declares is
+`check: <name>`, and the other criteria keep the one they were given. The step
+is `done` when every criterion has a result, failed ones included.
 
 When `save` refuses the form, it names each wrong field: correct them and save
 again, once. If it still fails, the run has no result to go on from.

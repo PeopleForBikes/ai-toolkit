@@ -27,16 +27,23 @@ SHARED_REFERENCES = {
         "pfb-spec-implement",
         "pfb-spike",
         "pfb-spec-new",
+        "pfb-verify",
     ),
     "references/github-output.md": (
         "pfb-implement",
         "pfb-issue",
         "pfb-review",
         "pfb-spec-implement",
+        "pfb-verify",
     ),
     "references/readiness.md": ("pfb-implement", "pfb-issue"),
     "references/autonomous.md": ("pfb-implement", "pfb-spec-implement"),
-    "references/run-results.md": ("pfb-implement", "pfb-spec-implement"),
+    "references/run-results.md": (
+        "pfb-implement",
+        "pfb-spec-implement",
+        "pfb-verify",
+    ),
+    "references/acceptance-check.md": ("pfb-verify",),
 }
 
 
@@ -494,6 +501,64 @@ class AutonomousModeTest(unittest.TestCase):
         known = re.search(r"(?s)STOP_REASONS = \((.*?)\)", script)
         assert known is not None
         self.assertLessEqual(set(reasons), set(re.findall(r'"([a-z-]+)"', known[1])))
+
+
+def front_matter(path: Path) -> dict[str, str]:
+    """Return the fields of a skill's or an agent's front matter, each on one line."""
+    header = path.read_text(encoding="utf-8").split("---\n")[1]
+    fields = re.findall(r"(?ms)^([\w-]+):(.*?)(?=^[\w-]+:|\Z)", header)
+    return {name: prose(value) for name, value in fields}
+
+
+class AcceptanceCheckTest(unittest.TestCase):
+    """The check runs in an agent that cannot edit, and never prompts by a rule."""
+
+    skill = SKILLS / "pfb-verify" / "SKILL.md"
+    reference = (SKILLS / "pfb-verify/references/acceptance-check.md").read_text("utf-8")
+    agent = ROOT / "plugins/pfb-sdld/agents/verifier.md"
+
+    def test_only_a_person_starts_it(self) -> None:
+        self.assertEqual(front_matter(self.skill)["disable-model-invocation"], "true")
+
+    def test_the_verifier_cannot_edit(self) -> None:
+        """An exact list: without one, an agent has every tool, Edit included."""
+        self.assertEqual(front_matter(self.agent)["tools"], "Bash, Read, Grep, Glob")
+
+    def test_the_verifier_is_found_and_finds_its_references(self) -> None:
+        """Claude Code names a plugin's agent after the plugin and the agent."""
+        name = front_matter(self.agent)["name"]
+        self.assertIn(f"`pfb-sdld:{name}`", self.reference)
+        text = self.agent.read_text(encoding="utf-8")
+        paths = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", text)
+        self.assertEqual(len(paths), 2)
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertTrue((ROOT / "plugins/pfb-sdld" / path).is_file())
+
+    def test_the_skill_runs_the_script_it_approves(self) -> None:
+        script = 'python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py"'
+        self.assertEqual(front_matter(self.skill)["allowed-tools"], f"Bash({script} *)")
+        text = self.skill.read_text(encoding="utf-8")
+        self.assertIn(f'\n{script} <command> --data "${{CLAUDE_PLUGIN_DATA}}"\n', text)
+
+    def test_the_checks_are_those_of_the_base(self) -> None:
+        """A change must not be able to edit the check that judges it."""
+        reference = prose(self.reference)
+        self.assertIn("git show origin/<default>:CLAUDE.md", reference)
+        self.assertIn("git worktree add --detach <folder>/base <base>", reference)
+        self.assertIn("**from the worktree of the base**", reference)
+
+    def test_no_command_prompts(self) -> None:
+        """An ask rule would stop the check of an unattended run."""
+        permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]
+        commands = shell_commands(self.reference)
+        self.assertGreater(len(commands), 6)
+        for command in commands:
+            with self.subTest(command=command):
+                filled = fill(command.replace("<folder>/", "/tmp/check/"))
+                filled = filled.replace("<name>", "base")
+                self.assertNotRegex(filled, r"<[a-z ]+>", "unknown placeholder")
+                self.assertIn(decide(permissions, filled), ("allow", "unlisted"))
 
 
 def load_tests(
