@@ -56,7 +56,10 @@ EXIT_DECISIONS = 4
 EXIT_RESULT = 5
 EXIT_SENSITIVE = 6
 
-SKILLS = ("pfb-implement", "pfb-spec-implement")
+SKILLS = ("pfb-implement", "pfb-spec-implement", "pfb-verify")
+# The skills a person starts for one step, and stays with: they publish nothing by
+# themselves, and their run only holds the result for the steps that read it.
+BY_HAND = ("pfb-verify",)
 STEPS = ("implement", "review", "fix", "verify")
 # The rows of the run report. The calls made after the last result have their own.
 STEP_NAMES = {
@@ -210,6 +213,8 @@ START_MESSAGE = """
 - If this session does not skip permission prompts, a command that the settings
   do not allow makes the run wait. `just nono-claude-danger`, from the ai-toolkit
   repository, starts a session that does not wait."""
+BY_HAND_MESSAGE = """
+{run} holds the result of {skill}, on {source}, based on {base} at {commit:.7}."""
 LIMIT_MESSAGE = """\
 The run stops once it has cost more than {limit}, start gate included. This is an
   estimate at API prices, compared after each step and after each task of a
@@ -1452,10 +1457,16 @@ def start(store: Store, options: argparse.Namespace) -> int:
             )
     store.create_run(record)
     name = f"#{source['ref']}" if source["kind"] == "issue" else source["ref"]
+    message = BY_HAND_MESSAGE if options.skill in BY_HAND else START_MESSAGE
     print(run)
     print(
-        START_MESSAGE.format(
-            run=run, source=name, base=options.base, commit=base, limit=limit
+        message.format(
+            run=run,
+            skill=options.skill,
+            source=name,
+            base=options.base,
+            commit=base,
+            limit=limit,
         )
     )
     return EXIT_OK
@@ -1464,7 +1475,14 @@ def start(store: Store, options: argparse.Namespace) -> int:
 def branch(store: Store, options: argparse.Namespace) -> int:
     """Record the branch of a run, with the brief of an issue, and print the brief."""
     record = store.read_run(options.run)
-    resolve_commit(f"refs/heads/{options.branch}")
+    try:
+        resolve_commit(f"refs/heads/{options.branch}")
+    except RunError:
+        # A check can be made on a pull request whose branch is only on origin. A
+        # run that writes code has its branch here.
+        if record["skill"] not in BY_HAND:
+            raise
+        resolve_commit(f"refs/remotes/origin/{options.branch}")
     brief = None
     if record["source"]["kind"] == "issue":
         if options.brief is None:

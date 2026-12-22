@@ -309,6 +309,19 @@ class StartTest(RunScriptTestCase):
                 self.assertIn("once it has cost more than $10,", message)
                 self.assertIn("can pass the limit by the cost of the work", message)
 
+    def test_a_check_started_by_hand(self) -> None:
+        """A person is there: nothing of an unattended run is announced."""
+        done = self.run_script(
+            *("start", "--skill", "pfb-verify", "--source", "12"),
+            *("--base", "main", "--limit", "none"),
+        )
+        self.assert_exit(done, 0)
+        run = done.stdout.splitlines()[0]
+        self.assertIn(f"{run} holds the result of pfb-verify, on #12", done.stdout)
+        self.assertNotIn("Nothing more is asked", done.stdout)
+        self.assertNotIn("limit", done.stdout)
+        self.assertIsNone(self.read_run(run)["limit_usd"])
+
     def test_only_the_owner_can_read_it(self) -> None:
         """A result can hold a suspected vulnerability."""
         folder = self.run_folder(self.start())
@@ -653,6 +666,20 @@ class BranchTest(RunScriptTestCase):
         self.assert_exit(done, 0)
         self.assertEqual(done.stdout, "")
         self.assertEqual(self.read_run(run)["branch"], "main")
+
+    def test_a_branch_that_is_only_on_origin(self) -> None:
+        """A pull request can be checked without its branch, but not written."""
+        self.git("update-ref", "refs/remotes/origin/feature", "HEAD")
+        writing = self.start()
+        self.assert_exit(self.record_branch(writing, "feature"), 2)
+        done = self.run_script(
+            *("start", "--skill", "pfb-verify", "--source", "12"),
+            *("--base", "main", "--limit", "none"),
+        )
+        checking = done.stdout.splitlines()[0]
+        self.assert_exit(self.record_branch(checking, "feature"), 0)
+        self.assertEqual(self.read_run(checking)["branch"], "feature")
+        self.assert_exit(self.record_branch(checking, "missing"), 2)
 
     def test_unknown_branch(self) -> None:
         run = self.start()

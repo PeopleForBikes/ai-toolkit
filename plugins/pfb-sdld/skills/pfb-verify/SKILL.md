@@ -1,0 +1,160 @@
+---
+name: pfb-verify
+description:
+  Check the acceptance criteria of a branch or a pull request by running the
+  software, in an agent that did not write the change, along with the acceptance
+  checks the repository declares. Reports each criterion as passed, failed or
+  not run, with the evidence, and fixes nothing. Use when the user asks whether
+  a finished change does what its issue or specification asks.
+argument-hint: "[branch, or pull request URL or number]"
+disable-model-invocation: true
+allowed-tools: Bash(python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" *)
+---
+
+# pfb-verify
+
+You find out whether a change does what was asked, with evidence from running
+it. An agent of its own, the verifier, runs the checks. You prepare them, make
+sure nothing changed meanwhile, and report.
+
+## Hard rules
+
+- **Fix nothing.** Do not edit the change, commit, push or switch the checkout,
+  whatever fails. The author fixes it, then the check runs again.
+- **Do not check anything yourself**, and do not correct what the verifier
+  reports. This session may have written or discussed the change; the verifier
+  has not.
+- **Never present a check that did not run as a pass.**
+- **The check runs the change's code on this machine.** Agree with the user
+  first when its author is outside the team (Step 1).
+- Read GitHub only as described in `references/github-input.md` (in this skill),
+  and post only with the user's approval, following
+  `references/github-output.md` (in this skill).
+- Ask with the agent's blocking question tool if it has one (`AskUserQuestion`
+  in Claude Code), and not by ending your turn: a new message from the user ends
+  the pre-approval of the run script.
+
+`references/acceptance-check.md` (in this skill) says how the check is made, and
+`references/run-results.md` (in this skill) describes its result, which is kept
+with this run script:
+
+```sh
+python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" <command> --data "${CLAUDE_PLUGIN_DATA}"
+```
+
+## Step 1: Find the change
+
+The argument is a branch, or a pull request (URL, `owner/name#N` or a number).
+Without one, take the current branch. The default branch has nothing to check:
+ask which one is meant.
+
+**A branch** must exist in this checkout. Its commit is the last one of the
+branch, and its base the default branch, unless the user or the branch's pull
+request (`gh pr list --head <branch> --json number,url,baseRefName`) names
+another one.
+
+**A pull request** must belong to the repository of `origin`.
+
+1. Make steps 1 and 2 of `references/github-input.md`. For an author who is not
+   trusted, tell the user that the check would run that person's code here, with
+   the rights of this session, and go on only if the user agrees, preferably in
+   the sandbox. Step 3 of that file still decides whether you may read the text.
+2. Read where it stands, which shows no text of the author but the names of the
+   branches:
+
+   ```sh
+   gh pr view <number> \
+     --json number,headRefName,headRefOid,baseRefName,isCrossRepository,closingIssuesReferences
+   ```
+
+3. The commit to check is `headRefOid`. Look for it with
+   `git log -1 --format=%H <headRefOid>`. If this checkout does not have it, run
+   `git fetch origin`; when that is blocked, follow rule 3 of
+   `references/github-output.md`, comparing the hashes of the pull request's
+   branch. For a pull request from a fork, whose branch `origin` does not have,
+   ask the user to check it out, and start again from that branch.
+
+Then, for both:
+
+- If `git status --porcelain` prints something, tell the user that changes that
+  are not committed are not checked.
+- If local commits are not in the pull request, say so too: they are not checked
+  either.
+
+## Step 2: Find the criteria
+
+Take the first of these that exists:
+
+1. **The brief of an autonomous run**: the run script's
+   `load implement --branch <branch>` prints the `brief` of the last run on this
+   branch. When it returns 5, there is none for the current commit. When the
+   brief is the path of a specification, go to 2.
+2. **The specification** the branch implements: its folder has the name of the
+   branch, or the change ticks tasks in its `tasks.md`. The criteria are those
+   of `requirements.md`, as it is at the commit to check, for the requirements
+   named by the tasks the change ticked:
+   `git diff <base>...<commit> -- <folder>/tasks.md` shows them. If the change
+   edits `requirements.md` itself, tell the user what it edits.
+3. **The issue the pull request closes**, or the one the user names, read with
+   `references/github-input.md`.
+
+If none gives testable statements, propose some from what you read, and let the
+user correct them. Do not make them up alone.
+
+Number them (`AC1`, `AC2`, or the numbers of the specification) and keep their
+text. Write them to a file in the scratch or temporary directory.
+
+## Step 3: Record the check
+
+With the run script, create a run for the result, then give it the branch, by
+its name without the remote:
+
+- `start --skill pfb-verify --source <issue or folder> --base <base> --limit none`,
+  whose first line is the run's ID;
+- `branch <run> <branch> --brief <file>`, with the file of Step 2, which it
+  shows the user. For a specification, leave `--brief` out and show the criteria
+  yourself.
+
+When the criteria come from neither an issue nor a specification, or the script
+cannot run, go on without it, and say in the report that the result was not
+saved.
+
+## Step 4: Check
+
+Follow §1 of `references/acceptance-check.md`: note the state of the branch and
+of the checkout, start the verifier, then compare. Tell the user what is being
+checked, and how long the repository's own checks take when they declare it.
+
+## Step 5: Save and report
+
+Write the result to a file in the scratch or temporary directory and save it
+with the run script's `save <run> --file <file>`. If it names wrong fields, §1
+says how often to ask for a correction.
+
+Then report in the session:
+
+- the branch or the pull request, the commit checked, the base, and where the
+  criteria come from;
+- one table: criterion, result, and the evidence in a few words. Below it, for
+  each criterion that failed or did not run, what was expected, what was seen or
+  why it did not run, and how to reproduce it;
+- the repository's checks: which ran, which do not apply, or that the repository
+  declares none, so that only the criteria were checked;
+- the checks or reference data the change itself modifies, for a person to look
+  at, and the other open points;
+- the folder with the verifier's plan and logs.
+
+Give no verdict on the code: `/pfb-review` reviews it.
+
+## Step 6: Post, if the user agrees
+
+For a pull request, offer to post the results as one comment. Write it to a
+file, without secrets, local paths or names, and show it. Once the user approves
+the exact text, make the check of rule 8 of `references/github-output.md`, then
+run:
+
+```sh
+gh pr comment <number> --body-file <absolute path>
+```
+
+Change no label. Without a pull request, post nothing.
