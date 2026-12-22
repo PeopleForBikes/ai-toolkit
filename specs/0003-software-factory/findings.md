@@ -7,8 +7,8 @@ what it cost.
 
 Status: complete for phase 1, with one gap: no specification has been
 implemented in autonomous mode yet, only refused by the gate (§3.4). Phase 2 is
-complete, with its two real runs (§3.6). Phase 3 is written and was tried once
-on a made-up repository (§3.7). Keep this file current as the code changes.
+complete, with its two real runs (§3.6). Phase 3 is complete, with its three
+real runs (§3.8). Keep this file current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -341,6 +341,15 @@ scratch directory, although under `~/.claude` too, worked in another run. The
 coordinator started a new verifier with a folder under `/private/tmp`; the
 reference now says where the folder goes.
 
+### 2.18 A database that answers can be in use
+
+`bna-bench` resets the database before each analysis, and the "Needs" command of
+its declaration only asks whether the database answers. A run of §3.8 was
+started while a member's own bench was using it, and stopped before it reached
+the database, because the member noticed. The runs after that one first looked
+in `pg_stat_activity` for other connections, several times, since a bench has
+none between two steps. The declaration does not do so yet.
+
 ## 3. Method — what actually worked
 
 ### 3.1 Run the commands of the instructions through the permission matcher
@@ -502,10 +511,11 @@ In scratch copies of PeopleForBikes/brokenspoke-analyzer (2026-12-22), whose
 default branch already held the declaration of `bna-bench` (task 16). Headless
 sessions, a database started by a member, nothing written on GitHub:
 
-| Started on                                       | Ended                                                                                                                  | Time    |  Cost |
-| :----------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- | :------ | ----: |
-| A branch with a planted error, one city declared | Two criteria `passed`, "no exported result changes" and `bna-bench` `failed`, with the files, the columns and the rows | 4.5 min | $0.83 |
-| The branch of #1382, for issue #314, 11 cities   | Both criteria `failed` on one command, `bna-bench` `passed` with 11 cities `SAME`                                      | 33 min  | $2.50 |
+| Started on                                                                   | Ended                                                                                                                  | Time    |  Cost |
+| :--------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- | :------ | ----: |
+| A branch with a planted error, one city declared                             | Two criteria `passed`, "no exported result changes" and `bna-bench` `failed`, with the files, the columns and the rows | 4.5 min | $0.83 |
+| The branch of #1382, for issue #314, 11 cities                               | Both criteria `failed` on one command, `bna-bench` `passed` with 11 cities `SAME`                                      | 33 min  | $2.50 |
+| The planted error again, 6 XS cities, the database stopped after two minutes | Two criteria `passed`, "no exported result changes" and `bna-bench` `not-run`, reported as incomplete                  | 9 min   | $0.87 |
 
 - **The planted error** was a condition removed from the parks query, in a
   commit that adds a flag and says "results unchanged". The overall score of the
@@ -525,3 +535,12 @@ sessions, a database started by a member, nothing written on GitHub:
 - **A first try on #1382** could not read the issue, which the test had blocked
   by mistake. It stopped, and asked for the criteria rather than take them from
   the diff ($0.37).
+- **The stopped database** ended the analysis of the change in the first city,
+  after that of the base; the five other cities could not connect. `bna-bench`
+  exited with 2. The verifier called neither the check nor the criterion failed,
+  said how to run them again, and still named the line of the planted error, as
+  read in the code and not seen in a run.
+- **Its result lacked `learnings`**, which the script requires, so the
+  coordinator added it, empty, and said so. The reference now names the field.
+- **Not tried**: a check started on the number of a real pull request, with its
+  comment, since the copies have a local folder as `origin`.
