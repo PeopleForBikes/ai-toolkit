@@ -21,6 +21,7 @@ and this project adheres to
 
 ### Fixed
 
+- The cost of a run counts the searches of Claude Code's WebSearch tool.
 - `pfb-review` posts its summary comment without `--repo`, which prompted.
 - `pfb-issue` posts a restatement without `--repo`, which prompted.
 

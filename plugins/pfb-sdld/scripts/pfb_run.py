@@ -39,7 +39,7 @@ import re
 import secrets
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, NamedTuple, Optional, Sequence
@@ -775,7 +775,8 @@ class Call:
     # False when something else than the tokens, the model and the speed changes
     # its price: the service tier or the region.
     standard: bool
-    # The web searches the API made and billed, on top of the tokens.
+    # The web searches billed on top of the tokens: those the API made in the call,
+    # and those of Claude Code's WebSearch tool when the call used it.
     searches: int
     # Whether one of the sessions' agents made the call, not a session itself.
     agent: bool
@@ -957,6 +958,36 @@ def read_call(
     )
 
 
+def blocks(record: dict[str, Any], kind: str) -> list[dict[str, Any]]:
+    """Return the blocks of a kind, such as ``tool_use``, in a record's message."""
+    content = get(record.get("message"), "content")
+    if not isinstance(content, list):
+        return []
+    return [block for block in content if get(block, "type") == kind]
+
+
+def tool_searches(result: Any, alone: bool) -> int:
+    """
+    Return the web searches that a result of Claude Code's WebSearch tool made.
+
+    ``alone`` tells whether the result is the only one of its record, which holds
+    the details of one result only.
+    """
+    unknown = Unmeasured("a web search tool records its searches in a form not known")
+    if not alone:
+        raise unknown
+    # A failed search has a text as its result, and made no search. A result with
+    # no details at all, as most of an agent's tools have, says nothing of them.
+    if isinstance(result, str):
+        return 0
+    if not isinstance(result, dict):
+        raise unknown
+    searches = result.get("searchCount")
+    if type(searches) is not int:
+        raise unknown
+    return searches
+
+
 def measure(run: dict[str, Any]) -> Measurement:
     """
     Read what a run used from the transcripts of its sessions and their agents.
@@ -976,6 +1007,11 @@ def measure(run: dict[str, Any]) -> Measurement:
     own, _ = sessions[0]
     began = find_command(own, run["skill"], moment(run["started_at"]))
     calls: dict[str, Call] = {}
+    # Claude Code's WebSearch tool searches in an API call of its own, which the
+    # transcripts leave out. Its searches are in the tool's result, and count with
+    # the call that used the tool: the call of each use, and each use's result.
+    searched_by: dict[str, str] = {}
+    results: dict[str, tuple[Any, bool]] = {}
     messages = set()
     for own, agents in sessions:
         for record in own:
@@ -985,6 +1021,12 @@ def measure(run: dict[str, Any]) -> Measurement:
         sources = [(False, record) for record in own]
         sources += [(True, record) for record in agents]
         for agent, record in sources:
+            if record.get("type") == "user":
+                answers = blocks(record, "tool_result")
+                for block in answers:
+                    use = block.get("tool_use_id")
+                    if isinstance(use, str):
+                        results[use] = (record.get("toolUseResult"), len(answers) == 1)
             if record.get("type") != "assistant":
                 continue
             at = moment(record.get("timestamp"))
@@ -999,6 +1041,15 @@ def measure(run: dict[str, Any]) -> Measurement:
             if not isinstance(identifier, str):
                 raise Unmeasured("an API call has no ID")
             calls[identifier] = found
+            for block in blocks(record, "tool_use"):
+                if block.get("name") == "WebSearch" and isinstance(block.get("id"), str):
+                    searched_by[block["id"]] = identifier
+    for use, identifier in searched_by.items():
+        # A search without a result was cut short, and is not known to be billed.
+        if use in results:
+            call = calls[identifier]
+            searches = call.searches + tool_searches(*results[use])
+            calls[identifier] = replace(call, searches=searches)
     if not calls:
         raise Unmeasured("the transcript holds no API call of the run")
     ordered = sorted(calls.values(), key=lambda found: found.at)
