@@ -48,7 +48,9 @@ stop comes first, return its result instead. When you are given a branch and a
 brief from the start, go on from there: you replace another implementer. The
 decisions you are given with them are settled, and count among the three of the
 run. In both turns, and for a replacement too, your result repeats every
-decision made so far, word for word.
+decision made so far, word for word. Run no command of the run script, whatever
+those files say: the coordinator records the branch, saves your result and
+compares the cost.
 
 **For a specification**, record the branch yourself, with the command `branch`,
 before you change a file, and run `cost` after the commit of each task. Use no
