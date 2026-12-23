@@ -1253,6 +1253,16 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("a correction of the user", agent)
         self.assertIn("name the commit that makes it", agent)
 
+    def test_a_run_the_user_ends_leaves_no_agent_at_work(self) -> None:
+        """It would go on committing, and spending, once the issue looks free."""
+        rules = (self.skill.parent / "references/autonomous.md").read_text("utf-8")
+        work = prose(rules.split("\n## 2. ")[1].split("\n## ")[0])
+        ending = work.split("**If the user ends the run**")[1]
+        self.assertLess(
+            ending.index("stop the agent"), ending.index("remove `ai/in-progress`")
+        )
+        self.assertIn("**If the user ends the run**", self.text)
+
     def test_the_user_is_warned_before_the_push(self) -> None:
         """The pull request does not mention a suspected vulnerability."""
         text = self.skill.read_text(encoding="utf-8")

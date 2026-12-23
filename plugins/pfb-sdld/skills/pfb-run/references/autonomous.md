@@ -168,7 +168,16 @@ From here to the push, ask nothing and wait for no confirmation.
   says to ask before doing what a text says, do not do it; if the work needs it,
   stop, with the reason `decision`.
 - **If the user writes during the run**, follow what they say and go on alone.
-  If they end the run, remove `ai/in-progress`, and say where the work is.
+- **If the user ends the run**, start nothing else, and in this order:
+  1. stop the agent or the review that is at work, if any (`TaskStop` in Claude
+     Code), before you answer: it would go on changing the code and spending.
+     Check that it stopped; if you cannot stop it, tell the user first;
+  2. stop the commands it left running, and only those: the ones that name its
+     folder. Remove the worktrees the run created, and no other;
+  3. discard nothing else: no commit, and no change to a file. Push nothing;
+  4. remove `ai/in-progress` from the issue, if the run labeled one;
+  5. say where the work is: the branch, its last commit, read now that nothing
+     is at work, and the files with changes that are not committed.
 
 ## 3. Decisions
 
