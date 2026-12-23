@@ -597,3 +597,6 @@ more gaps. Fixed on the branch:
 - The pull request of a branch was found by its name alone, which the branch of
   a fork can have too: it could give the base, the issue and the place to post.
   The check now asks whether the branch comes from that fork.
+- A branch whose pull request was squashed into the base was still checked,
+  since only open pull requests were listed. The merged ones are now looked at
+  too.

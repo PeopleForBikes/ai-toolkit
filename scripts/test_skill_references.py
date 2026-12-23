@@ -699,6 +699,13 @@ class AcceptanceCheckTest(unittest.TestCase):
         self.assertIn("ask the user whether the branch was checked out from it", branch)
         self.assertIn("When none remains, the branch can still be an outsider's", branch)
 
+    def test_a_squashed_branch_is_not_compared_with_itself(self) -> None:
+        """`gh pr list` shows only open pull requests, unless told otherwise."""
+        branch = self.step_one().split("**A branch**")[1].split("**A pull request**")[0]
+        self.assertRegex(branch, r"`gh pr list [^`]*--state all [^`]*state,[^`]*headRefOid")
+        self.assertIn("`git log --oneline <headRefOid>..<commit>`", branch)
+        self.assertIn("the base already has the change", branch)
+
     def test_no_command_prompts(self) -> None:
         """An ask rule would stop the check of an unattended run."""
         permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]

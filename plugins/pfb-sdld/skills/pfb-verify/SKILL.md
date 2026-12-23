@@ -61,14 +61,20 @@ or from this checkout, only when it holds nothing but letters, digits, `.`, `_`,
 **A branch** must exist in this checkout. Its commit is the last one of the
 branch, and its base the default branch, unless the user or the branch's pull
 request
-(`gh pr list --repo <repo> --head <branch> --json number,url,baseRefName,isCrossRepository`)
+(`gh pr list --repo <repo> --head <branch> --state all --limit 100 --json number,url,state,baseRefName,headRefOid,isCrossRepository`)
 names another one. That list goes by the name alone, which the branch of a fork
 can have too. For a pull request from a fork (`isCrossRepository`), ask the user
 whether the branch was checked out from it: if it was, go on as for that pull
-request; if not, leave it out, with its base and its issues. When several others
-remain, ask which one is meant. When the branch has a pull request, check its
-author as in step 1 below: a branch checked out here can hold the code of
-someone outside the team. When GitHub cannot be read, tell the user that the
+request; if not, leave it out, with its base and its issues. Of the others, take
+the open one, and ask which one is meant when there are several. Without an open
+one, look at those that are `MERGED`, with
+`git log --oneline <headRefOid>..<commit>`: when it prints nothing, the pull
+request is that of the branch, and the base already has the change (see below);
+when it prints commits, the branch has work done since, so tell the user and
+leave the pull request out; when it fails, ask the user whether the branch was
+merged. Leave out those that are `CLOSED`. When the branch has a pull request,
+check its author as in step 1 below: a branch checked out here can hold the code
+of someone outside the team. When GitHub cannot be read, tell the user that the
 author was not checked, and ask for both agreements of that step, to run the
 code and to read it.
 
@@ -128,11 +134,12 @@ Then, for both:
   branches. If one still cannot be confirmed, go on only if the user agrees, and
   say in the report that the checks may be out of date.
 - **Stop when the base already has the change**: when
-  `git log --oneline <base>..<commit>` prints nothing, or the author check says
-  that the pull request is `merged` (after a squash, its commits are not in the
-  base). The check would compare the change with itself, and find that no
-  repository check applies. Tell the user, and go on only with another base they
-  name, such as the last commit of the base branch before the merge.
+  `git log --oneline <base>..<commit>` prints nothing, or the pull request is
+  `merged`, as the author check or the list of the branch's pull requests says
+  (after a squash, its commits are not in the base). The check would compare the
+  change with itself, and find that no repository check applies. Tell the user,
+  and go on only with another base they name, such as the last commit of the
+  base branch before the merge.
 - If `git status --porcelain` prints something, tell the user that changes that
   are not committed are not checked.
 - If local commits are not in the pull request, say so too: they are not checked
