@@ -332,7 +332,7 @@ commands, and records the results.
     filed without approval, and vulnerabilities kept off GitHub. `CHANGELOG.md`.
   - _Requirements: 11.6, 17.10, 18.5_
 
-- [ ] 25. Checkpoint - Phase 4
+- [x] 25. Checkpoint - Phase 4
   - Run `just fmt-md`, then `just ci`.
 
 - [ ] 26. Run phase 4 for real **(with a person)**
