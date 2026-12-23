@@ -17,6 +17,8 @@ and this project adheres to
 - Autonomous runs end with a report of their duration, tokens and cost.
 - `pfb-verify` checks a change's acceptance criteria, and the checks its
   repository declares, by running the software.
+- `pfb-review-local-fix` reviews a local branch and fixes what it finds, in up
+  to three rounds, without publishing.
 - The cost of a run includes fast mode, web searches and the models released
   since.
 - Skills apply the `ai/*` and `review/agent` labels.
