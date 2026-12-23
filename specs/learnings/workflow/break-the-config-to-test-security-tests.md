@@ -1,7 +1,7 @@
 ---
 title: Check a security invariant test against the old config and broken copies
 date: 2026-11-18
-updated: 2026-11-18
+updated: 2026-12-23
 category: workflow
 status: active
 tags: [testing, security, invariants, mutation, nono]
@@ -9,6 +9,7 @@ modules: [scripts/test_nono_profiles.py, nono/profiles/pfb-claude.json]
 spec: specs/0000-nono-profile-review
 related:
   - specs/0000-nono-profile-review/findings.md
+  - specs/learnings/workflow/try-an-autonomous-skill-in-a-scratch-clone.md
 superseded_by:
 ---
 
