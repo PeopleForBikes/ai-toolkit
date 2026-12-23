@@ -531,6 +531,18 @@ class AutonomousModeTest(unittest.TestCase):
         self.assertIn("gh pr create --draft ", creating[0])
         self.assertIn("--label ai/authored", creating[0])
 
+    def test_the_label_rule_agrees_with_the_publication(self) -> None:
+        """A run reads both: a label only one of them names can be left out."""
+        output = (SKILLS / "pfb-implement/references/github-output.md").read_text(
+            encoding="utf-8"
+        )
+        rows = re.findall(r"(?m)^ *\| Autonomous pull request .*$", output)
+        self.assertEqual(len(rows), 1)
+        rule = set(re.findall(r"`([a-z]+/[a-z-]+)`", rows[0].split("|")[3]))
+        creation = self.section(5).split("**Create the draft**")[1]
+        creation = creation.split("**Free the issue:**")[0]
+        self.assertEqual(rule, set(re.findall(r"--label ([a-z]+/[a-z-]+)", creation)))
+
     def section(self, number: int) -> str:
         """Return a numbered section of the reference."""
         return prose(self.reference.split(f"\n## {number}. ")[1].split("\n## ")[0])
