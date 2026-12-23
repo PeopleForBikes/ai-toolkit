@@ -148,8 +148,10 @@ A repository can declare checks of its results, under the heading
    not use the copy in the checkout or in your context, which the change may
    have edited. No such heading means no repository check: say so in your
    report, and check the criteria alone.
-2. List what the change touches with `git diff --name-only <base>...<commit>`,
-   and keep the checks whose **Applies to** matches a file of the list.
+2. List what the change touches with
+   `git diff --name-only --no-renames <base>...<commit>`, and keep the checks
+   whose **Applies to** matches a file of the list. Without `--no-renames`, a
+   file moved out of the paths of a check shows only its new path.
 3. If the change modifies a check, the code its command runs, its reference data
    or its declaration, name the files in `open`: a person must look at them.
 4. Add the check to `plan.md`: exactly which files, columns or values will
