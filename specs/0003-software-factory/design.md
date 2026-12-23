@@ -351,8 +351,9 @@ branch and its commit, which `--commit` names when the branch is not checked
 out.
 
 One exception to requirement 20.1: when the user gives the criteria directly,
-with neither an issue nor a specification, a run has no source to record. The
-result is then only shown, and the report says that it was not saved.
+with neither an issue nor a specification, a run has no source to record. Nor
+has it one for an issue of another repository, since the script records a number
+alone. The result is then only shown, and the report says that it was not saved.
 
 The section for brokenspoke-analyzer is written in that repository, in its own
 pull request.
