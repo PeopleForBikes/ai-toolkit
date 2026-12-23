@@ -104,7 +104,8 @@ condition that failed and how to meet it, and give the same command without
    `git worktree remove --force <worktree>` once done. When a command fails,
    this check fails: name the repository check, and what it needs. A repository
    that declares none passes.
-8. **Run script.** Create the run with its `start` command, and keep the ID on
+8. **Run script**, only when nothing failed before, so that a refused run leaves
+   nothing behind. Create the run with its `start` command, and keep the ID on
    the first line it prints. Pass the `--limit` of the user's command; without
    one, the script applies its default, $10. The check fails if the script is
    missing or returns anything but 0. When the cost cannot be measured, say that

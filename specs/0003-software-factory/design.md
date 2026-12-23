@@ -135,8 +135,8 @@ it refuses (1.4):
    script's pre-approval (`findings.md` §2.1).
 7. **Repository checks** (`pfb-run` only, phase 5): each declared `Needs`
    command succeeds.
-8. **Run script**: `pfb_run.py start` succeeds, which from phase 2 also proves
-   that the cost can be measured.
+8. **Run script**: when nothing failed before, `pfb_run.py start` succeeds,
+   which from phase 2 also proves that the cost can be measured.
 
 `pfb-review-local-fix` runs only checks 2, 5 and 8, on the branch it is given,
 and two of its own, since it runs and changes that branch's code with nobody
