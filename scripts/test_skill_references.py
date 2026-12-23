@@ -1215,6 +1215,13 @@ class OrchestratorTest(unittest.TestCase):
             publication,
         )
 
+    def test_the_user_is_warned_before_the_push(self) -> None:
+        """The pull request does not mention a suspected vulnerability."""
+        text = self.skill.read_text(encoding="utf-8")
+        publication = prose(text.split("## Step 5:")[1].split("\n## ")[0])
+        self.assertIn("**Before the push**", publication)
+        self.assertIn("the branch should not be pushed yet", publication)
+
     def test_a_specification_has_every_criterion_checked(self) -> None:
         """One that no task names would be neither checked nor reported."""
         check = self.text.split("## Step 4:")[1].split("## Step 5:")[0]
