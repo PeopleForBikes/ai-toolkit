@@ -404,7 +404,9 @@ decisions and on the cost.
   person read the code.
 - **It publishes more text without approval**: the evidence of the acceptance
   check in the pull request or in the stop comment, and the issues below. The
-  agents are told to leave out secrets and local paths.
+  agents are told to leave out secrets and local paths, and the verifier to flag
+  each criterion whose evidence shows a suspected vulnerability: that one is
+  only counted in the totals. It can miss one, as a reviewer can.
 
 **Issues filed without approval.** A run that both reviews and publishes files
 one issue for each older problem its reviews found, labeled `ai/authored`, never

@@ -222,6 +222,9 @@ Then report in the session:
   declares none, so that only the criteria were checked;
 - the checks or reference data the change itself modifies, for a person to look
   at, and the other open points;
+- suspected vulnerabilities, apart: each criterion whose `vulnerability` is
+  `true` and each open point that starts with `Suspected vulnerability:`, to be
+  reported privately, as the project's `SECURITY.md` says;
 - the folder with the verifier's plan and logs.
 
 Give no verdict on the code: `/pfb-review` reviews it.
@@ -238,8 +241,9 @@ If it is not the commit checked, do not offer to post: the results would be read
 as those of a change that was not checked. Say what differs, and that the check
 can be posted once it was made on the commit the pull request has. Otherwise,
 offer to post the results as one comment. Write it to a file, without secrets,
-local paths or names, and show it. Once the user approves the exact text, make
-the check of rule 8 of `references/github-output.md`, then run:
+local paths, names or anything of a suspected vulnerability, and show it. Tell
+the user in the session what was left out. Once the user approves the exact
+text, make the check of rule 8 of `references/github-output.md`, then run:
 
 ```sh
 gh pr comment <number> --body-file <absolute path>

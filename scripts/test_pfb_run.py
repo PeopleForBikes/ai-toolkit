@@ -788,6 +788,7 @@ def a_criterion(**changes: Any) -> dict[str, Any]:
         "method": "Run the command with AUSTIN.",
         "expected": "The same output as with austin.",
         "observed": "The same output.",
+        "vulnerability": False,
         "result": "passed",
         **changes,
     }
@@ -936,6 +937,9 @@ class ResultFormTest(unittest.TestCase):
             "findings[0].status": a_result(findings=[a_finding(status="closed")]),
             "criteria[0].result": a_result(criteria=[a_criterion(result="ok")]),
             "criteria[0].observed": a_result(criteria=[a_criterion(observed="")]),
+            "criteria[0].vulnerability": a_result(
+                criteria=[a_criterion(vulnerability="no")]
+            ),
         }
         for field, result in wrong.items():
             with self.subTest(field=field):

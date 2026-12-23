@@ -539,8 +539,9 @@ when there is no limit, as in phase 1.
 - A **finding** has `title`, `class` (`branch`, `older`, `dependency`, `none` or
   `unclear`), `where`, `scenario`, `expected`, `vulnerability`, and `status`
   (`open`, `fixed`, `disputed` with its `reason`).
-- A **criterion** has `id`, `text`, `method`, `expected`, `observed`, and
-  `result` (`passed`, `failed` or `not-run` with its `reason`).
+- A **criterion** has `id`, `text`, `method`, `expected`, `observed`,
+  `vulnerability`, and `result` (`passed`, `failed` or `not-run` with its
+  `reason`). `vulnerability` keeps its evidence off GitHub, as for a finding.
 
 A decision appears in the pull request in the form of `background.md` §7.4. The
 run report looks like this:

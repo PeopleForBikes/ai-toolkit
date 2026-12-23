@@ -134,19 +134,21 @@ does a pull request get `review/agent`.
 - each finding of the class `dependency`, with the package and its version.
   Report nothing to its project.
 
-**A suspected vulnerability** (`vulnerability` is `true`), whatever its class,
-is told to the user in the session only, to be reported privately as the
-project's `SECURITY.md` says. Nothing of it goes on GitHub, not even that
-something was left out. The commit that fixes one says what the code does now,
-and nothing of the vulnerability.
+**A suspected vulnerability** (a finding or a criterion whose `vulnerability` is
+`true`, or an entry of `open` that starts with `Suspected vulnerability:`),
+whatever its class or its result, is told to the user in the session only, to be
+reported privately as the project's `SECURITY.md` says. Nothing of it goes on
+GitHub, not even that something was left out: the totals count it like the
+others, and no more is said. The commit that fixes one says what the code does
+now, and nothing of the vulnerability.
 
 ## 5. After a failed acceptance check
 
 A run that also checks the acceptance criteria brings each criterion that failed
 back here. Make one finding of it, of the class `branch`, with the criterion as
-its title, its method as `where`, what was observed as `scenario`, and what was
-expected. Do not bring back a criterion the implementer disputed in this run.
-Then:
+its title, its method as `where`, what was observed as `scenario`, what was
+expected, and its own `vulnerability`. Do not bring back a criterion the
+implementer disputed in this run. Then:
 
 - when none is left to bring back, the loop ends (§4);
 - run `can-review <run>`: the fix will need a review. On 4, save the result of

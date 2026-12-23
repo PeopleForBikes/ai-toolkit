@@ -183,6 +183,11 @@ Return the result of the step `verify`, as JSON, in the form of
   `check: <name>`. `method` and `expected` are those of the plan.
 - `observed` is evidence, not an opinion: the command and what it printed,
   shortened to what decides. Leave out secrets and local paths.
+- `vulnerability` is `true` when what you saw, on the change or on the base,
+  shows that someone could read, change, run or stop something they should not,
+  whatever the `result`. When in doubt, it is `true`: such evidence is kept off
+  GitHub. An entry of `open` that shows one starts with
+  `Suspected vulnerability:`.
 - `decisions` and `findings` are empty: you decide nothing, and a failed
   criterion speaks for itself.
 - `open` holds the questions and files a person must look at. `learnings` holds
