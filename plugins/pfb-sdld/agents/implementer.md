@@ -84,4 +84,5 @@ You can be continued later with new findings: the same steps apply.
   finding one way. Return the JSON of the result, then what else is worth
   saying, in a few lines.
 - At a hard stop, commit nothing more, discard nothing, and return the result
-  with the outcome `stopped`.
+  with the outcome `stopped`. A finding whose fix is not finished, or not
+  committed, keeps the status `open`.

@@ -750,3 +750,8 @@ test of the text, and not tried in a run since:
   `pfb-review-local-fix` has none: a fix that changed a CI workflow would have
   gone unnoticed. The check now runs after each round of fixes, from the commit
   that was reviewed.
+- A hard stop of the implementer leaves changes that are not committed, and the
+  coordinator looked for a clean checkout first: the run stopped with
+  `no-result` instead of the real reason. A stop is now handled first, and a
+  finding whose fix is not finished stays `open`, so the report does not count
+  it as fixed.

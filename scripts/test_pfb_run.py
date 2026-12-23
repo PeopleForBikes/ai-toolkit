@@ -858,6 +858,9 @@ class ResultFormTest(unittest.TestCase):
             ),
             "stopped review": a_stop("review"),
             "stopped fix": a_stop("fix", quality=None),
+            "stopped fix, not finished": a_stop(
+                "fix", findings=[a_finding(status="fixed"), a_finding(status="open")]
+            ),
         }
         for name, result in valid.items():
             with self.subTest(name=name):

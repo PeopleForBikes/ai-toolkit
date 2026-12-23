@@ -931,6 +931,19 @@ class ReviewLoopTest(unittest.TestCase):
         self.assertIn("the run's saved `implement` and `fix` results", self.section(3))
         self.assertIn("Leave out why a finding was disputed", self.section(2))
 
+    def test_a_stop_of_the_implementer_keeps_its_reason(self) -> None:
+        """It leaves its changes uncommitted: the checkout is not clean."""
+        fix = self.section(3)
+        self.assertLess(
+            fix.index("When it reports a hard stop"),
+            fix.index("`git status --porcelain` prints nothing"),
+        )
+        self.assertIn("the run stops for the reason it gives", fix)
+        implementer = ROOT / "plugins/pfb-sdld/agents/implementer.md"
+        for path in (implementer, self.folder / "references/run-results.md"):
+            with self.subTest(path=path.name):
+                self.assertIn("not finished", prose(path.read_text(encoding="utf-8")))
+
     def test_the_fixes_are_checked_for_sensitive_files(self) -> None:
         """An instruction alone does not keep the implementer from editing one."""
         fix = self.section(3)
