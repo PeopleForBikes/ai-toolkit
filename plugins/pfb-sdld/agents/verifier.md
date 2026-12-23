@@ -2,8 +2,8 @@
 name: verifier
 description:
   Checks the acceptance criteria of a change by running the software, for the
-  pfb-sdld skills. Started by /pfb-verify with the criteria, the base and the
-  commit; not for reviewing code or running a test suite.
+  pfb-sdld skills. Started by /pfb-verify and /pfb-run with the criteria, the
+  base and the commit; not for reviewing code or running a test suite.
 tools: Bash, Read, Grep, Glob
 ---
 

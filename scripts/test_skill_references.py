@@ -28,6 +28,7 @@ SHARED_REFERENCES = {
         "pfb-issue",
         "pfb-review",
         "pfb-review-local-fix",
+        "pfb-run",
         "pfb-spec-implement",
         "pfb-spike",
         "pfb-spec-new",
@@ -38,6 +39,7 @@ SHARED_REFERENCES = {
         "pfb-issue",
         "pfb-review",
         "pfb-review-local-fix",
+        "pfb-run",
         "pfb-spec-implement",
         "pfb-verify",
     ),
@@ -45,17 +47,19 @@ SHARED_REFERENCES = {
     "references/autonomous.md": (
         "pfb-implement",
         "pfb-review-local-fix",
+        "pfb-run",
         "pfb-spec-implement",
     ),
     "references/run-results.md": (
         "pfb-implement",
         "pfb-review-local-fix",
+        "pfb-run",
         "pfb-spec-implement",
         "pfb-verify",
     ),
-    "references/acceptance-check.md": ("pfb-verify",),
-    "references/review-triage.md": ("pfb-review", "pfb-review-local-fix"),
-    "references/review-loop.md": ("pfb-review-local-fix",),
+    "references/acceptance-check.md": ("pfb-run", "pfb-verify"),
+    "references/review-triage.md": ("pfb-review", "pfb-review-local-fix", "pfb-run"),
+    "references/review-loop.md": ("pfb-review-local-fix", "pfb-run"),
 }
 
 
@@ -1094,6 +1098,76 @@ class ReviewLoopTest(unittest.TestCase):
                 filled = fill(command)
                 self.assertNotRegex(filled, r"<[a-zA-Z ]+>", "unknown placeholder")
                 self.assertIn(decide(permissions, filled), ("allow", "unlisted"))
+
+
+class OrchestratorTest(unittest.TestCase):
+    """/pfb-run chains the steps, and does the work of none of them."""
+
+    skill = SKILLS / "pfb-run" / "SKILL.md"
+    text = prose(skill.read_text(encoding="utf-8"))
+
+    def test_only_a_person_starts_it(self) -> None:
+        fields = front_matter(self.skill)
+        self.assertEqual(fields["disable-model-invocation"], "true")
+        self.assertIn("[--limit <usd>|none]", fields["argument-hint"])
+        self.assertNotIn("--auto", fields["argument-hint"])
+
+    def test_the_skill_runs_the_script_it_approves(self) -> None:
+        script = 'python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py"'
+        self.assertEqual(front_matter(self.skill)["allowed-tools"], f"Bash({script} *)")
+        text = self.skill.read_text(encoding="utf-8")
+        self.assertIn(f'\n{script} <command> --data "${{CLAUDE_PLUGIN_DATA}}"\n', text)
+        self.assertIn("`start --skill pfb-run --source ", self.text)
+
+    def test_the_steps_are_in_order(self) -> None:
+        steps = re.findall(r"(?m)^## Step \d: (.+)$", self.skill.read_text("utf-8"))
+        self.assertEqual(
+            steps,
+            ["Start gate", "Implementation", "Review loop", "Acceptance check"]
+            + ["Publication"],
+        )
+
+    def test_the_cost_is_compared_and_the_step_announced(self) -> None:
+        between = self.text.split("**Between two steps**")[1].split("## Step 1:")[0]
+        order = [between.index(t) for t in ("save the result", "`cost <run>`", "tell the")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("start no other step", between)
+
+    def test_it_judges_and_changes_nothing(self) -> None:
+        self.assertIn("**Do not change the code yourself**", self.text)
+        self.assertIn("do not overrule the result of a step", self.text)
+        self.assertIn("**A missing result is a hard stop**, never a success", self.text)
+
+    def test_the_user_sees_the_brief_before_the_code(self) -> None:
+        """What an agent prints stays in its own transcript."""
+        self.assertIn("`branch <run> <branch> --brief <file>`", self.text)
+        path = ROOT / "plugins/pfb-sdld/agents/implementer.md"
+        agent = prose(path.read_text(encoding="utf-8"))
+        self.assertIn("**For an issue**, work in two turns", agent)
+        self.assertIn("create the branch, and change nothing else", agent)
+
+    def test_a_failed_criterion_goes_back_to_the_loop(self) -> None:
+        check = self.text.split("## Step 4:")[1].split("## Step 5:")[0]
+        self.assertIn("go to §5 of `references/review-loop.md`", check)
+        loop = (self.skill.parent / "references/review-loop.md").read_text("utf-8")
+        after = prose(loop.split("\n## 5. ")[1].split("\n## ")[0])
+        self.assertIn("run `can-review <run>`", after)
+        self.assertIn("Do not bring back a criterion the implementer disputed", after)
+
+    def test_the_agents_know_who_starts_them(self) -> None:
+        for name in ("implementer", "reviewer", "verifier"):
+            with self.subTest(agent=name):
+                fields = front_matter(ROOT / f"plugins/pfb-sdld/agents/{name}.md")
+                self.assertIn("/pfb-run", fields["description"])
+
+    def test_no_command_prompts(self) -> None:
+        permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]
+        commands = shell_commands(self.skill.read_text(encoding="utf-8"))
+        self.assertGreater(len(commands), 3)
+        for command in map(fill, commands):
+            with self.subTest(command=command):
+                self.assertNotRegex(command, r"<[a-zA-Z ]+>", "unknown placeholder")
+                self.assertIn(decide(permissions, command), ("allow", "unlisted"))
 
 
 def load_tests(

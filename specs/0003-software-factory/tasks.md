@@ -342,13 +342,13 @@ commands, and records the results.
 
 ### Phase 5: Orchestrator
 
-- [ ] 27. Write the orchestrator
+- [x] 27. Write the orchestrator
   - [x] 27.1 In every copy of `autonomous.md`, add gate check 7 (what the
         repository checks need), and the parts of publication that depend on the
         acceptance check: its results, a modified repository check, and a check
         that could not run, with `ai/needs-human`.
     - _Requirements: 6.2, 16.4, 16.6, 16.7_
-  - [ ] 27.2 Create `plugins/pfb-sdld/skills/pfb-run/SKILL.md` (design §10),
+  - [x] 27.2 Create `plugins/pfb-sdld/skills/pfb-run/SKILL.md` (design §10),
         with `disable-model-invocation: true` and copies of `autonomous.md`,
         `run-results.md`, `github-input.md`, `github-output.md`,
         `acceptance-check.md`, `review-triage.md` and `review-loop.md`: the
@@ -357,7 +357,7 @@ commands, and records the results.
         a hard stop.
     - _Requirements: 1.8, 14.2, 15.6, 15.7, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6,
       19.7, 20.2, 20.3_
-  - [ ] 27.3 In `scripts/test_skill_references.py`, list the new copies (with
+  - [x] 27.3 In `scripts/test_skill_references.py`, list the new copies (with
         27.2), and check that the skill cannot be invoked by the model. In
         `scripts/test_pfb_run.py`, test a whole run's results and report:
         implementation, two reviews, a fix, a failed then passed check.

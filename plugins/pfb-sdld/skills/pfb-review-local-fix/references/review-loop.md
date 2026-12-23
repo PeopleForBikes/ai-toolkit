@@ -145,9 +145,13 @@ and nothing of the vulnerability.
 A run that also checks the acceptance criteria brings each criterion that failed
 back here. Make one finding of it, of the class `branch`, with the criterion as
 its title, its method as `where`, what was observed as `scenario`, and what was
-expected. Then:
+expected. Do not bring back a criterion the implementer disputed in this run.
+Then:
 
-- if the run has made three reviews, stop, with the reason `findings`;
+- when none is left to bring back, the loop ends (§4);
+- run `can-review <run>`: the fix will need a review. On 4, save the result of
+  the check again with the outcome `stopped` and the reason `findings`, name the
+  criteria in the message, and stop;
 - otherwise go on from §3, review the fix (§2), and run the acceptance check
   again on the new commit. A criterion the implementer disputed is left for a
   person, and the check stays failed.
