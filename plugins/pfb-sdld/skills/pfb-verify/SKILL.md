@@ -61,14 +61,19 @@ or from this checkout, only when it holds nothing but letters, digits, `.`, `_`,
 **A branch** must exist in this checkout. Its commit is the last one of the
 branch, and its base the default branch, unless the user or the branch's pull
 request
-(`gh pr list --repo <repo> --head <branch> --json number,url,baseRefName`) names
-another one. When it has a pull request, check its author as in step 1 below: a
-branch checked out here can hold the code of someone outside the team. When
-GitHub cannot be read, tell the user that the author was not checked, and ask
-for both agreements of that step, to run the code and to read it.
+(`gh pr list --repo <repo> --head <branch> --json number,url,baseRefName,isCrossRepository`)
+names another one. That list goes by the name alone, which the branch of a fork
+can have too. For a pull request from a fork (`isCrossRepository`), ask the user
+whether the branch was checked out from it: if it was, go on as for that pull
+request; if not, leave it out, with its base and its issues. When several others
+remain, ask which one is meant. When the branch has a pull request, check its
+author as in step 1 below: a branch checked out here can hold the code of
+someone outside the team. When GitHub cannot be read, tell the user that the
+author was not checked, and ask for both agreements of that step, to run the
+code and to read it.
 
-When no pull request has that name, the branch can still be an outsider's: `gh`
-can give the branch of a fork another name here, such as `<owner>/main`. Run
+When none remains, the branch can still be an outsider's: `gh` can give the
+branch of a fork another name here, such as `<owner>/main`. Run
 `git config --get-regexp '^branch\.<branch>\.'`. A `remote` other than `origin`,
 or a `merge` under `refs/pull/`, means that it may come from a fork: tell the
 user that its author was not checked, and ask for the number of its pull

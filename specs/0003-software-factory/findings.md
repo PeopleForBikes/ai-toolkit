@@ -594,3 +594,6 @@ more gaps. Fixed on the branch:
 - An agreement to run and read an outsider's change did not name a commit, so
   one pushed before the checkout was run without a question. It is now for one
   commit, and asked for again when the pull request has another.
+- The pull request of a branch was found by its name alone, which the branch of
+  a fork can have too: it could give the base, the issue and the place to post.
+  The check now asks whether the branch comes from that fork.
