@@ -71,8 +71,17 @@ included. Create the run with
 `--limit` of the user's command if it has one. Then label the issue, as that
 section says.
 
-Of an issue, you read the state, the author and the labels. The implementer
-reads its text.
+Of an issue, you read the state, the author, the labels and the linked pull
+requests, never the text: the implementer reads it. So in check 3, once the
+author is trusted, run this in place of step 4 of `references/github-input.md`,
+which prints the title and the body:
+
+```sh
+gh issue view <number> --repo <repo> \
+  --json labels,closedByPullRequestsReferences \
+  --jq '{labels: [.labels[].name],
+    linked_prs: [.closedByPullRequestsReferences[] | {number, url}]}'
+```
 
 ## Step 2: Implementation
 

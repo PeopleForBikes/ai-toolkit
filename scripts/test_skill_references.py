@@ -1150,6 +1150,22 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("do not overrule the result of a step", self.text)
         self.assertIn("**A missing result is a hard stop**, never a success", self.text)
 
+    def test_the_implementer_alone_reads_the_text_of_the_issue(self) -> None:
+        """The gate's own command would print it to the coordinator."""
+        gate = self.text.split("## Step 1:")[1].split("## Step 2:")[0]
+        self.assertIn("in place of step 4 of `references/github-input.md`", gate)
+        commands = [
+            command
+            for command in shell_commands(self.skill.read_text(encoding="utf-8"))
+            if command.startswith("gh issue view ")
+        ]
+        self.assertEqual(len(commands), 1)
+        self.assertIn("--json labels,closedByPullRequestsReferences ", commands[0])
+        self.assertNotRegex(commands[0], r"\b(?:title|body|comments)\b")
+        path = ROOT / "plugins/pfb-sdld/agents/implementer.md"
+        agent = prose(path.read_text(encoding="utf-8"))
+        self.assertIn("read it yourself, with steps 1, 2, 4 and 5", agent)
+
     def test_the_user_sees_the_brief_before_the_code(self) -> None:
         """What an agent prints stays in its own transcript."""
         self.assertIn("`branch <run> <branch> --brief <file>`", self.text)

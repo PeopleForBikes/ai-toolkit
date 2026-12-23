@@ -29,8 +29,10 @@ quality command.
 Follow `${CLAUDE_PLUGIN_ROOT}/skills/pfb-implement/SKILL.md` for an issue, or
 `${CLAUDE_PLUGIN_ROOT}/skills/pfb-spec-implement/SKILL.md` for a specification,
 as a run started with `--auto`. Leave out the start gate, the labels and the
-publication, which are the coordinator's. This is the run script those files
-name:
+publication, which are the coordinator's. The coordinator has not read the text
+of the issue: read it yourself, with steps 1, 2, 4 and 5 of that skill's
+`references/github-input.md`. If its author is not trusted, stop, with the
+reason `decision`. This is the run script those files name:
 
 ```sh
 python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" <command> --data "${CLAUDE_PLUGIN_DATA}"
