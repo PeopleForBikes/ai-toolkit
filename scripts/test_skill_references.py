@@ -692,6 +692,13 @@ class AcceptanceCheckTest(unittest.TestCase):
         self.assertIn("Both agreements are for that commit only.", pull)
         self.assertIn("whenever `headRefOid` is another commit", pull)
 
+    def test_a_fork_with_a_branch_of_the_same_name(self) -> None:
+        """`gh pr list --head` finds the pull requests of forks too."""
+        branch = self.step_one().split("**A branch**")[1].split("**A pull request**")[0]
+        self.assertRegex(branch, r"`gh pr list [^`]*isCrossRepository[^`]*`")
+        self.assertIn("ask the user whether the branch was checked out from it", branch)
+        self.assertIn("When none remains, the branch can still be an outsider's", branch)
+
     def test_no_command_prompts(self) -> None:
         """An ask rule would stop the check of an unattended run."""
         permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]
