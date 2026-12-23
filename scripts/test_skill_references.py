@@ -1230,6 +1230,17 @@ class OrchestratorTest(unittest.TestCase):
             publication,
         )
 
+    def test_a_correction_of_the_user_is_not_lost(self) -> None:
+        """The implementer may have no other reason to be continued."""
+        text = self.skill.read_text(encoding="utf-8")
+        rule = prose(text.split("**If the user writes")[1].split("\n## ")[0])
+        self.assertIn("run `can-review <run>` first", rule)
+        self.assertIn("review the new commit (§2), then make Step 4 again", rule)
+        publication = prose(text.split("## Step 5:")[1].split("\n## ")[0])
+        self.assertIn("only when no correction of the user is waiting", publication)
+        path = ROOT / "plugins/pfb-sdld/agents/implementer.md"
+        self.assertIn("a correction of the user", prose(path.read_text("utf-8")))
+
     def test_the_user_is_warned_before_the_push(self) -> None:
         """The pull request does not mention a suspected vulnerability."""
         text = self.skill.read_text(encoding="utf-8")
