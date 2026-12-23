@@ -25,8 +25,9 @@ Usage::
     python3 -I pfb_run.py report RUN --data DIR
 
 Exit codes: 0 fine; 2 wrong use, or the script cannot run; 3 the run cost more
-than its limit; 4 too many decisions in the run; 5 the result is missing, or is
-not for the commit asked for; 6 the branch changes security-sensitive files.
+than its limit; 4 too many decisions or reviews in the run; 5 the result is
+missing, or is not for the commit asked for; 6 the branch changes
+security-sensitive files.
 """
 
 from __future__ import annotations
@@ -47,6 +48,7 @@ from typing import Any, Callable, Iterable, Iterator, NamedTuple, Optional, Sequ
 SCHEMA = 1
 MIN_PYTHON = (3, 10)
 MAX_DECISIONS = 3
+MAX_REVIEWS = 3
 DEFAULT_LIMIT = 10
 
 EXIT_OK = 0
@@ -56,10 +58,13 @@ EXIT_DECISIONS = 4
 EXIT_RESULT = 5
 EXIT_SENSITIVE = 6
 
-SKILLS = ("pfb-implement", "pfb-spec-implement", "pfb-verify")
+SKILLS = ("pfb-implement", "pfb-spec-implement", "pfb-verify", "pfb-review-local-fix")
 # The skills a person starts for one step, and stays with: they publish nothing by
 # themselves, and their run only holds the result for the steps that read it.
 BY_HAND = ("pfb-verify",)
+# The skill that works alone on a local branch, without --auto, and stops short of
+# the publication. Its run starts from the branch.
+LOCAL = "pfb-review-local-fix"
 STEPS = ("implement", "review", "fix", "verify")
 # The rows of the run report. The calls made after the last result have their own.
 STEP_NAMES = {
@@ -132,6 +137,8 @@ COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 RESULT_FILE = re.compile(r"([0-9]{2,})-([a-z]+)\.json")
 LIMIT = re.compile(r"[0-9]{1,6}(?:\.[0-9]{1,2})?")
 SESSION = re.compile(r"[\w-]+")
+# What a skill can put in a command as it is: git accepts names a shell would run.
+BRANCH = re.compile(r"branch:([A-Za-z0-9._/][A-Za-z0-9._/-]*)")
 REMOTE = re.compile(r"(?:.*[/:])?([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
 
 
@@ -207,12 +214,14 @@ MODEL_DATE = re.compile(r"-[0-9]{8}$")
 START_MESSAGE = """
 **The run has started.** {run}, on {source}, based on {base} at {commit:.7}.
 
-- Nothing more is asked until the push. Write at any time to correct the run or
+- {end} Write at any time to correct the run or
   to end it.
 - {limit}
 - If this session does not skip permission prompts, a command that the settings
   do not allow makes the run wait. `just nono-claude-danger`, from the ai-toolkit
   repository, starts a session that does not wait."""
+PUSH_END = "Nothing more is asked until the push."
+LOCAL_END = "Nothing more is asked, and nothing is published."
 BY_HAND_MESSAGE = """
 {run} holds the result of {skill}, on {source}, based on {base} at {commit:.7}."""
 LIMIT_MESSAGE = """\
@@ -342,13 +351,13 @@ def parse_remote(url: str) -> str:
 
 def parse_source(text: str) -> dict[str, str]:
     """
-    Tell whether a run starts from an issue or from a specification.
+    Tell whether a run starts from an issue, a specification or a local branch.
 
     Parameters
     ----------
     text : str
-        An issue number, or the path of a specification folder from the
-        repository's root.
+        An issue number, the path of a specification folder from the
+        repository's root, or ``branch:`` and the name of a branch.
 
     Returns
     -------
@@ -361,14 +370,22 @@ def parse_source(text: str) -> dict[str, str]:
     {'kind': 'issue', 'ref': '1385'}
     >>> parse_source("packages/lib/specs/0006-direct-osm-download/")
     {'kind': 'spec', 'ref': 'packages/lib/specs/0006-direct-osm-download'}
+    >>> parse_source("branch:issues/1346/city-case")
+    {'kind': 'branch', 'ref': 'issues/1346/city-case'}
     """
+    branch = BRANCH.fullmatch(text)
+    if branch is not None:
+        return {"kind": "branch", "ref": branch[1]}
     issue = ISSUE.fullmatch(text)
     if issue is not None:
         return {"kind": "issue", "ref": issue[1]}
     folder = text.rstrip("/")
     if SPEC.fullmatch(folder) and ".." not in folder.split("/"):
         return {"kind": "spec", "ref": folder}
-    raise RunError(f"{text!r} is neither an issue number nor a specs/NNNN-name folder")
+    raise RunError(
+        f"{text!r} is neither an issue number, nor a specs/NNNN-name folder, nor "
+        "branch: with a name of letters, digits and . _ - /"
+    )
 
 
 def parse_limit(text: str) -> Optional[float]:
@@ -884,21 +901,24 @@ def find_command(
     """
     Return the time of the command that started a run.
 
-    It is the last command of the run's skill with ``--auto`` before the start
-    gate ended, whether the user typed it as a command or within a text; without
-    one, the last message of the user.
+    It is the last command of the run's skill, with ``--auto`` unless the skill
+    always works alone, before the start gate ended, whether the user typed it as a
+    command or within a text; without one, the last message of the user.
     """
     # A session without a terminal records the command without an origin, and only
     # the start of the text counts: a summary of the session can quote a command.
     name = rf"/(?:[\w-]+:)?{re.escape(skill)}"
     command = re.compile(
         r"\s*(?:<command-message>[^<]*</command-message>\s*)?"
-        rf"<command-name>{name}</command-name>\s*"
-        r"<command-args>[^<]*(?<![\w-])--auto(?![\w-])"
+        rf"<command-name>{name}</command-name>"
+        + ("" if skill == LOCAL else r"\s*<command-args>[^<]*(?<![\w-])--auto(?![\w-])")
     )
     # Not a path that ends with the skill's name, such as skills/pfb-implement,
     # and --auto on the same line.
-    typed = re.compile(rf"(?<![\w./-]){name}[ \t]+(?:\S+[ \t]+)*?--auto(?![\w-])")
+    typed = re.compile(
+        rf"(?<![\w./-]){name}"
+        + ("(?![\\w-])" if skill == LOCAL else r"[ \t]+(?:\S+[ \t]+)*?--auto(?![\w-])")
+    )
     commands, messages = [], []
     for record in records:
         content = get(record.get("message"), "content")
@@ -1407,6 +1427,12 @@ def start(store: Store, options: argparse.Namespace) -> int:
         raise RunError("CLAUDE_CODE_SESSION_ID is not set: run this from Claude Code")
     base = resolve_commit(options.base)
     source = parse_source(options.source)
+    recorded = None
+    if (source["kind"] == "branch") != (options.skill == LOCAL):
+        raise RunError(f"a run starts from a branch with {LOCAL}, and only with it")
+    if source["kind"] == "branch":
+        recorded = source["ref"]
+        resolve_commit(f"refs/heads/{recorded}")
     now = datetime.now(timezone.utc)
     run = f"{now:%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"
     record = {
@@ -1416,7 +1442,7 @@ def start(store: Store, options: argparse.Namespace) -> int:
         "source": source,
         "repository": store.repository,
         "base": options.base,
-        "branch": None,
+        "branch": recorded,
         "brief": None,
         "sessions": [session],
         "started_at": f"{now:%Y-%m-%dT%H:%M:%SZ}",
@@ -1467,6 +1493,7 @@ def start(store: Store, options: argparse.Namespace) -> int:
             base=options.base,
             commit=base,
             limit=limit,
+            end=LOCAL_END if options.skill == LOCAL else PUSH_END,
         )
     )
     return EXIT_OK
@@ -1475,6 +1502,8 @@ def start(store: Store, options: argparse.Namespace) -> int:
 def branch(store: Store, options: argparse.Namespace) -> int:
     """Record the branch of a run, with the brief of an issue, and print the brief."""
     record = store.read_run(options.run)
+    if record["source"]["kind"] == "branch":
+        raise RunError("the branch of this run was recorded when it started")
     try:
         resolve_commit(f"refs/heads/{options.branch}")
     except RunError:
@@ -1524,6 +1553,13 @@ def save(store: Store, options: argparse.Namespace) -> int:
         raise RunError(
             f"this makes {decisions} decisions in the run, and {MAX_DECISIONS} is the "
             "most: the result is not saved, and the run must stop",
+            EXIT_DECISIONS,
+        )
+    reviews = sum(step == "review" for _, step, _ in files)
+    if result["step"] == "review" and reviews >= MAX_REVIEWS:
+        raise RunError(
+            f"the run already has {reviews} reviews, the most it can make: the result "
+            "is not saved, and the run must stop",
             EXIT_DECISIONS,
         )
     number = files[-1][0] + 1 if files else 1
@@ -1691,7 +1727,7 @@ def report(store: Store, options: argparse.Namespace) -> int:
             limit += " (not enforced: the cost could not be measured)"
         elif any(price_of(call) is None for call in calls):
             limit += " (compared with the calls whose price is known)"
-    outcome = "pull request"
+    outcome = "branch reviewed" if record["skill"] == LOCAL else "pull request"
     if results[-1]["outcome"] == "stopped":
         outcome = f"stopped (`{results[-1]['stop']['reason']}`)"
     print(
@@ -1723,7 +1759,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     command = commands.add_parser("start", parents=[common], help="create a run")
     command.add_argument("--skill", required=True, choices=SKILLS)
-    command.add_argument("--source", required=True, help="issue number or spec folder")
+    command.add_argument(
+        "--source", required=True, help="issue number, spec folder or branch:NAME"
+    )
     command.add_argument("--base", required=True, help="the ref the run starts from")
     command.add_argument(
         "--limit",

@@ -81,8 +81,8 @@ plugins/pfb-sdld/
 | `references/review-loop.md`      | The rounds, the fixes, older problems                     | `pfb-review-local-fix`, `pfb-run`                                        | 4     |
 
 `github-input.md` and `readiness.md` keep their content; `github-input.md` is
-also copied into `pfb-spec-implement`, `pfb-verify` and `pfb-run`, which start
-reading issues or pull requests.
+also copied into `pfb-spec-implement`, `pfb-verify`, `pfb-review-local-fix` and
+`pfb-run`, which start reading issues or pull requests.
 
 The references are copied, as the team decided
 (`specs/learnings/architecture-decisions/shared-skill-references-are-copied.md`).
@@ -137,7 +137,12 @@ it refuses (1.4):
 8. **Run script**: `pfb_run.py start` succeeds, which from phase 2 also proves
    that the cost can be measured.
 
-`pfb-review-local-fix` runs only checks 2, 5 and 8, on the branch it is given.
+`pfb-review-local-fix` runs only checks 2, 5 and 8, on the branch it is given,
+and two of its own, since it runs and changes that branch's code with nobody
+watching: the branch exists, is not the default one and adds commits to its
+base, and it is the team's own work. A branch that git's configuration or an
+open pull request ties to a fork, or to an author who is not trusted, is refused
+unless the user's command says that it is the team's.
 
 The script's `start` command then prints the start message: what the run is
 based on, which limit applies, that nothing more will be asked, and that an
@@ -234,19 +239,23 @@ allowed-tools: Bash(python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" *)
 
 Every command also takes `--data "${CLAUDE_PLUGIN_DATA}"`.
 
-| Command                                                   | Phase | Does                                                                                                    |
-| :-------------------------------------------------------- | :---- | :------------------------------------------------------------------------------------------------------ |
-| `start --skill <s> --source <issue or spec> --base <ref>` | 1     | Creates the run, records the session and the time it started, prints the run's ID and the start message |
-| `branch <run> <branch> [--brief <file>]`                  | 1     | Records the run's branch and the brief of an issue, which it requires, and prints the brief             |
-| `save <run> --file <result.json>`                         | 1     | Validates a step's result and stores it; refuses finished work in a run with no branch                  |
-| `load <run> <step>`, or `load <step> --branch <b>`        | 1     | Prints the last result of a step if it covers `HEAD`, or `--commit <hash>`                              |
-| `sensitive --base <ref>`                                  | 1     | Lists the security-sensitive files the branch changes                                                   |
-| `start … --limit <usd>\|none`                             | 2     | Also checks that the session's transcript and the prices of its model are found                         |
-| `cost <run>`                                              | 2     | Prints the cost so far and the limit                                                                    |
-| `report <run>`                                            | 2     | Prints the run report in Markdown                                                                       |
+| Command                                            | Phase | Does                                                                                                    |
+| :------------------------------------------------- | :---- | :------------------------------------------------------------------------------------------------------ |
+| `start --skill <s> --source <source> --base <ref>` | 1     | Creates the run, records the session and the time it started, prints the run's ID and the start message |
+| `branch <run> <branch> [--brief <file>]`           | 1     | Records the run's branch and the brief of an issue, which it requires, and prints the brief             |
+| `save <run> --file <result.json>`                  | 1     | Validates a step's result and stores it; refuses finished work in a run with no branch                  |
+| `load <run> <step>`, or `load <step> --branch <b>` | 1     | Prints the last result of a step if it covers `HEAD`, or `--commit <hash>`                              |
+| `sensitive --base <ref>`                           | 1     | Lists the security-sensitive files the branch changes                                                   |
+| `start … --limit <usd>\|none`                      | 2     | Also checks that the session's transcript and the prices of its model are found                         |
+| `cost <run>`                                       | 2     | Prints the cost so far and the limit                                                                    |
+| `report <run>`                                     | 2     | Prints the run report in Markdown                                                                       |
+
+`<source>` is an issue, the folder of a specification or, for
+`pfb-review-local-fix` only, `branch:<name>`, whose branch `start` records.
 
 Exit codes: 0 fine; 2 wrong use or cannot run; 3 limit passed; 4 too many
-decisions; 5 result missing or not for the commit; 6 sensitive files found.
+decisions or reviews; 5 result missing or not for the commit; 6 sensitive files
+found.
 
 **Measuring.** The script reads `<config>/projects/*/<session>.jsonl` and every
 `*.jsonl` under that session's `subagents/`, keeps the records from the user's
@@ -378,6 +387,12 @@ One round, at most three in a run:
 4. Findings for the branch go to the implementer, which fixes each one or
    disputes it with a reason, runs the quality command and commits. Back to 1.
 
+The comparison uses the commands of the acceptance check. A new reviewer starts
+for each round, and is told the title, the class and the status of the earlier
+findings, but not why one was disputed: it repeats the title of a problem it
+finds again, which is how the run recognizes a disputed one. The script refuses
+to save a fourth review, as it does a fourth decision.
+
 The loop ends when nothing is left to fix. A disputed finding or one the
 reviewer could not classify does not start another round; it goes to "Left for a
 person" and keeps `review/agent` off. A failed acceptance check enters at step 4
@@ -393,6 +408,8 @@ session.
 reads a pull request and fixes nothing. It always fixes, which its name and its
 description say. Started by hand, it writes nothing on GitHub: it lists the
 older problems, what is left for a person and any stop reason in the session.
+Its run starts from the branch (`--source branch:<branch>`), since it may have
+neither an issue nor a specification.
 
 ### 10. Orchestrator (`skills/pfb-run/SKILL.md`)
 

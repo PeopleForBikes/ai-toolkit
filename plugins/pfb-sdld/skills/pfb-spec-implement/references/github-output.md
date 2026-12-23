@@ -176,20 +176,21 @@ agreed to the action; they never replace asking.
    gh label list --limit 200 --json name --jq '.[].name'
    ```
 
-   | Moment                                         | Issue                                                                    | Pull request                                                   |
-   | :--------------------------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------------- |
-   | `pfb-issue` creates a ready issue              | `ai/assisted`, `ai/ready`                                                |                                                                |
-   | `pfb-issue` creates one that needs more work   | `ai/assisted`, `ai/needs-spec`                                           |                                                                |
-   | `pfb-issue` restates an issue                  | add `ai/ready` or `ai/needs-spec`, remove the other and `ai/needs-human` |                                                                |
-   | `pfb-implement` sends the issue to a spec      | add `ai/needs-spec`, remove `ai/ready` and `ai/needs-human`              |                                                                |
-   | Brief confirmed, or autonomous start           | add `ai/in-progress`                                                     |                                                                |
-   | Work starts on a specification                 | add `ai/in-progress`, remove `ai/needs-spec` and `ai/needs-human`        |                                                                |
-   | Interactive pull request                       | remove `ai/in-progress` and `ai/needs-human`                             | `ai/assisted`                                                  |
-   | Autonomous pull request                        | remove `ai/in-progress`                                                  | `ai/authored`, and `ai/assumptions` if the run made a decision |
-   | Run that ends with no pull request and no stop | remove `ai/in-progress`                                                  |                                                                |
-   | Autonomous stop on a size signal               | add `ai/needs-spec`, remove `ai/ready` and `ai/in-progress`              |                                                                |
-   | Any other autonomous stop                      | add `ai/needs-human`, remove `ai/ready` and `ai/in-progress`             |                                                                |
-   | `pfb-review` ends                              |                                                                          | add `review/agent` if nothing is left to fix, else remove it   |
+   | Moment                                         | Issue                                                                    | Pull request                                                                                                                     |
+   | :--------------------------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+   | `pfb-issue` creates a ready issue              | `ai/assisted`, `ai/ready`                                                |                                                                                                                                  |
+   | `pfb-issue` creates one that needs more work   | `ai/assisted`, `ai/needs-spec`                                           |                                                                                                                                  |
+   | `pfb-issue` restates an issue                  | add `ai/ready` or `ai/needs-spec`, remove the other and `ai/needs-human` |                                                                                                                                  |
+   | `pfb-implement` sends the issue to a spec      | add `ai/needs-spec`, remove `ai/ready` and `ai/needs-human`              |                                                                                                                                  |
+   | Brief confirmed, or autonomous start           | add `ai/in-progress`                                                     |                                                                                                                                  |
+   | Work starts on a specification                 | add `ai/in-progress`, remove `ai/needs-spec` and `ai/needs-human`        |                                                                                                                                  |
+   | Interactive pull request                       | remove `ai/in-progress` and `ai/needs-human`                             | `ai/assisted`                                                                                                                    |
+   | Autonomous pull request                        | remove `ai/in-progress`                                                  | `ai/authored`, `ai/assumptions` if the run made a decision, and `review/agent` if its review is clean and covers the last commit |
+   | Run that ends with no pull request and no stop | remove `ai/in-progress`                                                  |                                                                                                                                  |
+   | Autonomous stop on a size signal               | add `ai/needs-spec`, remove `ai/ready` and `ai/in-progress`              |                                                                                                                                  |
+   | Any other autonomous stop                      | add `ai/needs-human`, remove `ai/ready` and `ai/in-progress`             |                                                                                                                                  |
+   | An autonomous run files an older problem       | `ai/authored`, never `ai/ready`                                          |                                                                                                                                  |
+   | `pfb-review` ends                              |                                                                          | add `review/agent` if nothing is left to fix, else remove it                                                                     |
 
    How to apply them:
 
