@@ -118,9 +118,10 @@ it refuses (1.4):
 3. **Issue**: steps 1 and 2 of `github-input.md` give the author, the
    association and the state before any text is read. An untrusted author fails
    the gate: the "user agreed" path does not exist in autonomous mode. Step 4
-   then gives the labels and `linked_prs`. `status/claimed`, a label of the
-   organization, fails it too: an unattended run cannot ask the person who
-   claimed the issue.
+   then gives the labels and `linked_prs`; in `pfb-run`, a command that prints
+   nothing else does, since only the implementer reads the text.
+   `status/claimed`, a label of the organization, fails it too: an unattended
+   run cannot ask the person who claimed the issue.
 4. **Specification**: `git diff origin/<default> -- <folder>` and `git status`
    show no difference, `tasks.md` has an unchecked box, no document holds an
    open question, and neither `git log -1 <folder name> --` (a local branch, all
