@@ -12,16 +12,16 @@ The skill's `SKILL.md` gives the full command; `<run script>` stands for it, up
 to the script's path. Run it from the repository, always with the same `--data`,
 and one command at a time.
 
-| Command                                                                               | Does                                                                                  |
-| :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------ |
-| `<run script> start --skill <skill> --source <issue or folder> --base <ref> --data …` | Creates the run, prints its ID on the first line, then the start message for the user |
-| `<run script> branch <run> <branch> --brief <brief.md> --data …`                      | Records the run's branch, once it exists, and the brief, which it prints for the user |
-| `<run script> save <run> --file <result.json> --data …`                               | Checks a step's result and stores it                                                  |
-| `<run script> load <run> <step> --data …`                                             | Prints the last result of a step, if it covers the current commit                     |
-| `<run script> load <step> --branch <branch> --data …`                                 | The same, for the latest run on a branch that has one                                 |
-| `<run script> sensitive --base <ref> --data …`                                        | Lists the security-sensitive files the branch changes since its base                  |
-| `<run script> cost <run> --data …`                                                    | Prints what the run has cost so far, and compares it with the limit                   |
-| `<run script> report <run> --data …`                                                  | Prints the run report, in Markdown                                                    |
+| Command                                                                      | Does                                                                                  |
+| :--------------------------------------------------------------------------- | :------------------------------------------------------------------------------------ |
+| `<run script> start --skill <skill> --source <source> --base <ref> --data …` | Creates the run, prints its ID on the first line, then the start message for the user |
+| `<run script> branch <run> <branch> --brief <brief.md> --data …`             | Records the run's branch, once it exists, and the brief, which it prints for the user |
+| `<run script> save <run> --file <result.json> --data …`                      | Checks a step's result and stores it                                                  |
+| `<run script> load <run> <step> --data …`                                    | Prints the last result of a step, if it covers the current commit                     |
+| `<run script> load <step> --branch <branch> --data …`                        | The same, for the latest run on a branch that has one                                 |
+| `<run script> sensitive --base <ref> --data …`                               | Lists the security-sensitive files the branch changes since its base                  |
+| `<run script> cost <run> --data …`                                           | Prints what the run has cost so far, and compares it with the limit                   |
+| `<run script> report <run> --data …`                                         | Prints the run report, in Markdown                                                    |
 
 `load` compares the result with the commit checked out. To ask about another
 one, such as the last commit of a branch that is not checked out, add
@@ -46,11 +46,13 @@ as its step ends. The report takes the rest from the results, as counts and
 fixed words: it shows no text from them but the quality command, when that is a
 plain one.
 
-`<issue or folder>` is the issue's number, or the specification's folder from
-the repository's root. `<ref>` is the base with its remote, such as
-`origin/main`. `--brief` is needed when the run starts from an issue, and
-refused for a specification, which is its own brief. `save` refuses a step that
-is `done` in a run without a recorded branch.
+`<source>` is the issue's number, the specification's folder from the
+repository's root, or, for `pfb-review-local-fix` only, `branch:<branch>`: that
+run has its branch from the start, and neither a brief nor the `branch` command.
+`<ref>` is the base with its remote, such as `origin/main`. `--brief` is needed
+when the run starts from an issue, and refused for a specification, which is its
+own brief. `save` refuses a step that is `done` in a run without a recorded
+branch.
 
 A check that a person starts by hand with `/pfb-verify` is a run of its own,
 with one result. It starts with `--limit none`, since the person is there, and
@@ -61,7 +63,7 @@ its brief is the criteria. Its branch can be one that only `origin` has.
 |         0 | Fine                                                                         |
 |         2 | Wrong use, a result in the wrong form, or the script cannot run; it says why |
 |         3 | The run has cost more than its limit, or its work has no price               |
-|         4 | Too many decisions in the run: the result was not stored                     |
+|         4 | Too many decisions in the run, or a fourth review: the result was not stored |
 |         5 | No such result, or it does not cover the commit asked for                    |
 |         6 | The branch changes security-sensitive files, which it lists                  |
 
@@ -118,6 +120,9 @@ Every field is needed, and no other is accepted:
   - a finding has `title`, `class` (`branch`, `older`, `dependency`, `none` or
     `unclear`), `where`, `scenario`, `expected`, `vulnerability` (`true` or
     `false`) and `status` (`open`, `fixed`, or `disputed` with its `reason`);
+  - a finding keeps its title, word for word, from one step to the next: the run
+    recognizes it by its title. The result of a `fix` step has each finding the
+    step was given, `fixed` or `disputed`;
   - a criterion has `id`, `text`, `method`, `expected`, `observed` and `result`
     (`passed`, `failed`, or `not-run` with its `reason`).
 

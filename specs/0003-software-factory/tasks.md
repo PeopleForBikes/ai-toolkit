@@ -300,8 +300,8 @@ commands, and records the results.
         publish; return an `implement` or `fix` result.
     - _Requirements: 3.5, 6.1, 17.3, 17.6, 20.1_
 
-- [ ] 23. Write `pfb-review-local-fix`
-  - [ ] 23.1 Create
+- [x] 23. Write `pfb-review-local-fix`
+  - [x] 23.1 Create
         `plugins/pfb-sdld/skills/pfb-review-local-fix/references/review-loop.md`
         (design §9): the rounds, at most three reviews, the comparison of the
         branch before and after a review, `cost` after each round, the disputed
@@ -309,18 +309,18 @@ commands, and records the results.
         the older problems with their duplicate search.
     - _Requirements: 5.1, 14.2, 15.6, 15.7, 17.1, 17.3, 17.4, 17.5, 17.6, 17.7,
       17.8, 17.9, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7_
-  - [ ] 23.2 Create `plugins/pfb-sdld/skills/pfb-review-local-fix/SKILL.md`,
+  - [x] 23.2 Create `plugins/pfb-sdld/skills/pfb-review-local-fix/SKILL.md`,
         with `disable-model-invocation: true` and copies of `autonomous.md`,
         `run-results.md`, `github-output.md` and `review-triage.md`. Its
         description says that it reviews a local branch and fixes what it finds,
         and points to `pfb-review` for a pull request. It runs gate checks 2, 5
         and 8, accepts `--limit`, and writes nothing on GitHub.
     - _Requirements: 1.8, 14.1, 17.10, 20.2, 20.3_
-  - [ ] 23.3 In every copy of `autonomous.md`, add the parts of publication that
+  - [x] 23.3 In every copy of `autonomous.md`, add the parts of publication that
         depend on a review: the issues for older problems, `review/agent`, and
         the "Review" and "Left for a person" sections.
     - _Requirements: 6.2, 9.4, 9.5, 17.6, 17.9, 18.1, 18.6, 18.7_
-  - [ ] 23.4 In `scripts/test_skill_references.py`, list the new copies (with
+  - [x] 23.4 In `scripts/test_skill_references.py`, list the new copies (with
         23.2), and check that the skill cannot be invoked by the model and that
         the issues for older problems carry `ai/authored` and neither `ai/ready`
         nor a milestone.

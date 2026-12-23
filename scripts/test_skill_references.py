@@ -27,6 +27,7 @@ SHARED_REFERENCES = {
         "pfb-implement",
         "pfb-issue",
         "pfb-review",
+        "pfb-review-local-fix",
         "pfb-spec-implement",
         "pfb-spike",
         "pfb-spec-new",
@@ -36,18 +37,25 @@ SHARED_REFERENCES = {
         "pfb-implement",
         "pfb-issue",
         "pfb-review",
+        "pfb-review-local-fix",
         "pfb-spec-implement",
         "pfb-verify",
     ),
     "references/readiness.md": ("pfb-implement", "pfb-issue"),
-    "references/autonomous.md": ("pfb-implement", "pfb-spec-implement"),
+    "references/autonomous.md": (
+        "pfb-implement",
+        "pfb-review-local-fix",
+        "pfb-spec-implement",
+    ),
     "references/run-results.md": (
         "pfb-implement",
+        "pfb-review-local-fix",
         "pfb-spec-implement",
         "pfb-verify",
     ),
     "references/acceptance-check.md": ("pfb-verify",),
-    "references/review-triage.md": ("pfb-review",),
+    "references/review-triage.md": ("pfb-review", "pfb-review-local-fix"),
+    "references/review-loop.md": ("pfb-review-local-fix",),
 }
 
 
@@ -810,6 +818,147 @@ class AcceptanceCheckTest(unittest.TestCase):
                 filled = fill(command.replace("<folder>/", "/tmp/check/"))
                 filled = filled.replace("<name>", "base")
                 self.assertNotRegex(filled, r"<[a-z ]+>", "unknown placeholder")
+                self.assertIn(decide(permissions, filled), ("allow", "unlisted"))
+
+
+class ReviewLoopTest(unittest.TestCase):
+    """The loop fixes a local branch with nobody watching, and publishes nothing."""
+
+    folder = SKILLS / "pfb-review-local-fix"
+    skill = folder / "SKILL.md"
+    text = prose(skill.read_text(encoding="utf-8"))
+    loop = (folder / "references/review-loop.md").read_text(encoding="utf-8")
+    autonomous = (folder / "references/autonomous.md").read_text(encoding="utf-8")
+
+    def section(self, number: int) -> str:
+        """Return a numbered section of the reference."""
+        return prose(self.loop.split(f"\n## {number}. ")[1].split("\n## ")[0])
+
+    def test_only_a_person_starts_it(self) -> None:
+        fields = front_matter(self.skill)
+        self.assertEqual(fields["disable-model-invocation"], "true")
+        self.assertIn("use pfb-review instead", fields["description"])
+        self.assertIn("[--limit <usd>|none]", fields["argument-hint"])
+
+    def test_the_skill_runs_the_script_it_approves(self) -> None:
+        script = 'python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py"'
+        self.assertEqual(front_matter(self.skill)["allowed-tools"], f"Bash({script} *)")
+        text = self.skill.read_text(encoding="utf-8")
+        self.assertIn(f'\n{script} <command> --data "${{CLAUDE_PLUGIN_DATA}}"\n', text)
+
+    def test_it_writes_nothing_on_github(self) -> None:
+        commands = shell_commands(self.skill.read_text(encoding="utf-8"))
+        self.assertGreater(len(commands), 5)
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertNotRegex(
+                    command, r"^gh (?:pr|issue) (?:create|edit|comment)|^git push"
+                )
+        self.assertIn("**Publish nothing.**", self.text)
+
+    def test_an_outsiders_branch_is_refused(self) -> None:
+        """The run executes the code of the branch and commits on it."""
+        gate = self.text.split("## Step 1:")[1].split("## Step 2:")[0]
+        self.assertIn(r"`git config --get-regexp '^branch\.<branch>\.'`", gate)
+        self.assertIn("isCrossRepository", gate)
+        self.assertIn("its author must be trusted", gate)
+        self.assertIn("nothing but letters, digits, `.`, `_`, `-` and `/`", gate)
+
+    def test_it_starts_the_agents_that_exist(self) -> None:
+        named = set(re.findall(r"`pfb-sdld:([a-z-]+)`", self.loop))
+        self.assertEqual(named, {"implementer", "reviewer"})
+        for name in named:
+            path = ROOT / f"plugins/pfb-sdld/agents/{name}.md"
+            self.assertTrue(path.is_file(), name)
+
+    def test_the_review_covers_the_range(self) -> None:
+        """Without the option, /code-review leaves the older problems out."""
+        self.assertIn(
+            "`high --include-pre-existing <base>...<branch>`", self.section(2)
+        )
+        self.assertIn("neither `--fix` nor `--comment`", self.section(2))
+
+    def test_the_comparison_is_that_of_the_acceptance_check(self) -> None:
+        """AcceptanceCheckTest runs those commands on each kind of change."""
+        check = (SKILLS / "pfb-verify/references/acceptance-check.md").read_text("utf-8")
+        ours, theirs = (text.split("```")[1] for text in (self.loop, check))
+        self.assertEqual(prose(ours), prose(theirs))
+
+    def test_the_rounds_end(self) -> None:
+        """The script refuses the review after the last one the text allows."""
+        script = (ROOT / "plugins/pfb-sdld/scripts/pfb_run.py").read_text("utf-8")
+        self.assertIn("\nMAX_REVIEWS = 3\n", script)
+        self.assertIn("**A run makes at most three reviews**", self.section(1))
+        self.assertIn("this was the third review", self.section(2))
+        self.assertIn("with the reason `findings`", self.section(2))
+        self.assertIn("except one whose title is that of a finding", self.section(2))
+
+    def test_a_missing_review_is_not_a_clean_one(self) -> None:
+        self.assertIn('never read a missing one as "nothing found"', self.section(1))
+        self.assertIn("only a list that it gives as empty", self.section(2))
+
+    def test_the_cost_is_compared_after_each_step(self) -> None:
+        for number in (2, 3):
+            with self.subTest(section=number):
+                self.assertIn(
+                    "Save the result, then compare the cost with the limit",
+                    self.section(number),
+                )
+
+    def test_an_older_problem_becomes_an_issue_nobody_vouched_for(self) -> None:
+        creating = [
+            command
+            for command in shell_commands(self.loop)
+            if command.startswith("gh issue create ")
+        ]
+        self.assertEqual(len(creating), 1)
+        self.assertEqual(re.findall(r"--label (\S+)", creating[0]), ["ai/authored"])
+        self.assertNotIn("--milestone", creating[0])
+        self.assertIn(
+            "do not add `ai/ready`, `ai/assisted` or a milestone", self.section(6)
+        )
+
+    def test_a_vulnerability_stays_off_github(self) -> None:
+        self.assertIn("Nothing of it goes on GitHub", self.section(4))
+        self.assertIn("except a suspected vulnerability (§4)", self.section(6))
+
+    def test_the_publication_knows_the_review(self) -> None:
+        """Older problems need no push, but a declined one files nothing."""
+        publication = self.autonomous.split("\n## 5. ")[1].split("\n## ")[0]
+        self.assertLess(
+            publication.index("git push -u"), publication.index("File the older problems")
+        )
+        text = prose(publication)
+        self.assertIn("but not when the user declines it", text)
+        self.assertIn("`--label review/agent` only if the run's review is clean", text)
+        for name in ("Review", "Left for a person"):
+            self.assertIn(f"- **{name}**", text)
+        stops = prose(self.autonomous.split("\n## 4. ")[1].split("\n## ")[0])
+        self.assertLess(
+            stops.index("create the issues for the older problems"),
+            stops.index("Write the stop comment"),
+        )
+
+    def test_no_command_prompts(self) -> None:
+        """An ask rule would stop a run that nobody watches."""
+        permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]
+        values = {
+            "<base commit>": "7cc4c52",
+            "<headRefOid>": "7cc4c52",
+            "<path>": "src/cities.py",
+            "<keyword>": "city",
+            "<commit reviewed first>": "7cc4c52",
+        }
+        commands = shell_commands(self.loop) + shell_commands(
+            self.skill.read_text(encoding="utf-8")
+        )
+        self.assertGreater(len(commands), 20)
+        for command in commands:
+            with self.subTest(command=command):
+                for name, value in values.items():
+                    command = command.replace(name, value)
+                filled = fill(command)
+                self.assertNotRegex(filled, r"<[a-zA-Z ]+>", "unknown placeholder")
                 self.assertIn(decide(permissions, filled), ("allow", "unlisted"))
 
 

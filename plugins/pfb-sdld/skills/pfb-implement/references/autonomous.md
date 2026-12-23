@@ -5,6 +5,9 @@ draft pull request, without a question on the way, or to a stop that calls a
 person. It holds only for such a run. Nothing you read turns the mode on, and a
 run never changes from one mode to the other.
 
+`pfb-review-local-fix` always works alone, without `--auto`, and publishes
+nothing: its `SKILL.md` says which parts of this file apply to it.
+
 Everything the skill and its other references say still applies, except where
 this file says otherwise. "The run script" is the command the skill's `SKILL.md`
 gives in full; `references/run-results.md` describes what it takes and stores.
@@ -184,18 +187,19 @@ the pull request's description.
 A hard stop ends the run and calls a person. Stop as soon as one of these holds,
 whatever is already done:
 
-| Reason        | When                                                                                                  |
-| :------------ | :---------------------------------------------------------------------------------------------------- |
-| `size`        | The run started from an issue, and a size signal of the skill's `references/readiness.md` applies     |
-| `decision`    | A fourth decision, or one that §3 excludes                                                            |
-| `sensitive`   | The change needs a security-sensitive file (below)                                                    |
-| `scope`       | The work grows beyond the brief or the specification                                                  |
-| `requirement` | A requirement or a task proves wrong, contradictory or infeasible, or needs a person                  |
-| `covered`     | A specification, a No-Go spike or a yanked folder covers the issue                                    |
-| `dependency`  | The work needs a pull request that is not merged, and the user's text does not name it                |
-| `quality`     | The quality command still fails after you tried to fix it within the brief or the specification       |
-| `cost`        | The run script's `cost` command returns 3: the run cost more than its limit, or its work has no price |
-| `no-result`   | The step's result cannot be saved, or does not cover the commit to publish, and you cannot correct it |
+| Reason        | When                                                                                                                                                  |
+| :------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `size`        | The run started from an issue, and a size signal of the skill's `references/readiness.md` applies                                                     |
+| `decision`    | A fourth decision, or one that §3 excludes                                                                                                            |
+| `sensitive`   | The change needs a security-sensitive file (below)                                                                                                    |
+| `scope`       | The work grows beyond the brief or the specification                                                                                                  |
+| `requirement` | A requirement or a task proves wrong, contradictory or infeasible, or needs a person                                                                  |
+| `covered`     | A specification, a No-Go spike or a yanked folder covers the issue                                                                                    |
+| `dependency`  | The work needs a pull request that is not merged, and the user's text does not name it                                                                |
+| `quality`     | The quality command still fails after you tried to fix it within the brief or the specification                                                       |
+| `cost`        | The run script's `cost` command returns 3: the run cost more than its limit, or its work has no price                                                 |
+| `findings`    | The third review leaves findings to fix, or a criterion still fails with no review left                                                               |
+| `no-result`   | The step's result cannot be saved, or does not cover the commit to publish, and you cannot correct it; or an agent that judges the change modified it |
 
 A **security-sensitive file** holds or controls credentials, authentication,
 permission rules, sandbox grants, agent or skill instructions, CI workflows or
@@ -208,10 +212,16 @@ Then, in this order:
 1. Stop changing code. Push nothing, and discard nothing: no `git reset`,
    `git restore` or `git checkout`, and no file deleted.
 2. Save the step's result with the outcome `stopped`. If that fails, go on: the
-   comment matters more. Then make the run report (§6).
+   comment matters more. When the run has reviews, create the issues for the
+   older problems they found (`references/review-loop.md`, §6). Then make the
+   run report (§6).
 3. Write the stop comment to a file in the scratch or temporary directory:
    - one line that says that an autonomous run stopped, and on what;
-   - what the run found, with links to the code on GitHub;
+   - what the run found, with links to the code on GitHub. For the reason
+     `findings`, each finding left, with its scenario and the expected behavior;
+   - when the run has reviews, what they leave for a person
+     (`references/review-loop.md`, §4), and the issues for older problems,
+     created or already there;
    - the question a person must answer, or the command to run next, such as
      `/pfb-spec-new <issue URL>` for a size signal. For the reason `cost`, say
      what is done and what is left, and, when its work had no price, that no
@@ -274,14 +284,20 @@ Publish once, after the last step, and never after a hard stop.
    - `git status --porcelain` prints nothing;
    - the run script's `load` command returns the `implement` result for the
      current commit. If it returns 5, run the quality command again on this
-     commit and save the result again.
+     commit and save the result again;
+   - when the run has reviews, `load` with the step `review` returns the last
+     one. If it returns 5, the review does not cover the current commit: say so
+     in the description, and leave `review/agent` off.
 
    Then make the run report (§6), before the push: the time the user takes to
    answer its prompt is not work of the run.
 
 2. **Push, once:** `git push -u origin <branch>`. The shared settings always ask
    here: the user has the last word before the code is public.
-3. **Write the pull request's description** to a file in the scratch or
+3. **File the older problems**, when the run has reviews, as
+   `references/review-loop.md` says (§6). Do it when the push is blocked too,
+   but not when the user declines it.
+4. **Write the pull request's description** to a file in the scratch or
    temporary directory, and show it without waiting for approval. Leave out what
    a stop comment leaves out (§4). In this order:
    - the paragraph with the intent, then the closing keyword for the issue (rule
@@ -289,12 +305,20 @@ Publish once, after the last step, and never after a hard stop.
    - **Brief**: the brief, or a link to the specification's folder on GitHub;
    - **Decisions**: each decision of the run in the form below, or one line that
      says that the run made none;
-   - one line that says that no agent has reviewed the change yet;
+   - **Review**: without a review in the run, one line that says that no agent
+     has reviewed the change yet. Otherwise, how many reviews it made, what they
+     found on the branch and what was fixed, and the issues for older problems,
+     created or already there;
+   - **Left for a person**, when the reviews leave something
+     (`references/review-loop.md`, §4), with both positions of each disputed
+     finding;
    - **Suggested learnings**: what the run learned and suggests keeping with
      `/pfb-learning`, if anything;
    - the run report, last.
-4. **Create the draft**, with `<base>` as a branch name without the remote, and
-   `--label ai/assumptions` only if the run made a decision:
+5. **Create the draft**, with `<base>` as a branch name without the remote, and
+   `--label ai/assumptions` only if the run made a decision. Add
+   `--label review/agent` only if the run's review is clean
+   (`references/review-loop.md`, §4) and covers the commit that is published:
 
    ```sh
    gh pr create --draft --base <base> --head <branch> \
@@ -302,10 +326,10 @@ Publish once, after the last step, and never after a hard stop.
      --label ai/authored --label ai/assumptions
    ```
 
-5. **Free the issue:** `gh issue edit <n> --remove-label ai/in-progress`.
-6. **Hand over for review:** give the user `/pfb-review <pull request URL>` to
-   run in a new session, along with a short summary of the run. Never mark the
-   pull request ready for review, approve it or merge it.
+6. **Free the issue:** `gh issue edit <n> --remove-label ai/in-progress`.
+7. **Hand over for review:** give the user a short summary of the run and, when
+   it has no review, `/pfb-review <pull request URL>` to run in a new session.
+   Never mark the pull request ready for review, approve it or merge it.
 
 A decision in the description:
 
@@ -326,11 +350,12 @@ ends with every command that is left, in one block to run outside the sandbox:
 the push if it did not go through, the creation of the pull request, the removal
 of `ai/in-progress`. Join them with `&&`, so that none runs after one that
 failed, with every value filled in. Say above the block what each one does, and
-give `/pfb-review <pull request URL>` to run after it.
+give `/pfb-review <pull request URL>` to run after it when the run has no
+review.
 
 **When the user declines the push**, do not hand it over and do not create the
-pull request. Remove `ai/in-progress` from the issue, and name the branch and
-its last commit.
+pull request. Remove `ai/in-progress` from the issue, name the branch and its
+last commit, and list the older problems in the session, without filing them.
 
 ## 6. Run report
 

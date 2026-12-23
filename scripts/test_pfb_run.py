@@ -322,6 +322,39 @@ class StartTest(RunScriptTestCase):
         self.assertNotIn("limit", done.stdout)
         self.assertIsNone(self.read_run(run)["limit_usd"])
 
+    def test_a_local_branch(self) -> None:
+        """Its branch is known from the start, and nothing will be pushed."""
+        done = self.run_script(
+            *("start", "--skill", "pfb-review-local-fix"),
+            *("--source", "branch:main", "--base", "main"),
+        )
+        self.assert_exit(done, 0)
+        run = done.stdout.splitlines()[0]
+        record = self.read_run(run)
+        self.assertEqual(record["source"], {"kind": "branch", "ref": "main"})
+        self.assertEqual(record["branch"], "main")
+        self.assertEqual(record["limit_usd"], 10)
+        self.assertIn("nothing is published", done.stdout)
+        self.assertNotIn("push", done.stdout)
+        self.assert_exit(self.record_branch(run), 2, "recorded when it started")
+        self.assert_exit(self.save(run, a_result("review")), 0)
+
+    def test_a_branch_is_the_source_of_one_skill(self) -> None:
+        for skill, source, message in (
+            ("pfb-implement", "branch:main", "only with it"),
+            ("pfb-review-local-fix", "12", "only with it"),
+            ("pfb-review-local-fix", "branch:missing", "rev-parse"),
+            ("pfb-review-local-fix", "branch:a$(id)", "neither"),
+            ("pfb-review-local-fix", "branch:-f", "neither"),
+        ):
+            with self.subTest(skill=skill, source=source):
+                done = self.run_script(
+                    *("start", "--skill", skill, "--source", source),
+                    *("--base", "main"),
+                )
+                self.assert_exit(done, 2, message)
+        self.assertFalse((self.data / "runs").exists())
+
     def test_only_the_owner_can_read_it(self) -> None:
         """A result can hold a suspected vulnerability."""
         folder = self.run_folder(self.start())
@@ -1025,6 +1058,20 @@ class SaveTest(RunScriptTestCase):
         self.assert_exit(self.save(self.start_on_branch(), other), 0)
 
 
+class ReviewLimitTest(RunScriptTestCase):
+    """A run makes at most three reviews, those after a failed check included."""
+
+    def test_a_fourth_review_is_refused(self) -> None:
+        run = self.start_on_branch()
+        for step in ("implement", "review", "fix", "review", "verify", "fix"):
+            self.assert_exit(self.save(run, a_result(step)), 0)
+        self.assert_exit(self.save(run, a_stop("review")), 0)
+        before = self.names(run)
+        self.assert_exit(self.save(run, a_result("review")), 4, "3 reviews")
+        self.assertEqual(self.names(run), before)
+        self.assert_exit(self.save(run, a_result("verify")), 0)
+
+
 class LoadTest(RunScriptTestCase):
     def setUp(self) -> None:
         super().setUp()
@@ -1364,6 +1411,29 @@ class MeasureTest(RunScriptTestCase):
         self.write_transcript([*self.records, headless, other, later])
         self.assertEqual(stamp(self.measure().began), stamp(self.ago(55)))
         self.assertEqual(self.measure().messages, 2)
+
+    def test_a_command_that_is_always_autonomous(self) -> None:
+        """/pfb-review-local-fix takes no --auto, and /pfb-review is another one."""
+        skill = "pfb-review-local-fix"
+        command = a_command(self.ago(70), skill)
+        content = command["message"]["content"].replace("--auto #12", "city-case")
+        headless = {**command, "origin": None}
+        headless["message"] = {"role": "user", "content": content}
+        typed = a_message(self.ago(70), f"Now /pfb-sdld:{skill} city-case")
+        for record in (headless, typed):
+            with self.subTest(record=record["message"]["content"][:20]):
+                self.write_transcript(
+                    [
+                        a_message(self.ago(90)),
+                        a_call(self.ago(80), "msg_before", output_tokens=1),
+                        record,
+                        a_message(self.ago(65), "Then /pfb-review 12."),
+                        a_call(self.ago(30), "msg_work", output_tokens=2),
+                    ]
+                )
+                self.assertEqual(self.outputs(skill=skill), [2])
+                began = self.measure(skill=skill).began
+                self.assertEqual(stamp(began), stamp(self.ago(70)))
 
     def test_a_text_after_an_older_command(self) -> None:
         """The work done before it in the session is not part of the run."""
