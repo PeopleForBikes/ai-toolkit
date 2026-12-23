@@ -47,6 +47,7 @@ SHARED_REFERENCES = {
         "pfb-verify",
     ),
     "references/acceptance-check.md": ("pfb-verify",),
+    "references/review-triage.md": ("pfb-review",),
 }
 
 
@@ -108,6 +109,28 @@ class PfbReviewCommentTest(unittest.TestCase):
         for command in commands:
             with self.subTest(command=command):
                 self.assertNotRegex(command, r"(?:^|\s)(?:--repo|-R)")
+
+
+class ReviewTriageTest(unittest.TestCase):
+    """The rules two skills classify findings with."""
+
+    text = (SKILLS / "pfb-review/references/review-triage.md").read_text("utf-8")
+
+    def test_the_classes_are_those_of_a_result(self) -> None:
+        """The script refuses a finding whose class it does not know."""
+        named = re.findall(r"(?m)^- \*\*[^*]+\*\* \(`([a-z]+)`\):", self.text)
+        script = (ROOT / "plugins/pfb-sdld/scripts/pfb_run.py").read_text("utf-8")
+        known = re.search(r'"class": one_of\((.*?)\)', script)
+        assert known is not None
+        self.assertEqual(named, re.findall(r'"([a-z]+)"', known[1]))
+
+    def test_pfb_review_says_what_becomes_of_each(self) -> None:
+        skill = (SKILLS / "pfb-review/SKILL.md").read_text(encoding="utf-8")
+        step = skill.split("## Step 3:")[1].split("\n## ")[0]
+        for name in re.findall(r"(?m)^- \*\*([^*]+)\*\* \(`", self.text):
+            with self.subTest(name=name):
+                self.assertIn(f"- **{name}**:", step)
+        self.assertIn("ask the user instead of choosing", prose(step))
 
 
 # The two reads that tell whether the local base branch is already current

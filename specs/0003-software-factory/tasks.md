@@ -281,7 +281,7 @@ commands, and records the results.
     if needed.
   - _Requirements: 3.1, 17.1, 17.3_
 
-- [ ] 21. Share the triage rules
+- [x] 21. Share the triage rules
   - Move the classes of Step 3 of `plugins/pfb-sdld/skills/pfb-review/SKILL.md`
     to its `references/review-triage.md`, without changing how `pfb-review`
     works: it still asks the user about a finding it cannot classify. List the

@@ -90,26 +90,15 @@ gh api "repos/<repo>/contents/<path>?ref=<head commit>" --jq .content \
   | base64 --decode
 ```
 
-Then classify it:
+Then classify it with `references/review-triage.md` (in this skill). What
+becomes of each class:
 
-- **Belongs to the branch**: the change introduces it, or it sits in code the
-  change touches and its fix belongs in this pull request. It goes back to the
-  author in the review summary (Step 7), not into an issue.
-- **Loosely connected**: the problem was already in the repository and the
-  change only reveals it, it sits in nearby code the pull request does not need
-  to touch, or it calls for follow-up work beyond the pull request's intent. It
-  becomes an issue (Step 5).
-- **In a dependency**: the root cause is in an open-source dependency, at the
-  version the project locks. Name the package, the version and the upstream
-  repository (from the package metadata). See Step 6.
-- **Not a problem**: a false positive, or deliberate behavior. Say why; check
-  `specs/learnings/` and the spec's `findings.md`, if any, which record
-  deliberate behavior that looks like a bug.
-
-Judge "belongs to the branch" against the intent stated at the top of the pull
-request's description and in the issues it closes. When you cannot classify a
-finding, in particular between the first two, or you do not know whether the
-behavior is intended, ask the user instead of choosing.
+- **Belongs to the branch**: it goes back to the author in the review summary
+  (Step 7), not into an issue.
+- **Loosely connected**: it becomes an issue (Step 5).
+- **In a dependency**: see Step 6.
+- **Not a problem**: nothing is recorded; say why.
+- **Cannot tell**: ask the user instead of choosing.
 
 ## Step 4: Agree on what to record
 
