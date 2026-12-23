@@ -55,8 +55,9 @@ complete a result yourself, and never read a missing one as "nothing found".
    - the intent of the change: the brief, or the path of the specification, or
      else the messages of the branch's commits, which you present as what its
      author says;
-   - the findings of the run so far, each with its title, its class and its last
-     status.
+   - the findings of the run so far, each with its title, its class, its
+     `where`, `scenario` and `expected` as the reviewer who found it wrote them,
+     the commit that review covered, and its last status.
 
    Leave out why a finding was disputed or how it was fixed, and your own
    opinion: they would tell it what to conclude.

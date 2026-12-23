@@ -759,3 +759,6 @@ test of the text, and not tried in a run since:
   that the base had fixed since the branch started was not there, so it counted
   as the branch's and would have been fixed twice. The reviewer now looks at the
   commit the branch started from, found as in §1.8.
+- A new reviewer had to check that the fixed problems were gone, but was only
+  told their titles. It now gets where each one was, its scenario and the
+  expected behavior, and still not how it was fixed or why it was disputed.

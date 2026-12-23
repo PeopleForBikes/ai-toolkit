@@ -390,12 +390,13 @@ One round, at most three in a run:
    disputes it with a reason, runs the quality command and commits. Back to 1.
 
 The comparison uses the commands of the acceptance check. A new reviewer starts
-for each round, and is told the title, the class and the status of the earlier
-findings, but not why one was disputed: it repeats the title of a problem it
-finds again, which is how the run recognizes a disputed one. The script refuses
-to save a fourth review, as it does a fourth decision. A review saved again as
-stopped, for the same commit and right after, is not another one: the cost is
-compared once the review is saved.
+for each round, and is told the title, the class, the place, the scenario, the
+expected behavior and the status of the earlier findings, but not why one was
+disputed or how one was fixed: it repeats the title of a problem it finds again,
+which is how the run recognizes a disputed one. The script refuses to save a
+fourth review, as it does a fourth decision. A review saved again as stopped,
+for the same commit and right after, is not another one: the cost is compared
+once the review is saved.
 
 The loop ends when nothing is left to fix. A disputed finding or one the
 reviewer could not classify does not start another round; it goes to "Left for a
