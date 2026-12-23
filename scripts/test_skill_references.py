@@ -1221,6 +1221,13 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("`vulnerability` is `true` when what you saw", check)
         marker = "starts with `Suspected vulnerability:`"
         self.assertIn(marker, check)
+        # Every agent can write in "open", and only this start holds an entry back.
+        results = prose((folder / "run-results.md").read_text("utf-8"))
+        self.assertIn(marker, results)
+        for name in ("implementer", "reviewer"):
+            with self.subTest(agent=name):
+                agent = ROOT / f"plugins/pfb-sdld/agents/{name}.md"
+                self.assertIn(marker, prose(agent.read_text("utf-8")))
         loop = prose((folder / "review-loop.md").read_text("utf-8"))
         self.assertIn(marker, loop)
         self.assertIn("expected, and its own `vulnerability`", loop)
