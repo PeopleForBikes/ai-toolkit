@@ -365,8 +365,9 @@ too low for a specification.
 
 The run files one issue, labeled `ai/authored`, for each older problem its
 reviews found. The pull request gets `review/agent` when the last review left
-nothing to fix or to decide, and `ai/needs-human` when one of the repository's
-own checks could not run. A person still reviews and merges it.
+nothing to fix and no finding is disputed or unclear, even if it leaves you a
+question, and `ai/needs-human` when one of the repository's own checks could not
+run. A person still reviews and merges it.
 
 To implement alone and review yourself, use `/pfb-implement --auto` or
 `/pfb-spec-implement --auto`, whose pull request says that no agent reviewed it.

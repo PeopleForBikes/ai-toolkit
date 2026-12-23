@@ -8,9 +8,9 @@ what it cost.
 Status: complete for phase 1, with one gap: no specification has been
 implemented in autonomous mode yet, only refused by the gate (§3.4). Phase 2 is
 complete, with its two real runs (§3.6). Phase 3 is complete, with its three
-real runs (§3.8). Phase 4 is complete, with its real run (§3.15). Phase 5 is
-written, and has not run for real yet (task 30). Keep this file current as the
-code changes.
+real runs (§3.8). Phase 4 is complete, with its real run (§3.15). Phase 5 has
+run for real on an issue (§3.18), and not yet on a specification. Keep this file
+current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -103,8 +103,8 @@ the user sees nothing before the code changes. So the implementer of an issue
 works in two turns, and the coordinator records the branch and the brief between
 them, relying on §2.20.
 
-**Caught by**: writing `pfb-run` (task 27.2) against criterion 3.2. No run has
-tried the two turns yet.
+**Caught by**: writing `pfb-run` (task 27.2) against criterion 3.2. The run of
+§3.18 did it, and the brief came before the first change to a file.
 
 ### 1.10 A command without `--auto` moves the start of the cost
 
@@ -817,4 +817,53 @@ The team's decisions on the questions it left open:
 - **17.10 wins over 18.1**: a local review loop that stops creates no issue. It
   lists the older problems in the session.
 
-**Not tried since**: `can-review` has unit tests, but no run has used it.
+**Tried since** (§3.18): `can-review` allowed a first review. No run has reached
+a fourth.
+
+### 3.18 The first real run of phase 5
+
+`/pfb-run --limit 20` (2026-12-23) on brokenspoke-analyzer #1381, with the
+user's text "Stack on #1376: do not wait for it to merge.", in the sandbox
+without permission prompts. It went from the command to the block of commands in
+41 minutes, with no message from the user, for $4.20 by the run report. The
+change is two comparisons in one SQL file.
+
+| Step             | Time   |  Cost | Result                                         |
+| :--------------- | :----- | ----: | :--------------------------------------------- |
+| Implementation   | 4 min  | $1.29 | One commit, `just ci` passed, no decision      |
+| Review           | 2 min  | $1.54 | Three findings, all older: nothing to fix      |
+| Acceptance check | 31 min | $1.25 | 3 criteria and `bna-bench` passed, 1 `not-run` |
+
+- **The gate** tried the "Needs" command of `bna-bench` in a worktree of the
+  base (16.6), and took the branch of #1376 as the base. A first try, started by
+  mistake in ai-toolkit, was refused in 30 seconds, and wrote nothing (1.4).
+- **The brief** was shown before the code changed, with the two turns of §1.9.
+- **Each step was announced**, and the cost compared after each one (19.7).
+- **Older problems**: two of the three were already covered by #1379 and #1380,
+  which the run found and read. It filed the third as #1420, with `ai/authored`
+  alone (18.1 to 18.4).
+- **The push** was blocked, as it always is there. The block holds the three
+  commands left, with the labels (6.3).
+- **Checked by hand afterwards**: the before/after table of the description is
+  what the implementer's script printed, for each of the 20 cases.
+
+What it showed that no trial had:
+
+- **A criterion about the pull request itself cannot be checked before it
+  exists.** The fourth one asks the description to record a comparison, so it is
+  `not-run` and left for a person. `/pfb-issue` could keep such a criterion out
+  of an issue meant for an agent.
+- **A change can pass its checks and still make a street worse.** With
+  `oneway=Yes` and `oneway:bicycle=No`, a street that was two-way for bikes by
+  accident becomes one-way until #1380 is fixed. The reviewer classified it as
+  older and named it in `open`, and the description asks a person about the
+  order of the two. `review/agent` applies all the same, since nothing is left
+  to fix (9.4): the label does not mean that no question is left.
+- **`bna-bench` passed without exercising the change**: no reference city has a
+  capitalized value. Only the verifier's edited tags showed the difference.
+- **The report counts repository checks with the criteria**: "4 passed" is three
+  criteria and `bna-bench`.
+
+**Limits**: one small change, with no fix, no failed criterion, no decision and
+no stop, so the way back from the check to the loop (15.6, 15.7) has only been
+tested in the script. Nothing was disputed. No specification has been run.
