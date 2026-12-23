@@ -605,6 +605,19 @@ class AcceptanceCheckTest(unittest.TestCase):
         self.assertIn("`git log -1 --decorate=full --format=%D <headRefOid>`", pull)
         self.assertIn("always the local branch it was checked out to", prose(self.reference))
 
+    def test_one_repository_is_read(self) -> None:
+        """In the clone of a fork, `gh` reads `upstream` unless told otherwise."""
+        commands = [
+            command
+            for command in shell_commands(self.skill.read_text(encoding="utf-8"))
+            if re.match(r"gh pr (?:view|list|checkout) ", command)
+        ]
+        self.assertEqual(len(commands), 3)
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertIn(" --repo <repo>", command)
+        self.assertIn("is the repository of `origin`", self.step_one())
+
     def test_names_of_branches_are_limited(self) -> None:
         """Git accepts a name such as `a$(id)`, which a shell would run."""
         names = self.step_one().split("**A branch**")[0]
