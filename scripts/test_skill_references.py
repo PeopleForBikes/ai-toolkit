@@ -592,6 +592,13 @@ class AcceptanceCheckTest(unittest.TestCase):
         section = prose(self.reference.split("## 1. Start the verifier")[1])
         self.assertIn("start it only once the user agreed to that", section)
 
+    def test_a_fork_is_not_taken_for_a_branch_of_this_repository(self) -> None:
+        """The head branch of a fork can be named `main` too."""
+        pull = self.step_one().split("**A pull request**")[1]
+        self.assertIn("(`isCrossRepository`), never use that name", pull)
+        self.assertIn("`git log -1 --decorate=full --format=%D <headRefOid>`", pull)
+        self.assertIn("always the local branch it was checked out to", prose(self.reference))
+
     def test_names_of_branches_are_limited(self) -> None:
         """Git accepts a name such as `a$(id)`, which a shell would run."""
         names = self.step_one().split("**A branch**")[0]

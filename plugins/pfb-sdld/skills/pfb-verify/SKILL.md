@@ -96,6 +96,13 @@ agreements, as when GitHub cannot be read.
    again and go on with this pull request. Do not start again from the branch,
    which can have another name here: the number, the author check and the base
    stay those of the pull request.
+4. `<branch>`, from here on, is `headRefName`. For a pull request from a fork
+   (`isCrossRepository`), never use that name: here, it can be an unrelated
+   branch, such as this repository's `main`. Take the local branch at the commit
+   to check, listed under `refs/heads/` by
+   `git log -1 --decorate=full --format=%D <headRefOid>`; with several, ask
+   which one. When there is none, ask the user to check it out as in step 3,
+   even if the commit is already here.
 
 Then, for both:
 

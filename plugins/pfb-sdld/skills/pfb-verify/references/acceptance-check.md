@@ -22,10 +22,11 @@ hash of the commit under check, `<default>` the repository's default branch.
    git ls-files --others --exclude-standard | git hash-object --stdin-paths
    ```
 
-   `<branch>` is `origin/<branch>` when only `origin` has it. The last command
-   gives the content of the files git does not track, which the others do not
-   show. If it fails, as on a repository inside this one, say in the report that
-   those files were not compared.
+   `<branch>` is `origin/<branch>` when only `origin` has it, and for a pull
+   request from a fork, always the local branch it was checked out to. The last
+   command gives the content of the files git does not track, which the others
+   do not show. If it fails, as on a repository inside this one, say in the
+   report that those files were not compared.
 
 2. Start the agent `pfb-sdld:verifier`. It reads the code and the diff: when
    their author is outside the team, or was not checked, start it only once the
