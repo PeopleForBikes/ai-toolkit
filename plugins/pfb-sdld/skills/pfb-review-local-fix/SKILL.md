@@ -133,7 +133,9 @@ In the session, in this order:
   of each disputed finding;
 - **older problems**: each with its scenario and where it is. For those the user
   wants to record, give `/pfb-issue <the problem, in one line>`;
-- suspected vulnerabilities, apart, with how to report them privately;
+- suspected vulnerabilities, apart, with how to report them privately. For each
+  one of the branch, name the commit that fixes it, to be read before the branch
+  is pushed, or say that the branch still has it and should not be pushed yet;
 - the decisions the run made, if any;
 - the run report, as the `report` command prints it (`references/autonomous.md`,
   §6).
