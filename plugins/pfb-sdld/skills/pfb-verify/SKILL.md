@@ -61,6 +61,14 @@ branch checked out here can hold the code of someone outside the team. When
 GitHub cannot be read, tell the user that the author was not checked, and ask
 whether to go on.
 
+When no pull request has that name, the branch can still be an outsider's: `gh`
+can give the branch of a fork another name here, such as `<owner>/main`. Run
+`git config --get-regexp '^branch\.<branch>\.'`. A `remote` other than `origin`,
+or a `merge` under `refs/pull/`, means that it may come from a fork: tell the
+user that its author was not checked, and ask for the number of its pull
+request. With a number, go on as for a pull request; without one, only if the
+user agrees to run the code of someone who may be outside the team.
+
 **A pull request** must belong to the repository of `origin`.
 
 1. **Check the author**: make steps 1 and 2 of `references/github-input.md`. For
@@ -81,7 +89,10 @@ whether to go on.
    `git fetch origin`; when that is blocked, follow rule 3 of
    `references/github-output.md`, comparing the hashes of the pull request's
    branch. For a pull request from a fork, whose branch `origin` does not have,
-   ask the user to check it out, and start again from that branch.
+   ask the user to check it out with `gh pr checkout <number>`, then make step 2
+   again and go on with this pull request. Do not start again from the branch,
+   which can have another name here: the number, the author check and the base
+   stay those of the pull request.
 
 Then, for both:
 
