@@ -60,8 +60,22 @@ line what the step gave and which one starts. Name the step in the description
 of the agent you start too. When a step reaches a hard stop, or `cost` returns
 3, start no other step: go to "At a hard stop".
 
-**If the user writes during the run**, give what concerns the change to the
-implementer, word for word, now or when you next continue it.
+**If the user writes during the run**, what concerns the change is a correction,
+which goes to the implementer, word for word:
+
+- while the implementer works, now;
+- while an agent reviews or checks, once that step has ended and its result is
+  saved, since a change to the branch would void it. Give it with the findings
+  to fix, or alone when there are none.
+
+A correction given after Step 2 is work for the review loop, as a finding is:
+run `can-review <run>` first, since the change will need a review. On 4, save
+the last result again with the outcome `stopped` and the reason `findings`, put
+the correction in the message, and stop. Otherwise continue the implementer,
+whose result is that of the step `fix`, without findings when it had none. Check
+and save it as §3 of `references/review-loop.md` says, review the new commit
+(§2), then make Step 4 again. Tell the reviewer of the correction, with the
+intent of the change.
 
 ## Step 1: Start gate
 
@@ -137,7 +151,10 @@ Follow §1 of `references/acceptance-check.md`, with a new verifier each time.
 - for an issue, those of the brief you recorded, numbered `AC1`, `AC2`, …;
 - for a specification, every one of its `requirements.md`, with their own
   numbers, such as `17.1`. Leave none out, not even one that no task of
-  `tasks.md` names: the implementation is the most likely to have missed it.
+  `tasks.md` names: the implementation is the most likely to have missed it;
+- for both, each correction of the user that asks for a behavior, word for word,
+  numbered `U1`, `U2`, …. Leave out a criterion that a correction replaces, and
+  say so in the pull request.
 
 Save the result, then:
 
@@ -149,6 +166,10 @@ Save the result, then:
 - otherwise, go on. A criterion that is `not-run` is never told as passed.
 
 ## Step 5: Publication
+
+Start only when no correction of the user is waiting: go through their messages
+since the start of the run, and give the implementer any it did not get, as
+above. Look again right before the push.
 
 Follow §5 of `references/autonomous.md`. **Before the push**, and so before you
 hand its command over, tell the user of each suspected vulnerability of the

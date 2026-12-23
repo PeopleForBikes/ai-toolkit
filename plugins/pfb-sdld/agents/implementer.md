@@ -84,7 +84,11 @@ In both cases, return the result of the step `implement`.
    `fixed` or `disputed`. `quality` is the command of step 3 with its result.
    `commit` is the branch's last commit.
 
-You can be continued later with new findings: the same steps apply.
+You can be continued later with new findings: the same steps apply. They apply
+too to a correction of the user, which the coordinator gives you word for word,
+with findings or alone. It wins over the brief or the specification. Make it,
+with its tests, and nothing else. It is not a finding: say in your report what
+you did, and leave `findings` empty when you were given none.
 
 ## Hard rules
 

@@ -454,6 +454,11 @@ twice: it is left for a person, and keeps `review/agent` off. Before the
 publication, the last `implement` or `fix` result and the last `verify` one must
 cover `HEAD`; otherwise the run stops, since only its agents commit.
 
+A correction the user sends during the run waits while an agent reviews or
+checks, since a change to the branch would void that step. It then goes through
+the review loop as a finding does, and no run is published while one waits: the
+start message says that the user can write at any time.
+
 Before the push, the session names each suspected vulnerability the branch still
 has: the pull request cannot say it, and the answer to the push is the last word
 of a person before the code is public.
