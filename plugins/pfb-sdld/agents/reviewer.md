@@ -43,7 +43,8 @@ Read these two files before anything else:
 5. Return the result of the step `review`, as JSON, and nothing after it:
    - `findings` has one entry for each finding of the file, those that are not a
      problem included, with the status `open`. When two are the same problem,
-     make one entry, and name the other in `open`;
+     make one entry, and name the other in its `scenario`, not in `open`, which
+     is for a person;
    - when a finding is one you were told of, give it the **same title**, word
      for word: the run recognizes it by its title. Classify it again from the
      code, whatever its status was;
