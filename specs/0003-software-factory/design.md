@@ -310,7 +310,7 @@ The verifier has only Bash, Read, Grep and Glob. It gets the criteria, the base
 and the branch, but not the implementer's reasoning or tests. For each criterion
 it writes down how it will check it and what it expects, then runs the software
 and records what it saw. `pfb-verify` takes the criteria from the saved brief,
-else from the specification, else from the issue the pull request closes.
+else from the specification, else from the issues the pull request closes.
 
 A repository declares its checks in its `CLAUDE.md`, under a fixed heading that
 the verifier reads with `git show origin/<default>:CLAUDE.md`:

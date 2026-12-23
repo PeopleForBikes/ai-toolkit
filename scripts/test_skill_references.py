@@ -720,6 +720,14 @@ class AcceptanceCheckTest(unittest.TestCase):
         self.assertIn("An issue can be in another repository", criteria)
         self.assertIn("never give it that of another", text.split("## Step 3:")[1])
 
+    def test_every_issue_it_closes_is_checked_or_named(self) -> None:
+        """`Closes #12, closes #14` closes both at merge."""
+        text = prose(self.skill.read_text(encoding="utf-8"))
+        criteria = text.split("## Step 2:")[1].split("## Step 3:")[0]
+        self.assertIn("(`closingIssuesReferences`), every one of them", criteria)
+        report = text.split("## Step 5:")[1].split("## Step 6:")[0]
+        self.assertIn("each issue the pull request closes whose criteria were not", report)
+
     def test_no_command_prompts(self) -> None:
         """An ask rule would stop the check of an unattended run."""
         permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]

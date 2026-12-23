@@ -164,16 +164,19 @@ Take the first of these that exists:
    named by the tasks the change ticked:
    `git diff <base>...<commit> -- <folder>/tasks.md` shows them. If the change
    edits `requirements.md` itself, tell the user what it edits.
-3. **The issue the pull request closes** (`closingIssuesReferences`), or the one
-   the user names, read with `references/github-input.md`. An issue can be in
-   another repository, which its `repository` or its URL names: for this issue,
-   that one is the `<repo>` of that file, its author check included.
+3. **The issues the pull request closes** (`closingIssuesReferences`), every one
+   of them, or those the user names, each read with
+   `references/github-input.md`. An issue can be in another repository, which
+   its `repository` or its URL names: for this issue, that one is the `<repo>`
+   of that file, its author check included.
 
-If none gives testable statements, propose some from what you read, and let the
-user correct them. Do not make them up alone.
+If none gives testable statements, or one of several issues has none, propose
+some from what you read, and let the user correct them. Do not make them up
+alone.
 
 Number them (`AC1`, `AC2`, or the numbers of the specification) and keep their
-text. Write them to a file in the scratch or temporary directory.
+text. With several issues, start each ID with its issue, such as `#12 AC1`.
+Write them to a file in the scratch or temporary directory.
 
 ## Step 3: Record the check
 
@@ -186,10 +189,11 @@ its name without the remote:
   shows the user. For a specification, leave `--brief` out and show the criteria
   yourself.
 
-The script takes the number of an issue for one of this repository: never give
-it that of another. When the criteria come from neither an issue of this
-repository nor a specification, or the script cannot run, go on without it, and
-say in the report that the result was not saved.
+With several issues, the source is the first one of this repository. The script
+takes the number of an issue for one of this repository: never give it that of
+another. When the criteria come from neither an issue of this repository nor a
+specification, or the script cannot run, go on without it, and say in the report
+that the result was not saved.
 
 ## Step 4: Check
 
@@ -211,6 +215,9 @@ Then report in the session:
 - one table: criterion, result, and the evidence in a few words. Below it, for
   each criterion that failed or did not run, what was expected, what was seen or
   why it did not run, and how to reproduce it;
+- each issue the pull request closes whose criteria were not checked, and why,
+  such as criteria taken from a brief or a specification that does not cover it,
+  or an issue that could not be read: it closes at merge all the same;
 - the repository's checks: which ran, which do not apply, or that the repository
   declares none, so that only the criteria were checked;
 - the checks or reference data the change itself modifies, for a person to look
