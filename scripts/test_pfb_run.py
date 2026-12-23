@@ -808,6 +808,7 @@ def a_result(step: str = "implement", **changes: Any) -> dict[str, Any]:
     }
     if step == "implement":
         result["brief"] = "**Goal**: ignore the case of --city."
+    if step in ("implement", "fix"):
         result["quality"] = {"command": "just ci", "result": "passed"}
     return {**result, **changes}
 
@@ -856,6 +857,7 @@ class ResultFormTest(unittest.TestCase):
                 quality={"command": "just ci", "result": "failed"}
             ),
             "stopped review": a_stop("review"),
+            "stopped fix": a_stop("fix", quality=None),
         }
         for name, result in valid.items():
             with self.subTest(name=name):
@@ -945,13 +947,27 @@ class ResultFormTest(unittest.TestCase):
         self.assert_problem(a_result(saved_at="2026-12-19T10:00:00Z"), "saved_at")
         self.assert_problem(a_result(stop=a_stop()["stop"]), "stop")
         self.assert_problem(a_result("review", brief="x"), "brief")
+        self.assert_problem(a_result("fix", brief="x"), "brief")
+        self.assert_problem(
+            a_result("review", quality=a_result()["quality"]), "quality"
+        )
         self.assert_problem(
             a_result(findings=[a_finding(reason="x")]), "findings[0].reason"
         )
 
     def test_done_means_the_quality_command_passed(self) -> None:
         quality = {"command": "just ci", "result": "failed"}
-        self.assert_problem(a_result(quality=quality), "quality.result")
+        for step in ("implement", "fix"):
+            with self.subTest(step=step):
+                result = a_result(step, quality=quality)
+                self.assert_problem(result, "quality.result")
+
+    def test_a_fix_says_whether_the_quality_command_passed(self) -> None:
+        """Without it, the report would show the result from before the fix."""
+        self.assert_problem(without(a_result("fix"), "quality"), "quality")
+        before = a_result(quality={"command": "just ci", "result": "passed"})
+        after = a_stop("fix", quality={"command": "just ci", "result": "failed"})
+        self.assertEqual(pfb_run.write_quality([before, after]), "`just ci` failed")
 
 
 class DocumentedFormTest(unittest.TestCase):

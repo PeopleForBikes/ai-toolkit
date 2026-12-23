@@ -656,3 +656,29 @@ throwaway repositories, with a stand-in for `gh`.
   and results of the steps `review` and `fix` (20.1).
 - **Not covered**: the 15 commits that fixed the findings of §3.10 and §3.11
   came after this check. The merged version has not checked a real pull request.
+
+### 3.13 A trial of the review loop on planted errors
+
+`/pfb-review-local-fix` (2026-12-22) ran headless, with the permission mode
+`bypassPermissions` and a limit of $5, on a throwaway branch with two planted
+errors, in a file that already had an older one. It took 5 minutes and three
+reviews, and cost $2.33 by the run report, $2.42 by Claude Code.
+
+- The first review found the three problems, and the reviewer classified them as
+  planned. The implementer fixed the two of the branch, each with a test it saw
+  fail first, and left the older one, which the report lists.
+- The second review found two problems in the first fix, which the implementer,
+  continued with `SendMessage`, fixed too. The third found only the older one.
+- Nothing was sent to GitHub, and no such command was tried.
+
+Three flaws, corrected on the branch and not tried again since:
+
+- The report said "Quality: not run", although the tests ran for each fix: only
+  `implement` recorded the quality command. `fix` now does too.
+- The implementer wrote its commit messages next to the repository: nobody had
+  told it where the scratch directory is. The coordinator now does.
+- In each round, the reviewer lost one command, refused because it had a loop
+  and variables ("A variable in this command can't be checked before it runs").
+  `reviewer.md` now asks for one plain command at a time.
+
+**Limit**: one short file, and nothing disputed, unclear or stopped.

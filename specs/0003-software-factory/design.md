@@ -489,9 +489,10 @@ when there is no limit, as in phase 1.
   of `size`, `decision`, `sensitive`, `scope`, `requirement`, `covered`,
   `dependency`, `quality`, `cost`, `findings`, `no-result`) and a `message`.
 - `implement` also has `brief`, the text of the brief or the path of the
-  specification, and `quality` (the command and its result). Both can be `null`
-  when the step stopped before it had them. A step that is `done` passed its
-  quality command.
+  specification. `implement` and `fix` have `quality` (the command and its
+  result): without that of the fix, the report would show the result from before
+  it. Both can be `null` when the step stopped before it had them. A step that
+  is `done` passed its quality command.
 - The script adds `saved_at` when it stores a result. Phase 2 needs it to tell
   which API calls belong to which step.
 - The script refuses a field that is missing, wrong or not expected, and names

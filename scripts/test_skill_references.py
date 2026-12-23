@@ -587,6 +587,14 @@ class AgentsTest(unittest.TestCase):
         text = prose((self.folder / "implementer.md").read_text(encoding="utf-8"))
         self.assertIn("never amend or rebase what was reviewed", text)
 
+    def test_the_implementer_leaves_no_file_behind(self) -> None:
+        """Without a folder of its own, it wrote next to the repository."""
+        text = prose((self.folder / "implementer.md").read_text(encoding="utf-8"))
+        self.assertIn("never in the repository, nor next to it", text)
+        loop = SKILLS / "pfb-review-local-fix/references/review-loop.md"
+        given = prose(loop.read_text(encoding="utf-8")).split("Give the implementer:")
+        self.assertIn("the folder for its temporary files", given[1])
+
     def test_the_reviewer_repeats_a_known_title(self) -> None:
         """A disputed finding with a new title would start another round."""
         text = prose((self.folder / "reviewer.md").read_text(encoding="utf-8"))

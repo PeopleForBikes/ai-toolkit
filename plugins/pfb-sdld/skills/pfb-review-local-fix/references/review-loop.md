@@ -80,10 +80,13 @@ complete a result yourself, and never read a missing one as "nothing found".
 1. Give the implementer:
    - each finding left to fix, with all its fields;
    - `<branch>`, `<base>` and the repository's root;
+   - the folder for its temporary files: your scratch or temporary directory,
+     outside the repository;
    - how many decisions the run has left, out of three;
    - for a new implementer, the intent of the change, as in §2.
 2. When it reports back, check its result:
-   - each finding you gave is in it, `fixed` or `disputed`;
+   - each finding you gave is in it, `fixed` or `disputed`, and `quality` names
+     the project's quality command;
    - its `commit` is what `git log -1 --format=%H HEAD` prints,
      `git branch --show-current` names `<branch>`, and `git status --porcelain`
      prints nothing;

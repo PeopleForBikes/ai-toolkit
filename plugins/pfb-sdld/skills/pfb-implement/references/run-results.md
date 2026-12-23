@@ -102,12 +102,13 @@ is one of the step `implement`:
 
 Every field is needed, and no other is accepted:
 
-- `step` is `implement`, `review`, `fix` or `verify`. `brief` and `quality`
-  belong to `implement` only: the text of the brief, or the path of the
-  specification's folder; and the quality command with its last result, `passed`
-  or `failed`.
-- `outcome` is `done` or `stopped`. An `implement` step is `done` only when its
-  quality command passed.
+- `step` is `implement`, `review`, `fix` or `verify`.
+- `brief` belongs to `implement` only: the text of the brief, or the path of the
+  specification's folder.
+- `quality` belongs to `implement` and `fix` only: the quality command with its
+  last result, `passed` or `failed`.
+- `outcome` is `done` or `stopped`. An `implement` or `fix` step is `done` only
+  when its quality command passed.
 - `commit` is the full hash of the commit the result covers:
   `git log -1 --format=%H`. Commit first, then save.
 - `decisions` are those the run made alone during the step. `confidence` and

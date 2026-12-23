@@ -624,6 +624,7 @@ def result_problems(result: Any) -> list[str]:
     if get(result, "step") == "implement":
         # A run can stop before it wrote the brief or ran the quality command.
         needed["brief"] = or_null(text) if stopped else text
+    if get(result, "step") in ("implement", "fix"):
         needed["quality"] = or_null(quality) if stopped else quality
     problems = list(fields(result, "", needed))
     failed = get(get(result, "quality"), "result") == "failed"

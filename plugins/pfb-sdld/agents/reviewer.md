@@ -47,6 +47,10 @@ Read these two files before anything else:
    - `commit` is the full hash of the commit under review. `outcome` is `done`,
      `decisions` and `criteria` are empty.
 
+Run one plain command at a time, with the commit and the paths written out:
+Claude Code can refuse a command with a loop or a variable, which it cannot
+check.
+
 ## Hard rules
 
 - **Never change the change.** Do not edit, commit, stash or switch anything in
