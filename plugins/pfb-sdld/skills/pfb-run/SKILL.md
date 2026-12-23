@@ -77,6 +77,14 @@ and save it as §3 of `references/review-loop.md` says, review the new commit
 (§2), then make Step 4 again. Tell the reviewer of the correction, with the
 intent of the change.
 
+**Check that each correction was made**, whenever it was given: the result does
+not show it. The implementer's report names the commit that makes it, which
+`git log --oneline <base>..<branch>` lists, or says why the code needed no
+change. When it does neither, ask for it once, then stop, with the reason
+`no-result`. A correction that needed no change needs no new review or check: go
+on from where the run was, and give the reason to the user and in the pull
+request.
+
 ## Step 1: Start gate
 
 Make every check of `references/autonomous.md` §1, the repository checks

@@ -87,8 +87,9 @@ In both cases, return the result of the step `implement`.
 You can be continued later with new findings: the same steps apply. They apply
 too to a correction of the user, which the coordinator gives you word for word,
 with findings or alone. It wins over the brief or the specification. Make it,
-with its tests, and nothing else. It is not a finding: say in your report what
-you did, and leave `findings` empty when you were given none.
+with its tests, and nothing else. It is not a finding: leave `findings` empty
+when you were given none. In your report, name the commit that makes it, or say
+why the code needed no change: the coordinator checks it, for each correction.
 
 ## Hard rules
 
