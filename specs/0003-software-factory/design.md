@@ -460,8 +460,9 @@ the review loop as a finding does, and no run is published while one waits: the
 start message says that the user can write at any time.
 
 Before the push, the session names each suspected vulnerability the branch still
-has: the pull request cannot say it, and the answer to the push is the last word
-of a person before the code is public.
+has, since the pull request cannot say it. The run then does not push: only
+opt-in settings make a push ask, so it hands the commands over, and a person has
+the last word before the code is public.
 
 ### 11. Changes to the existing skills
 

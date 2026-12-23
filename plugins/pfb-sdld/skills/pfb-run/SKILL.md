@@ -178,11 +178,13 @@ mention:
 
 - one that the branch still has, disputed, `unclear` or shown by the acceptance
   check: say what it is, that the branch should not be pushed yet, and how to
-  report it privately;
-- one that the run fixed: name the commit, to be read before the push.
+  report it privately. Then do not run the push, not even to try it: nothing
+  else is sure to ask the user before the code is public. End the run as when
+  the push is blocked, with every command that is left;
+- one that the run fixed: name the commit, to be read before the push, and go
+  on.
 
-Do not wait for an answer: the prompt of the push asks for it. When the push is
-handed over, repeat the warning right above the commands.
+When the push is handed over, repeat the warning right above the commands.
 
 Then give the user a short summary: the pull request or the commands left to
 run, what was reviewed, fixed and checked, and what is left for a person.

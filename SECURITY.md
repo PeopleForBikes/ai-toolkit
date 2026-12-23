@@ -402,8 +402,9 @@ decisions and on the cost.
   not write the change, but they can run on the same model, and miss the same
   thing. `review/agent` says that a review ran and left nothing, not that a
   person read the code.
-- **It warns before the push**, in the session, of each suspected vulnerability
-  the branch still has, since the pull request says nothing of it.
+- **It does not push a branch that still has a suspected vulnerability.** It
+  names each one in the session, since the pull request says nothing of it, and
+  hands the commands over: a person decides whether to run them.
 - **It publishes more text without approval**: the evidence of the acceptance
   check in the pull request or in the stop comment, and the issues below. The
   agents are told to leave out secrets and local paths, and the verifier to flag
