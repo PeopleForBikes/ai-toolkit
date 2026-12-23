@@ -343,7 +343,7 @@ commands, and records the results.
 ### Phase 5: Orchestrator
 
 - [ ] 27. Write the orchestrator
-  - [ ] 27.1 In every copy of `autonomous.md`, add gate check 7 (what the
+  - [x] 27.1 In every copy of `autonomous.md`, add gate check 7 (what the
         repository checks need), and the parts of publication that depend on the
         acceptance check: its results, a modified repository check, and a check
         that could not run, with `ai/needs-human`.

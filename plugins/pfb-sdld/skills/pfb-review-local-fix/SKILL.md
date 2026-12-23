@@ -93,7 +93,7 @@ one failed, end here: name each one, and how to meet it.
 5. **Run script**: create the run with its `start` command, last, and only when
    nothing failed before:
    `start --skill pfb-review-local-fix --source branch:<branch> --base <base>`,
-   with the `--limit` of the user's command if it has one. Check 7 of the start
+   with the `--limit` of the user's command if it has one. Check 8 of the start
    gate says what its exit codes mean. Keep the ID on the first line it prints.
    It records the branch: do not use the `branch` command.
 
