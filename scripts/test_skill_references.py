@@ -1146,6 +1146,17 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("**For an issue**, work in two turns", agent)
         self.assertIn("create the branch, and change nothing else", agent)
 
+    def test_a_new_implementer_keeps_the_decisions(self) -> None:
+        """They are saved with its result only, and count for the whole run."""
+        step = self.text.split("## Step 2:")[1].split("## Step 3:")[0]
+        self.assertIn("returns the decisions it made so far", step)
+        self.assertIn("the brief and these decisions, word for word", step)
+        self.assertIn("how many are left out of three", step)
+        path = ROOT / "plugins/pfb-sdld/agents/implementer.md"
+        agent = prose(path.read_text(encoding="utf-8"))
+        self.assertIn("each decision you made so far, in the form of", agent)
+        self.assertIn("your result repeats every decision made so far", agent)
+
     def test_a_failed_criterion_goes_back_to_the_loop(self) -> None:
         check = self.text.split("## Step 4:")[1].split("## Step 5:")[0]
         self.assertIn("go to §5 of `references/review-loop.md`", check)

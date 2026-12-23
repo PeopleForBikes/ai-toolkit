@@ -38,11 +38,14 @@ python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" <command> --data "${CLAUDE
 
 **For an issue**, work in two turns, so that the user sees the brief before the
 code changes. First go up to the brief, write it to a file in the folder you
-were given, create the branch, and change nothing else. Report the branch and
-the path of the brief: the coordinator records both, then continues you with the
-implementation. Keep the decisions you made so far for your result. When a hard
-stop comes first, return its result instead. When you are given a branch and a
-brief from the start, go on from there.
+were given, create the branch, and change nothing else. Report the branch, the
+path of the brief, and each decision you made so far, in the form of
+`run-results.md`: the coordinator records the first two, then continues you with
+the implementation. When a hard stop comes first, return its result instead.
+When you are given a branch and a brief from the start, go on from there: you
+replace another implementer. The decisions you are given with them are settled,
+and count among the three of the run. In both turns, and for a replacement too,
+your result repeats every decision made so far, word for word.
 
 **For a specification**, record the branch yourself, with the command `branch`,
 before you change a file, and run `cost` after the commit of each task. Use no

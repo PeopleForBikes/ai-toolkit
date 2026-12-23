@@ -86,11 +86,14 @@ Start the agent `pfb-sdld:implementer`. Its prompt holds:
 - that the run can still make three decisions.
 
 **For an issue**, the implementer first reports the branch it created and the
-file with its brief, before it changes any file. Record them with
-`branch <run> <branch> --brief <file>`, which shows the user the brief, then
-continue the agent with `SendMessage`. When it cannot be continued, start a new
-one with the same prompt, the branch and the brief. **For a specification**, the
-implementer records the branch itself, and works until its last task.
+file with its brief, and returns the decisions it made so far, before it changes
+any file. Record the branch and the brief with
+`branch <run> <branch> --brief <file>`, which shows the user the brief, and keep
+the decisions, then continue the agent with `SendMessage`. When it cannot be
+continued, start a new one with the same prompt, the branch, the brief and these
+decisions, word for word, and tell it how many are left out of three instead.
+Its result must hold them too. **For a specification**, the implementer records
+the branch itself, and works until its last task.
 
 When it reports a hard stop, save its result as it is: the run stops for the
 reason it gives, and changes that are not committed are expected. When it
