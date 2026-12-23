@@ -742,3 +742,7 @@ test of the text, and not tried in a run since:
   last commit. An outsider who pushed again after the branch was fetched passed
   the start gate. Any open one with the name of the branch now refuses it,
   unless the user's command says that the branch is the team's.
+- The implementer was not told what a suspected vulnerability changes for it:
+  its commit message or its test could describe the problem, and the user is
+  then told to push. They now say only what the code does, and the report names
+  the commit to read before the push. The diff itself can still give it away.

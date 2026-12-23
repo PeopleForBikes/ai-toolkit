@@ -595,6 +595,12 @@ class AgentsTest(unittest.TestCase):
         given = prose(loop.read_text(encoding="utf-8")).split("Give the implementer:")
         self.assertIn("the folder for its temporary files", given[1])
 
+    def test_the_implementer_does_not_disclose_a_vulnerability(self) -> None:
+        """Its commits are pushed later, to a repository that can be public."""
+        text = prose((self.folder / "implementer.md").read_text(encoding="utf-8"))
+        self.assertIn("When its `vulnerability` is `true`", text)
+        self.assertIn("neither that it was a vulnerability nor how to use it", text)
+
     def test_no_command_prompts(self) -> None:
         """An agent has nobody to answer a prompt."""
         permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]
@@ -953,6 +959,10 @@ class ReviewLoopTest(unittest.TestCase):
     def test_a_vulnerability_stays_off_github(self) -> None:
         self.assertIn("Nothing of it goes on GitHub", self.section(4))
         self.assertIn("except a suspected vulnerability (§4)", self.section(6))
+        report = self.text.split("## Step 3:")[1]
+        self.assertLess(
+            report.index("to be read before the branch is pushed"), report.index("Then say what")
+        )
 
     def test_the_publication_knows_the_review(self) -> None:
         """Older problems need no push, but a declined one files nothing."""

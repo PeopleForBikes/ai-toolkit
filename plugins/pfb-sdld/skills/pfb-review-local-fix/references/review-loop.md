@@ -122,7 +122,8 @@ does a pull request get `review/agent`.
 **A suspected vulnerability** (`vulnerability` is `true`), whatever its class,
 is told to the user in the session only, to be reported privately as the
 project's `SECURITY.md` says. Nothing of it goes on GitHub, not even that
-something was left out.
+something was left out. The commit that fixes one says what the code does now,
+and nothing of the vulnerability.
 
 ## 5. After a failed acceptance check
 

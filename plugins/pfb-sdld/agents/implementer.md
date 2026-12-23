@@ -56,7 +56,10 @@ reason `cost`. Return the result of the step `implement`.
    fix it within the findings, stop, with the reason `quality`.
 4. Commit the fixes as §2 of `autonomous.md` says, in new commits: never amend
    or rebase what was reviewed. If you disputed every finding, there is nothing
-   to commit.
+   to commit. A commit can become public. When its `vulnerability` is `true`,
+   the commit message, the test and the comments of a fix say what the code does
+   now, and neither that it was a vulnerability nor how to use it. Name that
+   commit in your report.
 5. Return the result of the step `fix`: `findings` has each finding you were
    given, with its title, class and other fields word for word, and the status
    `fixed` or `disputed`. `quality` is the command of step 3 with its result.
