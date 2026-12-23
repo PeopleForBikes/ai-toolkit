@@ -1154,6 +1154,12 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("run `can-review <run>`", after)
         self.assertIn("Do not bring back a criterion the implementer disputed", after)
 
+    def test_a_specification_has_every_criterion_checked(self) -> None:
+        """One that no task names would be neither checked nor reported."""
+        check = self.text.split("## Step 4:")[1].split("## Step 5:")[0]
+        self.assertIn("every one of its `requirements.md`", check)
+        self.assertIn("not even one that no task of `tasks.md` names", check)
+
     def test_the_agents_know_who_starts_them(self) -> None:
         for name in ("implementer", "reviewer", "verifier"):
             with self.subTest(agent=name):

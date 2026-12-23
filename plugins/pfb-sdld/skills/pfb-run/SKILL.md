@@ -117,8 +117,9 @@ Follow §1 of `references/acceptance-check.md`, with a new verifier each time.
 `<commit>` is the branch's last commit. The criteria are:
 
 - for an issue, those of the brief you recorded, numbered `AC1`, `AC2`, …;
-- for a specification, those of its `requirements.md` that the tasks of
-  `tasks.md` name, with their own numbers.
+- for a specification, every one of its `requirements.md`, with their own
+  numbers, such as `17.1`. Leave none out, not even one that no task of
+  `tasks.md` names: the implementation is the most likely to have missed it.
 
 Save the result, then:
 
