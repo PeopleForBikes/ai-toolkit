@@ -142,8 +142,11 @@ Then, for both:
   base branch before the merge.
 - If `git status --porcelain` prints something, tell the user that changes that
   are not committed are not checked.
-- If local commits are not in the pull request, say so too: they are not checked
-  either.
+- For a check started on a pull request, local commits that it does not have are
+  not checked either: say so too. For one started on a branch, they are, since
+  the commit to check is the last one here: when it is not the `headRefOid` of
+  the branch's pull request, say how the two differ, and that the results cannot
+  be posted there (Step 6).
 
 ## Step 2: Find the criteria
 
@@ -214,10 +217,18 @@ Give no verdict on the code: `/pfb-review` reviews it.
 
 ## Step 6: Post, if the user agrees
 
-For a pull request, offer to post the results as one comment. Write it to a
-file, without secrets, local paths or names, and show it. Once the user approves
-the exact text, make the check of rule 8 of `references/github-output.md`, then
-run:
+For a pull request, first read its last commit again:
+
+```sh
+gh pr view <number> --repo <repo> --json headRefOid
+```
+
+If it is not the commit checked, do not offer to post: the results would be read
+as those of a change that was not checked. Say what differs, and that the check
+can be posted once it was made on the commit the pull request has. Otherwise,
+offer to post the results as one comment. Write it to a file, without secrets,
+local paths or names, and show it. Once the user approves the exact text, make
+the check of rule 8 of `references/github-output.md`, then run:
 
 ```sh
 gh pr comment <number> --body-file <absolute path>
