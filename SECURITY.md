@@ -30,8 +30,8 @@ Before installing, review what you are opting into:
 - **The `pfb-sdld` skills** that read GitHub: see
   [Issues and pull requests read by the skills](#issues-and-pull-requests-read-by-the-skills)
   below; what `pfb-verify` runs: see [Acceptance checks](#acceptance-checks);
-  and what `pfb-implement` and `pfb-spec-implement` do alone with `--auto`: see
-  [Autonomous runs](#autonomous-runs).
+  and what `pfb-implement` and `pfb-spec-implement` do alone with `--auto`, and
+  `pfb-review-local-fix` always: see [Autonomous runs](#autonomous-runs).
 - **`claude/settings/base.json`** applies only to contributors who merge it into
   their own, gitignored `.claude/settings.local.json`
   (`just sync-claude-settings`); no PeopleForBikes repository commits Claude
@@ -366,14 +366,39 @@ profile allows.
   run goes on if the cost becomes unreadable;
 - the nono profile, which autonomous mode does not widen.
 
+**Reviewing and fixing a local branch.** `/pfb-review-local-fix` is such a run,
+always, without `--auto` and only when a person types it. It runs the branch's
+code and quality command, and commits fixes on the branch, but pushes nothing
+and writes nothing on GitHub.
+
+- **It refuses a branch from outside the team**: one that git's configuration or
+  an open pull request ties to a fork, or whose pull request has an author who
+  is not trusted, and the name of a branch that a shell could run. The user's
+  own command can say that the branch is the team's. As for the acceptance
+  check, an outsider's branch that nothing ties to a fork is not recognized.
+- **The reviewer**, the agent that decides what gets fixed, has no Edit or Write
+  tool. The session compares the branch and the files before and after it, with
+  the limits described under [Acceptance checks](#acceptance-checks), and stops
+  when they differ. **The implementer** can edit files and run commands, like
+  the session itself. Neither is told to publish, and neither can start another
+  agent.
+
+**Issues filed without approval.** A run that both reviews and publishes files
+one issue for each older problem its reviews found, labeled `ai/authored`, never
+`ai/ready`: no `--auto` run works on it before a member vouches for it. No
+command does both yet: `pfb-review-local-fix` only lists these problems. **A
+suspected vulnerability is kept off GitHub**: it is told in the session only, to
+be reported privately. An agent judges what is one, and is told to say so when
+in doubt, but it can miss one: read the issues a run files.
+
 The gate, the limit of three decisions, the cost limit and the stops are
 instructions, like the rest of the skills: the agent can fail to follow them.
 What the sandbox, the token and the permission rules refuse is enforced. Do not
 start an autonomous run outside the sandbox with
 `--dangerously-skip-permissions`.
 
-Both skills pre-approve one command, with `allowed-tools`: the run script of the
-plugin (`scripts/pfb_run.py`), until the user's next message. It runs `git`
+These skills pre-approve one command, with `allowed-tools`: the run script of
+the plugin (`scripts/pfb_run.py`), until the user's next message. It runs `git`
 reads in the current repository, reads the transcripts of the run's sessions
 (`~/.claude/projects/`), writes under Claude Code's data folder for the plugin
 (`~/.claude/plugins/data/`), and reaches no network. From the transcripts, it

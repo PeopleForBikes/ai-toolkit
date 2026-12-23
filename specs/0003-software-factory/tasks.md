@@ -326,7 +326,7 @@ commands, and records the results.
         nor a milestone.
     - _Requirements: 1.8, 7.2, 18.1, 18.4_
 
-- [ ] 24. Document phase 4
+- [x] 24. Document phase 4
   - `README.md`: `pfb-review-local-fix` and how it differs from `pfb-review`,
     and the layout. `CLAUDE.md`: the skill and the agents. `SECURITY.md`: issues
     filed without approval, and vulnerabilities kept off GitHub. `CHANGELOG.md`.
