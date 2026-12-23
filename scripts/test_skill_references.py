@@ -568,6 +568,14 @@ class AcceptanceCheckTest(unittest.TestCase):
         branch = self.step_one().split("**A branch**")[1].split("**A pull request**")[0]
         self.assertIn("check its author as in step 1 below", branch)
 
+    def test_a_fork_checked_out_under_another_name(self) -> None:
+        """`gh pr checkout` can name a fork's `main` `<owner>/main`."""
+        branch, pull = self.step_one().split("**A branch**")[1].split("**A pull request**")
+        self.assertIn(r"`git config --get-regexp '^branch\.<branch>\.'`", branch)
+        self.assertIn("its author was not checked", branch)
+        self.assertIn("Do not start again from the branch", pull)
+        self.assertIn("the number, the author check and the base stay", pull)
+
     def test_names_of_branches_are_limited(self) -> None:
         """Git accepts a name such as `a$(id)`, which a shell would run."""
         names = self.step_one().split("**A branch**")[0]

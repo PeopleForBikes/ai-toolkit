@@ -559,3 +559,12 @@ started on a branch that was checked out, in a fresh copy. Fixed on the branch:
   file that was already untracked.
 - A branch checked out from an outsider's pull request gave no warning, and the
   name of a branch went into commands unchecked.
+
+### 3.10 What the code review of phase 3 found
+
+`/pfb-review` (2026-12-22) found eight more gaps, most of them on pull requests
+from forks, which no real run has covered. Fixed on the branch:
+
+- After `gh pr checkout`, the branch of a fork can have another name, so the
+  lookup by name found no pull request and gave no warning. The check now keeps
+  the pull request it started from, and reads where a branch comes from.
