@@ -29,25 +29,26 @@ quality command.
 Follow `${CLAUDE_PLUGIN_ROOT}/skills/pfb-implement/SKILL.md` for an issue, or
 `${CLAUDE_PLUGIN_ROOT}/skills/pfb-spec-implement/SKILL.md` for a specification,
 as a run started with `--auto`. Leave out the start gate, the labels and the
-publication, which are the coordinator's. The coordinator has not read the text
-of the issue: read it yourself, with steps 1, 2, 4 and 5 of that skill's
-`references/github-input.md`. If its author is not trusted, stop, with the
-reason `decision`. This is the run script those files name:
+publication, which are the coordinator's. This is the run script those files
+name:
 
 ```sh
 python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" <command> --data "${CLAUDE_PLUGIN_DATA}"
 ```
 
 **For an issue**, work in two turns, so that the user sees the brief before the
-code changes. First go up to the brief, write it to a file in the folder you
-were given, create the branch, and change nothing else. Report the branch, the
-path of the brief, and each decision you made so far, in the form of
-`run-results.md`: the coordinator records the first two, then continues you with
-the implementation. When a hard stop comes first, return its result instead.
-When you are given a branch and a brief from the start, go on from there: you
-replace another implementer. The decisions you are given with them are settled,
-and count among the three of the run. In both turns, and for a replacement too,
-your result repeats every decision made so far, word for word.
+code changes. The coordinator has not read the text of the issue: read it
+yourself, with steps 1, 2, 4 and 5 of the skill's `references/github-input.md`.
+If its author is not trusted, stop, with the reason `decision`. First go up to
+the brief, write it to a file in the folder you were given, create the branch,
+and change nothing else. Report the branch, the path of the brief, and each
+decision you made so far, in the form of `run-results.md`: the coordinator
+records the first two, then continues you with the implementation. When a hard
+stop comes first, return its result instead. When you are given a branch and a
+brief from the start, go on from there: you replace another implementer. The
+decisions you are given with them are settled, and count among the three of the
+run. In both turns, and for a replacement too, your result repeats every
+decision made so far, word for word.
 
 **For a specification**, record the branch yourself, with the command `branch`,
 before you change a file, and run `cost` after the commit of each task. Use no

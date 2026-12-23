@@ -1169,7 +1169,8 @@ class OrchestratorTest(unittest.TestCase):
         self.assertNotRegex(commands[0], r"\b(?:title|body|comments)\b")
         path = ROOT / "plugins/pfb-sdld/agents/implementer.md"
         agent = prose(path.read_text(encoding="utf-8"))
-        self.assertIn("read it yourself, with steps 1, 2, 4 and 5", agent)
+        issue = agent.split("**For an issue**")[1].split("**For a specification**")[0]
+        self.assertIn("read it yourself, with steps 1, 2, 4 and 5", issue)
 
     def test_the_user_sees_the_brief_before_the_code(self) -> None:
         """What an agent prints stays in its own transcript."""
