@@ -382,6 +382,10 @@ and writes nothing on GitHub.
   when they differ. **The implementer** can edit files and run commands, like
   the session itself. Neither is told to publish, and neither can start another
   agent.
+- **Security-sensitive files**: with no push to come before, the run script
+  checks what each round of fixes changed, and the run stops when it lists one.
+  The fixes are committed by then, on the local branch only. The files the
+  branch itself changed before the review are not a reason to stop.
 
 **Issues filed without approval.** A run that both reviews and publishes files
 one issue for each older problem its reviews found, labeled `ai/authored`, never

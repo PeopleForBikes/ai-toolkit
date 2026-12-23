@@ -100,8 +100,14 @@ complete a result yourself, and never read a missing one as "nothing found".
    When the first one is wrong, ask for a correction, once. When another one is,
    stop, with the reason `no-result`.
 
-3. Save the result, then compare the cost with the limit.
-4. When it holds a hard stop, the run stops for that reason. When it made a
+3. When it made a commit, run the run script's `sensitive --base <commit>`, with
+   the commit that was reviewed: it lists the security-sensitive files the fixes
+   changed. On 0, go on. On 6, give the result the outcome `stopped`, with the
+   reason `sensitive`, and name the files in the message: a person decides what
+   becomes of these commits. On anything else, stop, with the reason
+   `no-result`.
+4. Save the result, then compare the cost with the limit.
+5. When it holds a hard stop, the run stops for that reason. When it made a
    commit, review again (§2). When it disputed every finding and changed
    nothing, the loop ends (§4).
 
