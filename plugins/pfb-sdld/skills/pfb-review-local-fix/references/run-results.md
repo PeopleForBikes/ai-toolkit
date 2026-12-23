@@ -123,7 +123,8 @@ Every field is needed, and no other is accepted:
     `false`) and `status` (`open`, `fixed`, or `disputed` with its `reason`);
   - a finding keeps its title, word for word, from one step to the next: the run
     recognizes it by its title. The result of a `fix` step has each finding the
-    step was given, `fixed` or `disputed`;
+    step was given, `fixed` or `disputed`, or still `open` when the step stopped
+    and its fix is not finished;
   - a criterion has `id`, `text`, `method`, `expected`, `observed` and `result`
     (`passed`, `failed`, or `not-run` with its `reason`).
 
