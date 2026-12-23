@@ -551,6 +551,13 @@ class AcceptanceCheckTest(unittest.TestCase):
         self.assertIn("git worktree add --detach <folder>/base <base>", reference)
         self.assertIn("**from the worktree of the base**", reference)
 
+    def test_a_change_cannot_stop_its_own_check(self) -> None:
+        """A recipe that Needs calls is that of the base, not of the change."""
+        self.assertIn(
+            "Run its **Needs** command, from the worktree of the base",
+            prose(self.reference),
+        )
+
     def step_one(self) -> str:
         """Return the step of the skill that finds the change."""
         text = self.skill.read_text(encoding="utf-8")

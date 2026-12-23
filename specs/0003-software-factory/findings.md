@@ -568,3 +568,5 @@ from forks, which no real run has covered. Fixed on the branch:
 - After `gh pr checkout`, the branch of a fork can have another name, so the
   lookup by name found no pull request and gave no warning. The check now keeps
   the pull request it started from, and reads where a branch comes from.
+- The "Needs" command of a declared check could run in the checkout, where the
+  change could make it fail and so skip the check. It runs from the base too.
