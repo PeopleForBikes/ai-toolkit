@@ -164,6 +164,11 @@ user's text and the code. If several answers remain, it checks the list of
 criterion 4.4: on the list, it is a hard stop; otherwise it records a decision.
 The fourth is a hard stop, which the script enforces for the whole run.
 
+Something the issue did not foresee is not a hard stop by itself: while the
+change stays within the function the issue is about, and the choice is not on
+the list of criterion 4.4, the run records a decision and goes on. Beyond that
+function, the work has grown beyond the brief (5.1).
+
 Security-sensitive files are checked twice: by the agent before it edits one,
 and by the script (`sensitive`) on the branch's full diff before publication. In
 the review loop, the script also checks what each round of fixes changed, since
@@ -202,6 +207,10 @@ runs, and the older problems are listed in the session.
 The description has, in order: the intent paragraph with the closing keyword;
 the brief, or a link to the specification; Decisions; Review; Acceptance check;
 Left for a person; Suggested learnings; Run report.
+
+A run without a review or an acceptance check still says so, which is enough for
+criterion 6.2: "no agent has reviewed the change yet" in Review, and
+"Acceptance: not run" in the run report.
 
 **A hard stop** creates the issues for older problems first, since the comment
 lists them, then posts the comment with
@@ -246,6 +255,7 @@ Every command also takes `--data "${CLAUDE_PLUGIN_DATA}"`.
 | `start --skill <s> --source <source> --base <ref>` | 1     | Creates the run, records the session and the time it started, prints the run's ID and the start message |
 | `branch <run> <branch> [--brief <file>]`           | 1     | Records the run's branch and the brief of an issue, which it requires, and prints the brief             |
 | `save <run> --file <result.json>`                  | 1     | Validates a step's result and stores it; refuses finished work in a run with no branch                  |
+| `can-review <run>`                                 | 5     | Says whether the run may start another review: refuses a fourth before it is made                       |
 | `load <run> <step>`, or `load <step> --branch <b>` | 1     | Prints the last result of a step if it covers `HEAD`, or `--commit <hash>`                              |
 | `sensitive --base <ref>`                           | 1     | Lists the security-sensitive files the branch changes                                                   |
 | `start … --limit <usd>\|none`                      | 2     | Also checks that the session's transcript and the prices of its model are found                         |
@@ -256,8 +266,8 @@ Every command also takes `--data "${CLAUDE_PLUGIN_DATA}"`.
 `pfb-review-local-fix` only, `branch:<name>`, whose branch `start` records.
 
 Exit codes: 0 fine; 2 wrong use or cannot run; 3 limit passed; 4 too many
-decisions or reviews; 5 result missing or not for the commit; 6 sensitive files
-found.
+decisions or reviews, or no review left; 5 result missing or not for the commit;
+6 sensitive files found.
 
 **Measuring.** The script reads `<config>/projects/*/<session>.jsonl` and every
 `*.jsonl` under that session's `subagents/`, keeps the records from the user's
@@ -378,7 +388,8 @@ pull request.
 
 One round, at most three in a run:
 
-1. The coordinator notes `HEAD` and runs
+1. The coordinator runs `can-review`, which refuses a fourth review before it
+   starts, notes `HEAD` and runs
    `/code-review high --include-pre-existing <base>...<branch>`, which works in
    a context of its own.
 2. The reviewer agent, without Edit or Write, receives the findings, checks each
@@ -393,8 +404,8 @@ The comparison uses the commands of the acceptance check. A new reviewer starts
 for each round, and is told the title, the class, the place, the scenario, the
 expected behavior and the status of the earlier findings, but not why one was
 disputed or how one was fixed: it repeats the title of a problem it finds again,
-which is how the run recognizes a disputed one. The script refuses to save a
-fourth review, as it does a fourth decision. A review saved again as stopped,
+which is how the run recognizes a disputed one. The script also refuses to save
+a fourth review, as it does a fourth decision. A review saved again as stopped,
 for the same commit and right after, is not another one: the cost is compared
 once the review is saved.
 
@@ -411,7 +422,8 @@ session.
 
 **`pfb-review-local-fix`** runs this loop on a local branch, where `pfb-review`
 reads a pull request and fixes nothing. It always fixes, which its name and its
-description say. Started by hand, it writes nothing on GitHub: it lists the
+description say. Started by hand, it writes nothing on GitHub, even at a hard
+stop, where criterion 17.10 wins over 18.1: it creates no issue, and lists the
 older problems, what is left for a person and any stop reason in the session.
 Its run starts from the branch (`--source branch:<branch>`), since it may have
 neither an issue nor a specification.

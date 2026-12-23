@@ -765,3 +765,32 @@ test of the text, and not tried in a run since:
 - The reviewer named a duplicate in `open`, which lists what is left for a
   person: the report asked someone to decide on a problem already fixed. The
   duplicate is now named in the scenario of the finding that is kept.
+
+### 3.17 The check of phase 4's pull request
+
+`/pfb-verify 51` (2026-12-23) checked phase 4 at 2bd4c38, after the fixes of
+§3.16, against the 35 criteria its tasks name, and
+[posted its comment](https://github.com/PeopleForBikes/ai-toolkit/pull/51#issuecomment-8002355662):
+16 `passed`, none `failed`, 19 `not-run`. The verifier ran the skills in
+throwaway repositories, with a stand-in for `gh`.
+
+- **Partly seen**: 5.1 (eight of the ten hard stops; neither work that grows
+  beyond the brief, nor findings left after the third review), 6.2 (all but real
+  results of a review and of a check) and 7.2 (no run creates an issue yet).
+- **Most of the others** need the command that chains the steps, which comes
+  with phase 5. So does 17.1 for an `--auto` run, which still publishes without
+  a review and says so: the team decided that it can wait for `pfb-run`.
+
+The team's decisions on the questions it left open:
+
+- **17.4**: a fourth review is refused before it starts, and not only when its
+  result is saved, since it would already be paid for. The run script gained
+  `can-review`, which the loop runs before each review.
+- **5.1**: a run that meets something the issue did not foresee, but stays
+  within its function, records a decision and goes on. The run that did so, with
+  shared data, was right not to stop. The choices of 4.4 still stop it.
+- **6.2**: "no agent has reviewed" and "acceptance: not run" satisfy it.
+- **17.10 wins over 18.1**: a local review loop that stops creates no issue. It
+  lists the older problems in the session.
+
+**Not tried since**: `can-review` has unit tests, but no run has used it.

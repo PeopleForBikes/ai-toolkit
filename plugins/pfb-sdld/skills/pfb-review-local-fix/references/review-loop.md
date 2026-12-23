@@ -20,14 +20,19 @@ run script" is the command the skill's `SKILL.md` gives in full.
   knows of the change. When there is none, or it cannot be continued, start one.
 
 **A run makes at most three reviews**, those that follow a failed acceptance
-check included. The run script refuses the result of a fourth: before you start
-a review, count those the run has saved.
+check included. Before each one, the run script's `can-review` command says
+whether it may start (§2). The script also refuses the result of a fourth.
 
 An agent that ends without a result, or with one the run script refuses, is
 asked once to correct it. After that, stop, with the reason `no-result`. Never
 complete a result yourself, and never read a missing one as "nothing found".
 
 ## 2. Review
+
+Before anything else, run the run script's `can-review <run>`. On 0, go on. On
+4, start no review: save the run's last result again with the outcome `stopped`
+and the reason `findings`, and stop. On anything else, stop, with the reason
+`no-result`.
 
 1. Note the state of the branch and of the checkout, from the repository's root,
    by keeping what each of these prints:
@@ -149,9 +154,10 @@ expected. Then:
 
 ## 6. Older problems
 
-Only for a run that publishes, once its branch is pushed, once its push was
-blocked, or at a hard stop. A run that the user started on a local branch, or
-whose push the user declined, lists these problems in the session instead.
+Only for a run that publishes: once its branch is pushed, once its push was
+blocked, or at a hard stop. A run that the user started on a local branch
+creates no issue, even at a hard stop: it lists these problems in the session
+instead, as does a run whose push the user declined.
 
 Create one issue for each finding of the class `older` in the run's reviews,
 once per title, except a suspected vulnerability (§4):
