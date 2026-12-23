@@ -536,6 +536,55 @@ def front_matter(path: Path) -> dict[str, str]:
     return {name: prose(value) for name, value in fields}
 
 
+class AgentsTest(unittest.TestCase):
+    """What each agent of the plugin may do, and what it reads."""
+
+    folder = ROOT / "plugins/pfb-sdld/agents"
+    read_only = "Bash, Read, Grep, Glob"
+    # An exact list: without one, an agent has every tool.
+    tools = {
+        "implementer": "Bash, Read, Edit, Write, Grep, Glob",
+        "reviewer": read_only,
+        "verifier": read_only,
+    }
+
+    def test_tools(self) -> None:
+        """Who judges a change cannot edit it, and none can start an agent."""
+        files = {path.stem: path for path in self.folder.glob("*.md")}
+        self.assertEqual(files.keys(), self.tools.keys())
+        for name, path in files.items():
+            with self.subTest(agent=name):
+                fields = front_matter(path)
+                self.assertEqual(fields["name"], name)
+                self.assertEqual(fields["tools"], self.tools[name])
+
+    def test_references_exist(self) -> None:
+        for name in self.tools:
+            text = (self.folder / f"{name}.md").read_text(encoding="utf-8")
+            paths = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", text)
+            self.assertGreaterEqual(len(paths), 2)
+            for path in paths:
+                with self.subTest(agent=name, path=path):
+                    self.assertTrue((ROOT / "plugins/pfb-sdld" / path).is_file())
+
+    def test_no_agent_publishes(self) -> None:
+        for name in self.tools:
+            with self.subTest(agent=name):
+                text = (self.folder / f"{name}.md").read_text(encoding="utf-8")
+                self.assertIn("**Publish nothing.** No push, no comment", prose(text))
+                self.assertNotRegex(text, r"`(?:gh|git push) ")
+
+    def test_the_implementer_keeps_what_was_reviewed(self) -> None:
+        """A rewritten commit would leave the review of nothing."""
+        text = prose((self.folder / "implementer.md").read_text(encoding="utf-8"))
+        self.assertIn("never amend or rebase what was reviewed", text)
+
+    def test_the_reviewer_repeats_a_known_title(self) -> None:
+        """A disputed finding with a new title would start another round."""
+        text = prose((self.folder / "reviewer.md").read_text(encoding="utf-8"))
+        self.assertIn("give it the **same title**, word for word", text)
+
+
 class AcceptanceCheckTest(unittest.TestCase):
     """The check runs in an agent that cannot edit, and never prompts by a rule."""
 
