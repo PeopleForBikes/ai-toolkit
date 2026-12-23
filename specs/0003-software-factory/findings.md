@@ -574,3 +574,5 @@ from forks, which no real run has covered. Fixed on the branch:
   which `github-input.md` keeps from an agent. The skill now asks for both.
 - The name of a fork's branch, such as `main`, was looked up here, where it is
   another branch. The check now uses the local branch at the commit to check.
+- A check whose "Needs" command failed was not in the plan yet, while its result
+  needs a method and an expected result. It is now planned first.

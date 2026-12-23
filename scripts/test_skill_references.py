@@ -558,6 +558,12 @@ class AcceptanceCheckTest(unittest.TestCase):
             prose(self.reference),
         )
 
+    def test_a_check_is_planned_before_its_needs(self) -> None:
+        """The script refuses a check that was not run without a plan."""
+        checks = self.reference.split("\n## 5. ")[1].split("\n## 6. ")[0]
+        plan = checks.index("Add the check to `plan.md`")
+        self.assertLess(plan, checks.index("Run its **Needs** command"))
+
     def step_one(self) -> str:
         """Return the step of the skill that finds the change."""
         text = self.skill.read_text(encoding="utf-8")
