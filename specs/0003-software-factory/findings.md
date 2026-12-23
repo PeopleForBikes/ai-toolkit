@@ -570,3 +570,5 @@ from forks, which no real run has covered. Fixed on the branch:
   the pull request it started from, and reads where a branch comes from.
 - The "Needs" command of a declared check could run in the checkout, where the
   change could make it fail and so skip the check. It runs from the base too.
+- Agreeing to run an outsider's code also let the verifier read their diff,
+  which `github-input.md` keeps from an agent. The skill now asks for both.

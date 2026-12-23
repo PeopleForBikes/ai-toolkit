@@ -27,7 +27,9 @@ hash of the commit under check, `<default>` the repository's default branch.
    show. If it fails, as on a repository inside this one, say in the report that
    those files were not compared.
 
-2. Start the agent `pfb-sdld:verifier`. Its prompt holds only:
+2. Start the agent `pfb-sdld:verifier`. It reads the code and the diff: when
+   their author is outside the team, or was not checked, start it only once the
+   user agreed to that, and not only to running them. Its prompt holds only:
    - the criteria, each with an ID and its text, word for word;
    - `<base>`, `<commit>`, `<default>` and the repository's root;
    - whether the checkout is clean and at `<commit>`;
