@@ -576,3 +576,6 @@ from forks, which no real run has covered. Fixed on the branch:
   another branch. The check now uses the local branch at the commit to check.
 - A check whose "Needs" command failed was not in the plan yet, while its result
   needs a method and an expected result. It is now planned first.
+- In the clone of a fork, the author was read in `origin` and the commit in
+  `upstream`, where the same number is another pull request. Every read now
+  names the repository.

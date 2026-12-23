@@ -48,6 +48,11 @@ The argument is a branch, or a pull request (URL, `owner/name#N` or a number).
 Without one, take the current branch. The default branch has nothing to check:
 ask which one is meant.
 
+**`<repo>`**, here and in `references/github-input.md`, is the repository of
+`origin` (`git remote get-url origin`). Name it in every command that reads
+GitHub: without it, `gh` can read the `upstream` project in the clone of a fork,
+where the same number is another pull request.
+
 **Names of branches** can come from someone outside the team, and git accepts
 some that a shell would run. Use one in a command, whether it comes from GitHub
 or from this checkout, only when it holds nothing but letters, digits, `.`, `_`,
@@ -55,7 +60,8 @@ or from this checkout, only when it holds nothing but letters, digits, `.`, `_`,
 
 **A branch** must exist in this checkout. Its commit is the last one of the
 branch, and its base the default branch, unless the user or the branch's pull
-request (`gh pr list --head <branch> --json number,url,baseRefName`) names
+request
+(`gh pr list --repo <repo> --head <branch> --json number,url,baseRefName`) names
 another one. When it has a pull request, check its author as in step 1 below: a
 branch checked out here can hold the code of someone outside the team. When
 GitHub cannot be read, tell the user that the author was not checked, and ask
@@ -69,7 +75,7 @@ user that its author was not checked, and ask for the number of its pull
 request. With a number, go on as for a pull request; without one, only with both
 agreements, as when GitHub cannot be read.
 
-**A pull request** must belong to the repository of `origin`.
+**A pull request** must belong to `<repo>`.
 
 1. **Check the author**: make steps 1 and 2 of `references/github-input.md`. For
    an author who is not trusted, tell the user that the check would run that
@@ -83,7 +89,7 @@ agreements, as when GitHub cannot be read.
    branches:
 
    ```sh
-   gh pr view <number> \
+   gh pr view <number> --repo <repo> \
      --json number,headRefName,headRefOid,baseRefName,isCrossRepository,closingIssuesReferences
    ```
 
@@ -92,10 +98,10 @@ agreements, as when GitHub cannot be read.
    `git fetch origin`; when that is blocked, follow rule 3 of
    `references/github-output.md`, comparing the hashes of the pull request's
    branch. For a pull request from a fork, whose branch `origin` does not have,
-   ask the user to check it out with `gh pr checkout <number>`, then make step 2
-   again and go on with this pull request. Do not start again from the branch,
-   which can have another name here: the number, the author check and the base
-   stay those of the pull request.
+   ask the user to check it out with `gh pr checkout <number> --repo <repo>`,
+   then make step 2 again and go on with this pull request. Do not start again
+   from the branch, which can have another name here: the number, the author
+   check and the base stay those of the pull request.
 4. `<branch>`, from here on, is `headRefName`. For a pull request from a fork
    (`isCrossRepository`), never use that name: here, it can be an unrelated
    branch, such as this repository's `main`. Take the local branch at the commit
