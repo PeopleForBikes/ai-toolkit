@@ -115,8 +115,9 @@ Start the agent `pfb-sdld:implementer`. Its prompt holds:
 - the run's ID, and the issue or the specification's folder;
 - the user's text after it, word for word, as the user's own instructions;
 - `<base>`, with its remote, and the repository's root;
-- a folder for its temporary files, in your scratch or temporary directory,
-  outside the repository;
+- a folder for its temporary files, outside the repository: in the session's
+  scratch directory, or else in a temporary one outside `~/.claude`, where
+  Claude Code can refuse its writes;
 - that the run can still make three decisions.
 
 **For an issue**, the implementer first reports the branch it created and the
