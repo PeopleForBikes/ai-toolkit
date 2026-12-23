@@ -1248,6 +1248,13 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("**Before the push**", publication)
         self.assertIn("the branch should not be pushed yet", publication)
 
+    def test_a_branch_with_a_vulnerability_is_not_pushed_by_the_run(self) -> None:
+        """Only opt-in settings make the push ask: a warning alone stops nothing."""
+        text = self.skill.read_text(encoding="utf-8")
+        publication = prose(text.split("## Step 5:")[1].split("\n## ")[0])
+        self.assertIn("Then do not run the push", publication)
+        self.assertNotIn("Do not wait for an answer", publication)
+
     def test_a_specification_has_every_criterion_checked(self) -> None:
         """One that no task names would be neither checked nor reported."""
         check = self.text.split("## Step 4:")[1].split("## Step 5:")[0]
