@@ -626,6 +626,9 @@ Phase 1's two assumptions were checked on 2026-12-19 (`findings.md` §2.1 to
 agent reports back, but not after the user's next message, hence the way check 6
 of the start gate waits.
 
+Phase 4's two assumptions were checked on 2026-12-23 and hold, so neither
+fallback is needed (`findings.md` §2.19 and §2.20).
+
 ## Deployment Considerations
 
 - Each phase is one or more pull requests and can be released alone, with a

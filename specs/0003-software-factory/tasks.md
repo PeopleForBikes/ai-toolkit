@@ -272,7 +272,7 @@ commands, and records the results.
 
 ### Phase 4: Review-and-fix loop
 
-- [ ] 20. Check the assumptions of phase 4 **(with a person)**
+- [x] 20. Check the assumptions of phase 4 **(with a person)**
   - Check that `/code-review high --include-pre-existing <base>...<branch>` runs
     on a local branch without a prompt, and that a finished agent can be
     continued with `SendMessage`. Check that an agent's commands see the

@@ -350,6 +350,38 @@ the database, because the member noticed. The runs after that one first looked
 in `pg_stat_activity` for other connections, several times, since a bench has
 none between two steps. The declaration does not do so yet.
 
+### 2.19 The review of a local range does not prompt, and gives JSON
+
+Two headless sessions (2026-12-23, Claude Code 2.1.355) ran the skill
+`code-review` with `high --include-pre-existing main...feat`, in a throwaway
+repository with the shared settings, two planted errors on the branch and one
+older. One session skipped permission prompts, the other used the default mode.
+
+- **No command prompted**, in either mode. The review ran `git diff`,
+  `git show`, `git ls-files`, `git grep`, `git remote -v`, `git rev-parse`,
+  `find` and `python3 -I -c`. As a control, `git merge-base` was refused and
+  reported in both modes. `git rev-parse`, which asked during the spike, no
+  longer does.
+- **Both found the three errors**, for $0.41 and $0.39 a session, in about 30
+  seconds, and left the repository as it was. The findings are JSON, with
+  `severity` `important` for those of the branch and `pre_existing` for the
+  older one: a first sorting for the reviewer to check.
+- **Limit**: the repository had one short file. On a larger change, the review
+  can choose other commands, and one with a `$` in a `git diff` would ask
+  (§2.7). Task 26 is the first run on real code.
+
+### 2.20 An agent can be continued after it finished
+
+In an interactive session (2026-12-23), an agent that had reported back was
+continued with `SendMessage`. It gave the end of the session ID it had printed,
+without running the command again, and its next report came back like the first.
+It did not know a word it had been asked to choose without saying it: it keeps
+what it wrote, so what a later round needs must be in its report.
+
+Its commands see the `CLAUDE_CODE_SESSION_ID` of the main session, before and
+after it is continued: `save` and `cost` started by an agent would count for the
+right session.
+
 ## 3. Method — what actually worked
 
 ### 3.1 Run the commands of the instructions through the permission matcher
