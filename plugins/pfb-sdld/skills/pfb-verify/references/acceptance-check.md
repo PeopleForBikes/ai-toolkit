@@ -148,7 +148,9 @@ A repository can declare checks of its results, under the heading
    and keep the checks whose **Applies to** matches a file of the list.
 3. If the change modifies a check, the code its command runs, its reference data
    or its declaration, name the files in `open`: a person must look at them.
-4. Run its **Needs** command. If it fails, the check is `not-run`.
+4. Run its **Needs** command, from the worktree of the base (§2): in the
+   checkout, the change could edit what this command calls, and so decide that
+   the check does not run. If it fails, the check is `not-run`.
 5. Add the check to `plan.md`: exactly which files, columns or values will
    differ, and why, from the criteria and the code. For a change that should
    alter no result, that is "nothing differs".

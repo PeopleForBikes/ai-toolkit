@@ -200,10 +200,10 @@ its `CLAUDE.md`, on the default branch:
 ```
 
 The verifier runs the checks that apply to the files the change touches. It
-reads this section on the default branch and runs each check from a copy of the
-base branch, so that a change cannot edit the check that judges it, and names
-the change's own edits to a check for you to look at. A difference it did not
-expect is a failure.
+reads this section on the default branch and runs each check, its "Needs"
+command included, from a copy of the base branch, so that a change cannot edit
+the check that judges it, and names the change's own edits to a check for you to
+look at. A difference it did not expect is a failure.
 
 ### Autonomous runs
 
