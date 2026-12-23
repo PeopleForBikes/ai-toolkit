@@ -59,13 +59,21 @@ EXIT_DECISIONS = 4
 EXIT_RESULT = 5
 EXIT_SENSITIVE = 6
 
-SKILLS = ("pfb-implement", "pfb-spec-implement", "pfb-verify", "pfb-review-local-fix")
+SKILLS = (
+    "pfb-implement",
+    "pfb-spec-implement",
+    "pfb-verify",
+    "pfb-review-local-fix",
+    "pfb-run",
+)
 # The skills a person starts for one step, and stays with: they publish nothing by
 # themselves, and their run only holds the result for the steps that read it.
 BY_HAND = ("pfb-verify",)
 # The skill that works alone on a local branch, without --auto, and stops short of
 # the publication. Its run starts from the branch.
 LOCAL = "pfb-review-local-fix"
+# The skills that always work alone: their command has no --auto.
+ALONE = (LOCAL, "pfb-run")
 STEPS = ("implement", "review", "fix", "verify")
 # The rows of the run report. The calls made after the last result have their own.
 STEP_NAMES = {
@@ -954,13 +962,13 @@ def find_command(
     command = re.compile(
         r"\s*(?:<command-message>[^<]*</command-message>\s*)?"
         rf"<command-name>{name}</command-name>"
-        + ("" if skill == LOCAL else r"\s*<command-args>[^<]*(?<![\w-])--auto(?![\w-])")
+        + ("" if skill in ALONE else r"\s*<command-args>[^<]*(?<![\w-])--auto(?![\w-])")
     )
     # Not a path that ends with the skill's name, such as skills/pfb-implement,
     # and --auto on the same line.
     typed = re.compile(
         rf"(?<![\w./-]){name}"
-        + ("(?![\\w-])" if skill == LOCAL else r"[ \t]+(?:\S+[ \t]+)*?--auto(?![\w-])")
+        + ("(?![\\w-])" if skill in ALONE else r"[ \t]+(?:\S+[ \t]+)*?--auto(?![\w-])")
     )
     commands, messages = [], []
     for record in records:

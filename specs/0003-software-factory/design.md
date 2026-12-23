@@ -273,13 +273,13 @@ decisions or reviews, or no review left; 5 result missing or not for the commit;
 `*.jsonl` under that session's `subagents/`, keeps the records from the user's
 command on, the start gate included (`findings.md` §1.4), and counts each API
 call once, by message ID. The command is the last one for the run's skill before
-`started_at`. It takes the model, effort and Claude Code version from the same
-records, and counts as user messages those whose `origin.kind` is `human`, the
-ones sent while the agent works included, and never those of an agent's
-transcript. A session that records a branch or saves a result joins the run's
-`sessions`. The script gives the spike's published cost, to the cent, for the
-five sessions compared (`d9403d28`, `265509d3`, `9deed111`, `2f139a26`,
-`4f88c219`).
+`started_at`, with `--auto` for the skills that take it. It takes the model,
+effort and Claude Code version from the same records, and counts as user
+messages those whose `origin.kind` is `human`, the ones sent while the agent
+works included, and never those of an agent's transcript. A session that records
+a branch or saves a result joins the run's `sessions`. The script gives the
+spike's published cost, to the cent, for the five sessions compared (`d9403d28`,
+`265509d3`, `9deed111`, `2f139a26`, `4f88c219`).
 
 Claude Code's own total was up to 6% higher in those sessions, because it
 includes small background calls the transcripts leave out. The report therefore
@@ -316,6 +316,11 @@ decisions left. It reads `skills/pfb-implement/SKILL.md` or
 `skills/pfb-spec-implement/SKILL.md` under that root and follows the autonomous
 path, without the gate and the publication, which belong to the coordinator. It
 commits, then returns its result as JSON.
+
+For an issue, it works in two turns. It first creates the branch and writes the
+brief, then the coordinator runs `branch`, which shows the brief to the user
+(3.2), and continues it: what an agent's own commands print stays in its
+transcript (`findings.md` §1.9). For a specification, it runs `branch` itself.
 
 For a fix, the coordinator continues the same agent with `SendMessage`, so it
 keeps its context. If that fails, or no implementer ran in this session, it
@@ -434,6 +439,12 @@ It holds the order of the steps and nothing else: gate, implementer, review
 loop, verifier, publication, each from its reference. It announces each step,
 saves each result and runs `cost` between them. An agent that returns no valid
 result is a hard stop.
+
+A criterion that fails goes back to the review loop after `can-review` allowed
+the review its fix will need, and one the implementer disputed does not go back
+twice: it is left for a person, and keeps `review/agent` off. Before the
+publication, the last `implement` or `fix` result and the last `verify` one must
+cover `HEAD`; otherwise the run stops, since only its agents commit.
 
 ### 11. Changes to the existing skills
 

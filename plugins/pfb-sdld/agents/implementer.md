@@ -3,8 +3,8 @@ name: implementer
 description:
   Fixes the findings of a review on a local branch, or implements an issue or a
   specification, for the autonomous runs of the pfb-sdld skills. Started by
-  /pfb-review-local-fix with the findings and the branch; not for changes a
-  person asks for directly.
+  /pfb-review-local-fix with the findings and the branch, and by /pfb-run with
+  the issue or the specification; not for changes a person asks for directly.
 tools: Bash, Read, Edit, Write, Grep, Glob
 ---
 
@@ -36,9 +36,20 @@ name:
 python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/pfb_run.py" <command> --data "${CLAUDE_PLUGIN_DATA}"
 ```
 
-Use only its commands `branch`, before you change a file, and `cost`, after the
-commit of each task of a specification. When `cost` returns 3, stop, with the
-reason `cost`. Return the result of the step `implement`.
+**For an issue**, work in two turns, so that the user sees the brief before the
+code changes. First go up to the brief, write it to a file in the folder you
+were given, create the branch, and change nothing else. Report the branch and
+the path of the brief: the coordinator records both, then continues you with the
+implementation. Keep the decisions you made so far for your result. When a hard
+stop comes first, return its result instead. When you are given a branch and a
+brief from the start, go on from there.
+
+**For a specification**, record the branch yourself, with the command `branch`,
+before you change a file, and run `cost` after the commit of each task. Use no
+other command of the script. When `cost` returns 3, stop, with the reason
+`cost`.
+
+In both cases, return the result of the step `implement`.
 
 ## Fix the findings of a review
 

@@ -8,8 +8,9 @@ what it cost.
 Status: complete for phase 1, with one gap: no specification has been
 implemented in autonomous mode yet, only refused by the gate (§3.4). Phase 2 is
 complete, with its two real runs (§3.6). Phase 3 is complete, with its three
-real runs (§3.8). Phase 4 is complete, with its real run (§3.15). Keep this file
-current as the code changes.
+real runs (§3.8). Phase 4 is complete, with its real run (§3.15). Phase 5 is
+written, and has not run for real yet (task 30). Keep this file current as the
+code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -92,6 +93,29 @@ line that starts with `^` is that commit.
 
 `bna-bench` depends on it: its baseline must be an ancestor of the branch, so
 the last commit of a base branch that moved on would be refused.
+
+### 1.9 A brief recorded by an agent is not seen by the user
+
+The run script prints the brief when it records the branch, since agents skip a
+message that nothing depends on (§2.8). With `pfb-run`, an agent implements: run
+from there, the same command prints the brief into the agent's transcript, and
+the user sees nothing before the code changes. So the implementer of an issue
+works in two turns, and the coordinator records the branch and the brief between
+them, relying on §2.20.
+
+**Caught by**: writing `pfb-run` (task 27.2) against criterion 3.2. No run has
+tried the two turns yet.
+
+### 1.10 A command without `--auto` moves the start of the cost
+
+The script finds when a run began by its command, and only took one without
+`--auto` for `pfb-review-local-fix`. For `/pfb-run #12`, it would have used the
+last message of the user instead: one sent during the start gate leaves out the
+work before it, without an error. `ALONE`, in `pfb_run.py`, names the skills
+whose command has no `--auto`; a new one must be added there.
+
+**Caught by**: reading `find_command` before adding the skill to `SKILLS`, which
+alone makes `start` work.
 
 ## 2. Library and tooling traps
 

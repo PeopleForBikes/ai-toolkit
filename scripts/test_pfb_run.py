@@ -1485,27 +1485,30 @@ class MeasureTest(RunScriptTestCase):
         self.assertEqual(self.measure().messages, 2)
 
     def test_a_command_that_is_always_autonomous(self) -> None:
-        """/pfb-review-local-fix takes no --auto, and /pfb-review is another one."""
-        skill = "pfb-review-local-fix"
-        command = a_command(self.ago(70), skill)
-        content = command["message"]["content"].replace("--auto #12", "city-case")
-        headless = {**command, "origin": None}
-        headless["message"] = {"role": "user", "content": content}
-        typed = a_message(self.ago(70), f"Now /pfb-sdld:{skill} city-case")
-        for record in (headless, typed):
-            with self.subTest(record=record["message"]["content"][:20]):
-                self.write_transcript(
-                    [
-                        a_message(self.ago(90)),
-                        a_call(self.ago(80), "msg_before", output_tokens=1),
-                        record,
-                        a_message(self.ago(65), "Then /pfb-review 12."),
-                        a_call(self.ago(30), "msg_work", output_tokens=2),
-                    ]
-                )
-                self.assertEqual(self.outputs(skill=skill), [2])
-                began = self.measure(skill=skill).began
-                self.assertEqual(stamp(began), stamp(self.ago(70)))
+        """These take no --auto, and /pfb-review and /pfb-runs are other names."""
+        for skill, wanted in (
+            ("pfb-review-local-fix", "city-case"),
+            ("pfb-run", "#12"),
+        ):
+            command = a_command(self.ago(70), skill)
+            content = command["message"]["content"].replace("--auto #12", wanted)
+            headless = {**command, "origin": None}
+            headless["message"] = {"role": "user", "content": content}
+            typed = a_message(self.ago(70), f"Now /pfb-sdld:{skill} {wanted}")
+            for record in (headless, typed):
+                with self.subTest(record=record["message"]["content"][:40]):
+                    self.write_transcript(
+                        [
+                            a_message(self.ago(90)),
+                            a_call(self.ago(80), "msg_before", output_tokens=1),
+                            record,
+                            a_message(self.ago(65), "Then /pfb-review 12, /pfb-runs."),
+                            a_call(self.ago(30), "msg_work", output_tokens=2),
+                        ]
+                    )
+                    self.assertEqual(self.outputs(skill=skill), [2])
+                    began = self.measure(skill=skill).began
+                    self.assertEqual(stamp(began), stamp(self.ago(70)))
 
     def test_a_text_after_an_older_command(self) -> None:
         """The work done before it in the session is not part of the run."""
@@ -1980,6 +1983,63 @@ class ReportTest(RunScriptTestCase):
                 f"{MODEL} (high)",
             ],
         )
+
+    def test_the_whole_chain(self) -> None:
+        """/pfb-run: two reviews, a fix, then a check that fails and passes."""
+        command = a_command(self.ago(1080), "pfb-run")
+        content = command["message"]["content"].replace("--auto ", "")
+        command["message"]["content"] = content
+        gate = a_call(self.ago(1070), "msg_gate", output_tokens=1_000)
+        before = a_call(self.ago(1090), "msg_before", output_tokens=9_000)
+        self.write_transcript([before, command, gate])
+        done = self.run_script(
+            *("start", "--skill", "pfb-run", "--source", "12", "--base", "main")
+        )
+        self.assert_exit(done, 0)
+        self.assertIn("Nothing more is asked until the push.", done.stdout)
+        run = done.stdout.splitlines()[0]
+        self.assert_exit(self.record_branch(run), 0)
+        for number, agent in enumerate(("implementer", "reviewer", "verifier")):
+            call = a_call(self.ago(1000 - 100 * number), f"msg_{agent}")
+            self.write_transcript([call], agent=agent)
+
+        found = a_finding()
+        failed = a_criterion(result="failed", observed="Nothing found.")
+        criterion = a_finding(title=failed["text"])
+        steps = (
+            ("implement", {"decisions": [a_decision()]}),
+            ("review", {"findings": [found]}),
+            ("fix", {"findings": [{**found, "status": "fixed"}]}),
+            ("review", {}),
+            ("verify", {"criteria": [failed]}),
+            ("fix", {"findings": [{**criterion, "status": "fixed"}]}),
+            ("review", {}),
+            ("verify", {"criteria": [a_criterion()]}),
+        )
+        head = self.git("rev-parse", "HEAD")
+        for number, (step, fields) in enumerate(steps):
+            if step == "review":
+                self.assert_exit(self.run_script("can-review", run), 0)
+            if step == "fix":
+                head = self.commit({"src/cities.py": f"x = {number}\n"})
+            result = a_result(step, commit=head, **fields)
+            self.save_at(run, 950 - 100 * number, result)
+            # The next step reads it, and only for the commit it covers.
+            self.assert_exit(self.run_script("load", run, step), 0)
+        self.assert_exit(self.run_script("load", run, "implement"), 5)
+        self.assert_exit(self.run_script("can-review", run), 4)
+
+        report = self.report(run)
+        self.assertIn("- **Outcome:** pull request\n", report)
+        # The fix of a failed criterion counts as a finding, as in the loop.
+        self.assertIn(
+            "- **Review:** 3 rounds, 2 findings, 2 fixed · **Decisions:** 1\n", report
+        )
+        self.assertIn("- **Acceptance:** 1 passed, 0 failed, 0 not run ·", report)
+        for row in ("Implement", "Review", "Fix", "Acceptance check"):
+            self.assertEqual(report.count(f"| {row} |"), 1, row)
+        # The gate and each agent, without what came before the command.
+        self.assertIn("| **Total** | 0 | 0 | 0 | 2,500 | **$0.05** |", report)
 
     def test_stopped_run(self) -> None:
         run = self.start_earlier("--limit", "7.5")

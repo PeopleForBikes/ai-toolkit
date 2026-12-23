@@ -2,8 +2,9 @@
 name: reviewer
 description:
   Checks and classifies the findings of a /code-review against the code, for the
-  review loop of the pfb-sdld skills. Started by /pfb-review-local-fix with the
-  findings, the base and the commit; not for reviewing code on its own.
+  review loop of the pfb-sdld skills. Started by /pfb-review-local-fix and
+  /pfb-run with the findings, the base and the commit; not for reviewing code on
+  its own.
 tools: Bash, Read, Grep, Glob
 ---
 
