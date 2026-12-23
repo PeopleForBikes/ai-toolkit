@@ -106,6 +106,9 @@ you did, and leave `findings` empty when you were given none.
 - **Put in your report everything a later round needs**, such as why you fixed a
   finding one way. Return the JSON of the result, then what else is worth
   saying, in a few lines.
+- **`open` can be published.** An entry about a suspected vulnerability, or that
+  may be about one, starts with `Suspected vulnerability:`, which keeps it off
+  GitHub.
 - At a hard stop, commit nothing more, discard nothing, and return the result
   with the outcome `stopped`. A finding whose fix is not finished, or not
   committed, keeps the status `open`.

@@ -117,7 +117,10 @@ Every field is needed, and no other is accepted:
   once per run, so a step saved again, for a new commit, repeats its decisions
   word for word.
 - `open` lists, as texts, what the step leaves for a person; `learnings`, what
-  it suggests keeping.
+  it suggests keeping. Both can be published. An entry of `open` that shows or
+  asks about a suspected vulnerability starts with `Suspected vulnerability:`,
+  which keeps it off GitHub; when in doubt, it does. `learnings` never holds
+  one.
 - `findings` and `criteria` are filled by a review and an acceptance check:
   - a finding has `title`, `class` (`branch`, `older`, `dependency`, `none` or
     `unclear`), `where`, `scenario`, `expected`, `vulnerability` (`true` or
