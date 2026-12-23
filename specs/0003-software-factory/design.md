@@ -452,6 +452,10 @@ twice: it is left for a person, and keeps `review/agent` off. Before the
 publication, the last `implement` or `fix` result and the last `verify` one must
 cover `HEAD`; otherwise the run stops, since only its agents commit.
 
+Before the push, the session names each suspected vulnerability the branch still
+has: the pull request cannot say it, and the answer to the push is the last word
+of a person before the code is public.
+
 ### 11. Changes to the existing skills
 
 - **`pfb-implement`**: `--auto` at Step 1 leads to `autonomous.md`. The hard
