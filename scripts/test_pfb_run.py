@@ -996,10 +996,10 @@ class DocumentedFormTest(unittest.TestCase):
                 self.assertIn(f"`{word}`", self.text)
 
     def test_every_command_is_listed(self) -> None:
-        listed = re.findall(r"(?m)^\| `<run script> ([a-z]+) ", self.text)
+        listed = re.findall(r"(?m)^\| `<run script> ([a-z-]+) ", self.text)
         for name in (
             *("start", "branch", "save", "load"),
-            *("sensitive", "cost", "report"),
+            *("can-review", "sensitive", "cost", "report"),
         ):
             with self.subTest(command=name):
                 self.assertIn(name, listed)
@@ -1089,6 +1089,25 @@ class ReviewLimitTest(RunScriptTestCase):
         self.assert_exit(self.save(run, a_result("review")), 4, "3 reviews")
         self.assertEqual(self.names(run), before)
         self.assert_exit(self.save(run, a_result("verify")), 0)
+
+    def test_a_fourth_review_does_not_start(self) -> None:
+        """Refused only when it is saved, it would already be paid for."""
+        run = self.start_on_branch()
+        for number in (1, 2, 3):
+            done = self.run_script("can-review", run)
+            self.assert_exit(done, 0)
+            self.assertEqual(done.stdout, f"Review {number} of 3 can start.\n")
+            self.assert_exit(self.save(run, a_result("review")), 0)
+            self.assert_exit(self.save(run, a_result("fix")), 0)
+        before = self.names(run)
+        done = self.run_script("can-review", run)
+        self.assert_exit(done, 4, "do not start another one")
+        self.assertEqual(done.stdout, "")
+        self.assertEqual(self.names(run), before)
+
+    def test_only_a_known_run_can_review(self) -> None:
+        done = self.run_script("can-review", "20261218-201500-a1b2")
+        self.assert_exit(done, 2, "no run")
 
     def test_a_cost_stop_is_not_another_review(self) -> None:
         """The cost is compared once the review is saved: its stop comes after."""

@@ -944,6 +944,25 @@ class ReviewLoopTest(unittest.TestCase):
         self.assertIn("with the reason `findings`", self.section(2))
         self.assertIn("except one whose title is that of a finding", self.section(2))
 
+    def test_a_review_is_allowed_before_it_starts(self) -> None:
+        """The script refuses the result of a fourth, which is already paid for."""
+        review = self.section(2)
+        self.assertLess(
+            review.index("`can-review <run>`"), review.index("Invoke the skill")
+        )
+        self.assertIn("On 4, start no review", review)
+
+    def test_a_local_run_that_stops_creates_no_issue(self) -> None:
+        self.assertIn("creates no issue, even at a hard stop", self.section(6))
+        stops = prose(self.autonomous.split("\n## 4. ")[1].split("\n## ")[0])
+        self.assertIn("except in `pfb-review-local-fix`, which creates none", stops)
+
+    def test_the_unforeseen_is_a_decision_within_the_function(self) -> None:
+        decisions = prose(self.autonomous.split("\n## 3. ")[1].split("\n## ")[0])
+        self.assertIn("does not stop the run by itself", decisions)
+        self.assertIn("within the function the request is about", decisions)
+        self.assertIn("any of these, foreseen or not", decisions)
+
     def test_a_new_implementer_knows_the_earlier_rounds(self) -> None:
         """It could undo a fix it was not told of; the reviewer must not know why."""
         self.assertIn("the run's saved `implement` and `fix` results", self.section(3))

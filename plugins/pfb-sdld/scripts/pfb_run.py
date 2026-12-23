@@ -20,13 +20,14 @@ Usage::
     python3 -I pfb_run.py save RUN --file RESULT.json --data DIR
     python3 -I pfb_run.py load RUN STEP [--commit REF] --data DIR
     python3 -I pfb_run.py load STEP --branch BRANCH [--commit REF] --data DIR
+    python3 -I pfb_run.py can-review RUN --data DIR
     python3 -I pfb_run.py sensitive --base REF --data DIR
     python3 -I pfb_run.py cost RUN --data DIR
     python3 -I pfb_run.py report RUN --data DIR
 
 Exit codes: 0 fine; 2 wrong use, or the script cannot run; 3 the run cost more
-than its limit; 4 too many decisions or reviews in the run; 5 the result is
-missing, or is not for the commit asked for; 6 the branch changes
+than its limit; 4 too many decisions or reviews in the run, or no review left; 5
+the result is missing, or is not for the commit asked for; 6 the branch changes
 security-sensitive files.
 """
 
@@ -1615,6 +1616,21 @@ def save(store: Store, options: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def can_review(store: Store, options: argparse.Namespace) -> int:
+    """Say whether a run may start another review, before it is paid for."""
+    store.read_run(options.run)
+    results = [read_record(path) for _, _, path in store.result_files(options.run)]
+    made = count_reviews(results)
+    if made >= MAX_REVIEWS:
+        raise RunError(
+            f"the run already has {MAX_REVIEWS} reviews, the most it can make: do "
+            "not start another one, the run must stop",
+            EXIT_DECISIONS,
+        )
+    print(f"Review {made + 1} of {MAX_REVIEWS} can start.")
+    return EXIT_OK
+
+
 def load(store: Store, options: argparse.Namespace) -> int:
     """Print the last result of a step, if it covers the commit asked for."""
     if (options.run is None) == (options.branch is None):
@@ -1822,6 +1838,12 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("run")
     command.add_argument("--file", required=True, help="the result, in JSON")
     command.set_defaults(action=save)
+
+    command = commands.add_parser(
+        "can-review", parents=[common], help="say whether a review can start"
+    )
+    command.add_argument("run")
+    command.set_defaults(action=can_review)
 
     command = commands.add_parser("load", parents=[common], help="print a result")
     command.add_argument("run", nargs="?")

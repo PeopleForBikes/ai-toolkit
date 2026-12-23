@@ -19,6 +19,7 @@ and one command at a time.
 | `<run script> save <run> --file <result.json> --data …`                      | Checks a step's result and stores it                                                  |
 | `<run script> load <run> <step> --data …`                                    | Prints the last result of a step, if it covers the current commit                     |
 | `<run script> load <step> --branch <branch> --data …`                        | The same, for the latest run on a branch that has one                                 |
+| `<run script> can-review <run> --data …`                                     | Says whether the run may start another review; run it before each one                 |
 | `<run script> sensitive --base <ref> --data …`                               | Lists the security-sensitive files the branch changes since its base                  |
 | `<run script> cost <run> --data …`                                           | Prints what the run has cost so far, and compares it with the limit                   |
 | `<run script> report <run> --data …`                                         | Prints the run report, in Markdown                                                    |
@@ -58,14 +59,14 @@ A check that a person starts by hand with `/pfb-verify` is a run of its own,
 with one result. It starts with `--limit none`, since the person is there, and
 its brief is the criteria. Its branch can be one that only `origin` has.
 
-| Exit code | Meaning                                                                      |
-| --------: | :--------------------------------------------------------------------------- |
-|         0 | Fine                                                                         |
-|         2 | Wrong use, a result in the wrong form, or the script cannot run; it says why |
-|         3 | The run has cost more than its limit, or its work has no price               |
-|         4 | Too many decisions in the run, or a fourth review: the result was not stored |
-|         5 | No such result, or it does not cover the commit asked for                    |
-|         6 | The branch changes security-sensitive files, which it lists                  |
+| Exit code | Meaning                                                                                            |
+| --------: | :------------------------------------------------------------------------------------------------- |
+|         0 | Fine                                                                                               |
+|         2 | Wrong use, a result in the wrong form, or the script cannot run; it says why                       |
+|         3 | The run has cost more than its limit, or its work has no price                                     |
+|         4 | Too many decisions in the run, or a fourth review: it must not start, and its result is not stored |
+|         5 | No such result, or it does not cover the commit asked for                                          |
+|         6 | The branch changes security-sensitive files, which it lists                                        |
 
 ## A result
 

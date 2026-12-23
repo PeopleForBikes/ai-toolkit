@@ -164,8 +164,13 @@ open. Record as one:
 - each deviation from a specification's `design.md` or `tasks.md`, which you
   still write into them as the skill says.
 
-**Never decide alone** about any of these. Stop instead (§4), with the reason
-`decision`:
+Something the request did not foresee does not stop the run by itself. While the
+change stays within the function the request is about, record how you handle it
+as a decision, and go on. Beyond that function, stop (§4), with the reason
+`scope`.
+
+**Never decide alone** about any of these, foreseen or not. Stop instead (§4),
+with the reason `decision`:
 
 - security;
 - a public interface, or a behavior the acceptance criteria do not cover;
@@ -192,7 +197,7 @@ whatever is already done:
 | `size`        | The run started from an issue, and a size signal of the skill's `references/readiness.md` applies                                                     |
 | `decision`    | A fourth decision, or one that §3 excludes                                                                                                            |
 | `sensitive`   | The change needs a security-sensitive file (below)                                                                                                    |
-| `scope`       | The work grows beyond the brief or the specification                                                                                                  |
+| `scope`       | The work grows beyond the brief or the specification; §3 says when something unforeseen does not                                                      |
 | `requirement` | A requirement or a task proves wrong, contradictory or infeasible, or needs a person                                                                  |
 | `covered`     | A specification, a No-Go spike or a yanked folder covers the issue                                                                                    |
 | `dependency`  | The work needs a pull request that is not merged, and the user's text does not name it                                                                |
@@ -213,8 +218,8 @@ Then, in this order:
    `git restore` or `git checkout`, and no file deleted.
 2. Save the step's result with the outcome `stopped`. If that fails, go on: the
    comment matters more. When the run has reviews, create the issues for the
-   older problems they found (`references/review-loop.md`, §6). Then make the
-   run report (§6).
+   older problems they found, except in `pfb-review-local-fix`, which creates
+   none (`references/review-loop.md`, §6). Then make the run report (§6).
 3. Write the stop comment to a file in the scratch or temporary directory:
    - one line that says that an autonomous run stopped, and on what;
    - what the run found, with links to the code on GitHub. For the reason
