@@ -291,7 +291,7 @@ is a filter, not a security boundary:
   verifier also reads the code and the diff, so the skill asks for that
   separately, and does not start it without both agreements. They are for one
   commit: when the author pushes another, the skill asks again. An outsider's
-  branch is not recognized when no open pull request has its name and git's
+  branch is not recognized when no pull request has its name and git's
   configuration does not show that it comes from a fork. The skill also refuses
   the name of a branch that a shell could run. This is an instruction, not
   enforcement: run it in the sandbox, which limits the files and hosts that code
