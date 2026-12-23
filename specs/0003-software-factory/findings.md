@@ -731,3 +731,14 @@ run report, $6.37 by Claude Code.
 `nominatim.openstreetmap.org`, which the sandbox blocks, was left out through
 `PYTEST_ADDOPTS`: with it, `just ci` fails in a fresh clone, and the run would
 have stopped with the reason `quality`.
+
+### 3.16 What the code review of phase 4 found
+
+`/pfb-review` (2026-12-23) found seven gaps in the instructions of the loop,
+which its two runs (§3.13, §3.15) had not met. Fixed on the branch, each with a
+test of the text, and not tried in a run since:
+
+- A pull request from a fork refused the branch only when the checkout had its
+  last commit. An outsider who pushed again after the branch was fetched passed
+  the start gate. Any open one with the name of the branch now refuses it,
+  unless the user's command says that the branch is the team's.
