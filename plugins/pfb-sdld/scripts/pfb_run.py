@@ -665,6 +665,47 @@ def count_decisions(results: Sequence[dict[str, Any]]) -> int:
     return len(questions)
 
 
+def count_reviews(results: Sequence[dict[str, Any]]) -> int:
+    """
+    Count the reviews of a run, each one once.
+
+    A hard stop reached after a review was saved, such as the cost limit, saves
+    it again as stopped, right after and for the same commit: that is not
+    another review.
+
+    Parameters
+    ----------
+    results : Sequence[dict[str, Any]]
+        Valid results, in the order they were saved.
+
+    Returns
+    -------
+    int
+        The number of reviews made.
+
+    Examples
+    --------
+    >>> done = {"step": "review", "outcome": "done", "commit": "7cc4c52"}
+    >>> count_reviews([done, {**done, "outcome": "stopped"}])
+    1
+    >>> count_reviews([done, {**done, "step": "fix"}, done])
+    2
+    """
+    reviews = 0
+    previous: dict[str, Any] | None = None
+    for result in results:
+        if result["step"] == "review":
+            again = (
+                previous is not None
+                and previous["step"] == "review"
+                and previous["commit"] == result["commit"]
+                and result["outcome"] == "stopped"
+            )
+            reviews += not again
+        previous = result
+    return reviews
+
+
 def plugin_folders(paths: Iterable[str]) -> set[str]:
     """
     Return the folders that hold a plugin, with their last slash.
@@ -1248,7 +1289,7 @@ def count(number: int, name: str) -> str:
 
 def write_review(results: Sequence[dict[str, Any]]) -> str:
     """Sum the reviews up: how many, what they found and what was fixed."""
-    rounds = sum(result["step"] == "review" for result in results)
+    rounds = count_reviews(results)
     if not rounds:
         return NOT_RUN
     # A finding comes back in the fix and in later reviews: its last status counts.
@@ -1556,11 +1597,10 @@ def save(store: Store, options: argparse.Namespace) -> int:
             "most: the result is not saved, and the run must stop",
             EXIT_DECISIONS,
         )
-    reviews = sum(step == "review" for _, step, _ in files)
-    if result["step"] == "review" and reviews >= MAX_REVIEWS:
+    if count_reviews([*earlier, result]) > MAX_REVIEWS:
         raise RunError(
-            f"the run already has {reviews} reviews, the most it can make: the result "
-            "is not saved, and the run must stop",
+            f"the run already has {MAX_REVIEWS} reviews, the most it can make: the "
+            "result is not saved, and the run must stop",
             EXIT_DECISIONS,
         )
     number = files[-1][0] + 1 if files else 1

@@ -83,7 +83,9 @@ complete a result yourself, and never read a missing one as "nothing found".
    - the folder for its temporary files: your scratch or temporary directory,
      outside the repository;
    - how many decisions the run has left, out of three;
-   - for a new implementer, the intent of the change, as in §2.
+   - for a new implementer, the intent of the change, as in §2, and, when it
+     replaces an earlier one, the run's saved `implement` and `fix` results and
+     the last report you received: it must not undo what they did.
 2. When it reports back, check its result:
    - each finding you gave is in it, `fixed` or `disputed`, and `quality` names
      the project's quality command;
