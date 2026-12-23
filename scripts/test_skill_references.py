@@ -1191,6 +1191,11 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("each decision you made so far, in the form of", agent)
         self.assertIn("your result repeats every decision made so far", agent)
 
+    def test_a_sensitive_file_stops_the_run_before_the_reviews(self) -> None:
+        step = prose(self.text.split("## Step 2:")[1].split("## Step 3:")[0])
+        self.assertIn("`sensitive --base <base>`", step)
+        self.assertIn("with the reason `sensitive`", step)
+
     def test_the_implementer_leaves_the_script_to_the_coordinator(self) -> None:
         """A result saved twice, with a decision reworded, counts it twice."""
         path = ROOT / "plugins/pfb-sdld/agents/implementer.md"

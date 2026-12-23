@@ -117,6 +117,12 @@ reports that it is done, check that:
 If the result is wrong, ask for a correction, once. If the branch or the
 checkout is, stop, with the reason `no-result`.
 
+Then, before you save the result, run the run script's
+`sensitive --base <base>`: a run that changed a security-sensitive file is going
+to stop, so it must not pay for reviews and a check first. On 0, go on. On 6,
+give the result the outcome `stopped`, with the reason `sensitive`, and name the
+files in the message. On anything else, stop, with the reason `no-result`.
+
 ## Step 3: Review loop
 
 Follow `references/review-loop.md` from §2 on, until the loop ends or stops the
