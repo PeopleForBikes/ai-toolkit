@@ -1199,6 +1199,22 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("run `can-review <run>`", after)
         self.assertIn("Do not bring back a criterion the implementer disputed", after)
 
+    def test_evidence_of_a_vulnerability_is_not_published(self) -> None:
+        """The evidence of a check is published without approval."""
+        folder = self.skill.parent / "references"
+        check = prose((folder / "acceptance-check.md").read_text("utf-8"))
+        self.assertIn("`vulnerability` is `true` when what you saw", check)
+        marker = "starts with `Suspected vulnerability:`"
+        self.assertIn(marker, check)
+        loop = prose((folder / "review-loop.md").read_text("utf-8"))
+        self.assertIn(marker, loop)
+        self.assertIn("expected, and its own `vulnerability`", loop)
+        publication = prose((folder / "autonomous.md").read_text("utf-8"))
+        self.assertIn(
+            "Leave out of the table each criterion whose `vulnerability` is `true`",
+            publication,
+        )
+
     def test_a_specification_has_every_criterion_checked(self) -> None:
         """One that no task names would be neither checked nor reported."""
         check = self.text.split("## Step 4:")[1].split("## Step 5:")[0]

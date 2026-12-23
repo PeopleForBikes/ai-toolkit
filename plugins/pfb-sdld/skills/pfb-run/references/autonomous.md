@@ -342,8 +342,10 @@ Publish once, after the last step, and never after a hard stop.
      failed and did not run, then a table with each criterion, its result, and
      the evidence or the reason in a few words. Say which of the repository's
      own checks ran and which do not apply, or that it declares none, so that
-     only the criteria were checked. Without a check, the run report says "not
-     run", which is enough;
+     only the criteria were checked. Leave out of the table each criterion whose
+     `vulnerability` is `true`, whatever its result, and count it in the totals
+     alone (`references/review-loop.md`, §4). Without a check, the run report
+     says "not run", which is enough;
    - **Left for a person**, when the reviews or the acceptance check leave
      something:
      - what `references/review-loop.md` lists (§4), with both positions of each

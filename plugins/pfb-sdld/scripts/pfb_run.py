@@ -560,6 +560,7 @@ def criterion(value: Any, where: str) -> Iterator[str]:
         "method": text,
         "expected": text,
         "observed": anything if not_run else text,
+        "vulnerability": flag,
         "result": one_of("passed", "failed", "not-run"),
     }
     if not_run:

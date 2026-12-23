@@ -126,8 +126,9 @@ Every field is needed, and no other is accepted:
     recognizes it by its title. The result of a `fix` step has each finding the
     step was given, `fixed` or `disputed`, or still `open` when the step stopped
     and its fix is not finished;
-  - a criterion has `id`, `text`, `method`, `expected`, `observed` and `result`
-    (`passed`, `failed`, or `not-run` with its `reason`).
+  - a criterion has `id`, `text`, `method`, `expected`, `observed`,
+    `vulnerability` (`true` or `false`) and `result` (`passed`, `failed`, or
+    `not-run` with its `reason`).
 
 A step that reached a hard stop has the outcome `stopped` and one more field:
 
