@@ -5,8 +5,9 @@ a result from running the software, never from reading the change. §1 is for th
 session that starts the check, the rest for the verifier, an agent that neither
 wrote nor reviewed the change.
 
-`<base>` is the base branch with its remote (`origin/main`), `<commit>` the full
-hash of the commit under check, `<default>` the repository's default branch.
+`<base>` is the base branch with its remote (`origin/main`), or the commit the
+user named for a change that is already merged, `<commit>` the full hash of the
+commit under check, `<default>` the repository's default branch.
 
 ## 1. Start the verifier
 

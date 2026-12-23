@@ -119,6 +119,12 @@ Then, for both:
   `references/github-output.md`, comparing the hashes of each of the two
   branches. If one still cannot be confirmed, go on only if the user agrees, and
   say in the report that the checks may be out of date.
+- **Stop when the base already has the change**: when
+  `git log --oneline <base>..<commit>` prints nothing, or the author check says
+  that the pull request is `merged` (after a squash, its commits are not in the
+  base). The check would compare the change with itself, and find that no
+  repository check applies. Tell the user, and go on only with another base they
+  name, such as the last commit of the base branch before the merge.
 - If `git status --porcelain` prints something, tell the user that changes that
   are not committed are not checked.
 - If local commits are not in the pull request, say so too: they are not checked
