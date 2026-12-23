@@ -595,6 +595,19 @@ class AgentsTest(unittest.TestCase):
         given = prose(loop.read_text(encoding="utf-8")).split("Give the implementer:")
         self.assertIn("the folder for its temporary files", given[1])
 
+    def test_no_command_prompts(self) -> None:
+        """An agent has nobody to answer a prompt."""
+        permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]
+        for name, least in (("implementer", 2), ("reviewer", 2)):
+            text = (self.folder / f"{name}.md").read_text(encoding="utf-8")
+            commands = shell_commands(text)
+            self.assertGreaterEqual(len(commands), least)
+            for command in commands:
+                with self.subTest(agent=name, command=command):
+                    filled = fill(command.replace("<path>", "src/cities.py"))
+                    self.assertNotRegex(filled, r"<[a-zA-Z ]+>", "unknown placeholder")
+                    self.assertIn(decide(permissions, filled), ("allow", "unlisted"))
+
     def test_the_reviewer_repeats_a_known_title(self) -> None:
         """A disputed finding with a new title would start another round."""
         text = prose((self.folder / "reviewer.md").read_text(encoding="utf-8"))
@@ -900,6 +913,11 @@ class ReviewLoopTest(unittest.TestCase):
         self.assertIn("this was the third review", self.section(2))
         self.assertIn("with the reason `findings`", self.section(2))
         self.assertIn("except one whose title is that of a finding", self.section(2))
+
+    def test_a_new_implementer_knows_the_earlier_rounds(self) -> None:
+        """It could undo a fix it was not told of; the reviewer must not know why."""
+        self.assertIn("the run's saved `implement` and `fix` results", self.section(3))
+        self.assertIn("Leave out why a finding was disputed", self.section(2))
 
     def test_a_missing_review_is_not_a_clean_one(self) -> None:
         self.assertIn('never read a missing one as "nothing found"', self.section(1))

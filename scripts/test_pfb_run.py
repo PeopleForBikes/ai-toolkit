@@ -1087,6 +1087,29 @@ class ReviewLimitTest(RunScriptTestCase):
         self.assertEqual(self.names(run), before)
         self.assert_exit(self.save(run, a_result("verify")), 0)
 
+    def test_a_cost_stop_is_not_another_review(self) -> None:
+        """The cost is compared once the review is saved: its stop comes after."""
+        cost = {"reason": "cost", "message": "Above the limit."}
+        steps = ("review", "fix", "review", "fix", "review")
+        for made, count in ((1, "1 round"), (3, "3 rounds")):
+            with self.subTest(reviews=made):
+                run = self.start_on_branch()
+                for step in steps[: 2 * made - 1]:
+                    self.assert_exit(self.save(run, a_result(step)), 0)
+                self.assert_exit(self.save(run, a_stop("review", stop=cost)), 0)
+                done = self.run_script("report", run)
+                self.assert_exit(done, 0)
+                self.assertIn("**Outcome:** stopped (`cost`)\n", done.stdout)
+                self.assertIn(f"**Review:** {count},", done.stdout)
+
+    def test_only_a_stop_of_the_same_review_is_free(self) -> None:
+        run = self.start_on_branch()
+        for step in ("review", "fix", "review", "fix", "review"):
+            self.assert_exit(self.save(run, a_result(step)), 0)
+        other = a_stop("review", commit="1" * 40)
+        for result in (a_result("review"), other):
+            self.assert_exit(self.save(run, result), 4, "3 reviews")
+
 
 class LoadTest(RunScriptTestCase):
     def setUp(self) -> None:
