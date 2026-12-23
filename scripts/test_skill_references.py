@@ -931,6 +931,13 @@ class ReviewLoopTest(unittest.TestCase):
         self.assertIn("the run's saved `implement` and `fix` results", self.section(3))
         self.assertIn("Leave out why a finding was disputed", self.section(2))
 
+    def test_the_fixes_are_checked_for_sensitive_files(self) -> None:
+        """An instruction alone does not keep the implementer from editing one."""
+        fix = self.section(3)
+        self.assertIn("`sensitive --base <commit>`", fix)
+        self.assertIn("with the reason `sensitive`", fix)
+        self.assertLess(fix.index("`sensitive --base"), fix.index("Save the result"))
+
     def test_a_missing_review_is_not_a_clean_one(self) -> None:
         self.assertIn('never read a missing one as "nothing found"', self.section(1))
         self.assertIn("only a list that it gives as empty", self.section(2))

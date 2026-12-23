@@ -746,3 +746,7 @@ test of the text, and not tried in a run since:
   its commit message or its test could describe the problem, and the user is
   then told to push. They now say only what the code does, and the report names
   the commit to read before the push. The diff itself can still give it away.
+- Only the publication ran the script's check for security-sensitive files, and
+  `pfb-review-local-fix` has none: a fix that changed a CI workflow would have
+  gone unnoticed. The check now runs after each round of fixes, from the commit
+  that was reviewed.

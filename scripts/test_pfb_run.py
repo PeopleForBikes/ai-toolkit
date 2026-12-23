@@ -1209,6 +1209,17 @@ class SensitiveTest(RunScriptTestCase):
         self.assert_exit(done, 6 if paths else 0)
         self.assertEqual(sorted(done.stdout.splitlines()), sorted(paths))
 
+    def test_the_fixes_of_a_reviewed_commit(self) -> None:
+        """What the branch changed before its review is not the fix's doing."""
+        reviewed = self.commit({"AGENTS.md": "rules\n"})
+        self.commit({"src/cities.py": "x = 2\n"})
+        done = self.run_script("sensitive", "--base", reviewed)
+        self.assert_exit(done, 0)
+        self.commit({".github/workflows/ci.yaml": "on: push\n"})
+        done = self.run_script("sensitive", "--base", reviewed)
+        self.assert_exit(done, 6)
+        self.assertEqual(done.stdout, ".github/workflows/ci.yaml\n")
+
     def test_every_pattern(self) -> None:
         paths = [
             ".claude/settings.json",
