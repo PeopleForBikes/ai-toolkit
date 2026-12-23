@@ -1243,10 +1243,15 @@ class OrchestratorTest(unittest.TestCase):
         rule = prose(text.split("**If the user writes")[1].split("\n## ")[0])
         self.assertIn("run `can-review <run>` first", rule)
         self.assertIn("review the new commit (§2), then make Step 4 again", rule)
+        # A correction is no finding: the result alone does not show it was made.
+        self.assertIn("names the commit that makes it", rule)
+        self.assertIn("with the reason `no-result`", rule)
         publication = prose(text.split("## Step 5:")[1].split("\n## ")[0])
         self.assertIn("only when no correction of the user is waiting", publication)
         path = ROOT / "plugins/pfb-sdld/agents/implementer.md"
-        self.assertIn("a correction of the user", prose(path.read_text("utf-8")))
+        agent = prose(path.read_text("utf-8"))
+        self.assertIn("a correction of the user", agent)
+        self.assertIn("name the commit that makes it", agent)
 
     def test_the_user_is_warned_before_the_push(self) -> None:
         """The pull request does not mention a suspected vulnerability."""
