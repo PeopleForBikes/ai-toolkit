@@ -618,6 +618,12 @@ class AcceptanceCheckTest(unittest.TestCase):
                 self.assertIn(" --repo <repo>", command)
         self.assertIn("is the repository of `origin`", self.step_one())
 
+    def test_a_merged_change_is_not_compared_with_itself(self) -> None:
+        both = self.step_one().split("Then, for both:")[1]
+        self.assertIn("**Stop when the base already has the change**", both)
+        self.assertIn("`git log --oneline <base>..<commit>` prints nothing", both)
+        self.assertIn("the pull request is `merged`", both)
+
     def test_names_of_branches_are_limited(self) -> None:
         """Git accepts a name such as `a$(id)`, which a shell would run."""
         names = self.step_one().split("**A branch**")[0]

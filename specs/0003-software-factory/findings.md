@@ -579,3 +579,5 @@ from forks, which no real run has covered. Fixed on the branch:
 - In the clone of a fork, the author was read in `origin` and the commit in
   `upstream`, where the same number is another pull request. Every read now
   names the repository.
+- A change already merged was compared with itself: no file touched, so no
+  declared check. The check now stops, unless the user names another base.
