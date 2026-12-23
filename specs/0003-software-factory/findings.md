@@ -591,3 +591,6 @@ more gaps. Fixed on the branch:
 
 - A file moved out of the paths of a declared check showed only its new path, so
   the check was said not to apply. Both paths are now listed.
+- An agreement to run and read an outsider's change did not name a commit, so
+  one pushed before the checkout was run without a question. It is now for one
+  commit, and asked for again when the pull request has another.

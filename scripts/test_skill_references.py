@@ -685,6 +685,13 @@ class AcceptanceCheckTest(unittest.TestCase):
         listing = [c for c in shell_commands(self.reference) if "--name-only" in c]
         self.assertEqual(listing, ["git diff --name-only --no-renames <base>...<commit>"])
 
+    def test_an_agreement_is_for_one_commit(self) -> None:
+        """An outsider can push between the user's answer and the checkout."""
+        pull = self.step_one().split("**A pull request**")[1]
+        self.assertIn("make step 2 first, then tell the user", pull)
+        self.assertIn("Both agreements are for that commit only.", pull)
+        self.assertIn("whenever `headRefOid` is another commit", pull)
+
     def test_no_command_prompts(self) -> None:
         """An ask rule would stop the check of an unattended run."""
         permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]
