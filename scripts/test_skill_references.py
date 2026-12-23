@@ -612,7 +612,7 @@ class AcceptanceCheckTest(unittest.TestCase):
             for command in shell_commands(self.skill.read_text(encoding="utf-8"))
             if re.match(r"gh pr (?:view|list|checkout) ", command)
         ]
-        self.assertEqual(len(commands), 3)
+        self.assertEqual(len(commands), 4)
         for command in commands:
             with self.subTest(command=command):
                 self.assertIn(" --repo <repo>", command)
@@ -705,6 +705,13 @@ class AcceptanceCheckTest(unittest.TestCase):
         self.assertRegex(branch, r"`gh pr list [^`]*--state all [^`]*state,[^`]*headRefOid")
         self.assertIn("`git log --oneline <headRefOid>..<commit>`", branch)
         self.assertIn("the base already has the change", branch)
+
+    def test_results_are_posted_on_the_commit_they_cover(self) -> None:
+        """A branch can hold commits that its pull request does not have."""
+        both = self.step_one().split("Then, for both:")[1]
+        self.assertIn("For one started on a branch, they are", both)
+        text = prose(self.skill.read_text(encoding="utf-8")).split("## Step 6:")[1]
+        self.assertLess(text.index("do not offer to post"), text.index("gh pr comment"))
 
     def test_no_command_prompts(self) -> None:
         """An ask rule would stop the check of an unattended run."""

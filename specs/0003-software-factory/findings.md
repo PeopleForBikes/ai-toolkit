@@ -600,3 +600,6 @@ more gaps. Fixed on the branch:
 - A branch whose pull request was squashed into the base was still checked,
   since only open pull requests were listed. The merged ones are now looked at
   too.
+- Local commits were said not to be checked, while a check started on a branch
+  covers them, and its results could go on a pull request without them. The
+  skill now says which it is, and posts only on the commit it checked.
