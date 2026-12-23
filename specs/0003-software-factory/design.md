@@ -239,14 +239,14 @@ Every command also takes `--data "${CLAUDE_PLUGIN_DATA}"`.
 | `start --skill <s> --source <issue or spec> --base <ref>` | 1     | Creates the run, records the session and the time it started, prints the run's ID and the start message |
 | `branch <run> <branch> [--brief <file>]`                  | 1     | Records the run's branch and the brief of an issue, which it requires, and prints the brief             |
 | `save <run> --file <result.json>`                         | 1     | Validates a step's result and stores it; refuses finished work in a run with no branch                  |
-| `load <run> <step>`, or `load <step> --branch <b>`        | 1     | Prints the last result of a step if it covers `HEAD`                                                    |
+| `load <run> <step>`, or `load <step> --branch <b>`        | 1     | Prints the last result of a step if it covers `HEAD`, or `--commit <hash>`                              |
 | `sensitive --base <ref>`                                  | 1     | Lists the security-sensitive files the branch changes                                                   |
 | `start … --limit <usd>\|none`                             | 2     | Also checks that the session's transcript and the prices of its model are found                         |
 | `cost <run>`                                              | 2     | Prints the cost so far and the limit                                                                    |
 | `report <run>`                                            | 2     | Prints the run report in Markdown                                                                       |
 
 Exit codes: 0 fine; 2 wrong use or cannot run; 3 limit passed; 4 too many
-decisions; 5 result missing or not for `HEAD`; 6 sensitive files found.
+decisions; 5 result missing or not for the commit; 6 sensitive files found.
 
 **Measuring.** The script reads `<config>/projects/*/<session>.jsonl` and every
 `*.jsonl` under that session's `subagents/`, keeps the records from the user's
@@ -347,7 +347,12 @@ of its own, with `start --skill pfb-verify --limit none`: the script then
 announces nothing of an unattended run, and `branch` accepts a branch that only
 `origin` has, since a pull request can be checked without its local branch. The
 brief of this run is the criteria. The result is found like any other, by its
-branch and its commit.
+branch and its commit, which `--commit` names when the branch is not checked
+out.
+
+One exception to requirement 20.1: when the user gives the criteria directly,
+with neither an issue nor a specification, a run has no source to record. The
+result is then only shown, and the report says that it was not saved.
 
 The section for brokenspoke-analyzer is written in that repository, in its own
 pull request.

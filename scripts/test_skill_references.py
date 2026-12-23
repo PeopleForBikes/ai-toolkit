@@ -8,7 +8,10 @@ agent (see SECURITY.md), has to reach all of them.
 
 import doctest
 import json
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -547,6 +550,79 @@ class AcceptanceCheckTest(unittest.TestCase):
         self.assertIn("git show origin/<default>:CLAUDE.md", reference)
         self.assertIn("git worktree add --detach <folder>/base <base>", reference)
         self.assertIn("**from the worktree of the base**", reference)
+
+    def step_one(self) -> str:
+        """Return the step of the skill that finds the change."""
+        text = self.skill.read_text(encoding="utf-8")
+        return prose(text.split("## Step 1:")[1].split("\n## ")[0])
+
+    def test_the_base_is_brought_up_to_date(self) -> None:
+        """An old copy of the base gives old checks, or none, without a word."""
+        both = self.step_one().split("Then, for both:")[1]
+        self.assertIn("**Bring the base and the default branch up to date**", both)
+        self.assertIn("`git fetch origin`", both)
+        self.assertIn("the checks may be out of date", both)
+
+    def test_the_author_of_a_branch_is_checked(self) -> None:
+        """A branch checked out here can hold the code of an outsider."""
+        branch = self.step_one().split("**A branch**")[1].split("**A pull request**")[0]
+        self.assertIn("check its author as in step 1 below", branch)
+
+    def test_names_of_branches_are_limited(self) -> None:
+        """Git accepts a name such as `a$(id)`, which a shell would run."""
+        names = self.step_one().split("**A branch**")[0]
+        self.assertIn(
+            "nothing but letters, digits, `.`, `_`, `-` and `/`, and does not start", names
+        )
+
+    def test_the_brief_is_that_of_the_commit_under_check(self) -> None:
+        text = prose(self.skill.read_text(encoding="utf-8"))
+        self.assertIn("`load implement --branch <branch> --commit <commit>`", text)
+
+    def test_the_comparison_sees_each_kind_of_change(self) -> None:
+        """Run the commands of §1 before and after what a verifier could do."""
+        section = self.reference.split("## 1. Start the verifier")[1].split("```")[1]
+        commands = [line.strip() for line in section.splitlines()[1:] if line.strip()]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            environment = {
+                **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+                "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_CONFIG_NOSYSTEM": "1",
+            }
+
+            def run(command: str) -> str:
+                return subprocess.run(
+                    ["sh", "-c", command],
+                    cwd=root,
+                    env=environment,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout
+
+            def state() -> list[str]:
+                return [run(command.replace("<branch>", "feat")) for command in commands]
+
+            identity = "-c user.name=Test -c user.email=test@example.com"
+            commit = f"git {identity} commit --quiet --allow-empty -m Change"
+            run("git init --quiet --initial-branch=main && echo a >tracked")
+            run(f"git add tracked && {commit} && git switch --quiet -c feat")
+            state()  # Nothing untracked: no command may fail.
+            run("echo a >'not tracked é'")
+            for name, change in (
+                ("same commit, detached", "git switch --quiet --detach"),
+                ("other branch, same commit", "git switch --quiet main"),
+                ("tracked file", "echo b >tracked"),
+                ("untracked file", "echo b >'not tracked é'"),
+                ("new file", "echo b >new"),
+                ("commit", commit),
+            ):
+                with self.subTest(change=name):
+                    before = state()
+                    self.assertEqual(state(), before)
+                    run(change)
+                    self.assertNotEqual(state(), before)
 
     def test_no_command_prompts(self) -> None:
         """An ask rule would stop the check of an unattended run."""

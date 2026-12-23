@@ -23,6 +23,10 @@ and one command at a time.
 | `<run script> cost <run> --data …`                                                    | Prints what the run has cost so far, and compares it with the limit                   |
 | `<run script> report <run> --data …`                                                  | Prints the run report, in Markdown                                                    |
 
+`load` compares the result with the commit checked out. To ask about another
+one, such as the last commit of a branch that is not checked out, add
+`--commit <hash>`.
+
 `start` also takes `--limit <usd>` or `--limit none`, from the user's command
 only, and applies a limit of $10 without it. It refuses to start when the run
 has a limit and its cost cannot be measured, or the session's latest call has no
@@ -58,7 +62,7 @@ its brief is the criteria. Its branch can be one that only `origin` has.
 |         2 | Wrong use, a result in the wrong form, or the script cannot run; it says why |
 |         3 | The run has cost more than its limit, or its work has no price               |
 |         4 | Too many decisions in the run: the result was not stored                     |
-|         5 | No such result, or it does not cover the current commit                      |
+|         5 | No such result, or it does not cover the commit asked for                    |
 |         6 | The branch changes security-sensitive files, which it lists                  |
 
 ## A result

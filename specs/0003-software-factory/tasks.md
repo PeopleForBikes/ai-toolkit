@@ -265,6 +265,9 @@ commands, and records the results.
   - `/pfb-verify` on a spike pull request whose result is known, on a branch
     with a planted error, and with the database stopped halfway. Record the runs
     in `specs/0003-software-factory/findings.md`.
+  - Not done: a check started on the number of a real pull request, with its
+    comment (`findings.md` §3.8). Phase 3's own pull request is the first one to
+    try, before a release.
   - _Requirements: 15.2, 15.3, 16.3, 16.5_
 
 ### Phase 4: Review-and-fix loop
