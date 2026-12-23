@@ -303,7 +303,11 @@ is a filter, not a security boundary:
   but its shell can still change files. The session that started it compares the
   branch, the commit checked out and the files, untracked ones included, before
   and after, and discards the check when they differ. This does not see a change
-  to an ignored file or outside the repository.
+  to an ignored file or outside the repository, nor to git's own data: its
+  configuration, its hooks, the stashes and the other branches. A setting such
+  as `core.hooksPath` would run code at your next git command: after checking a
+  change from outside the team, look at `git config --local --list` and at
+  `.git/hooks`.
 - **It publishes nothing by itself**: the results stay in the session, and in
   the plugin's data folder, unless the user approves the exact text of a comment
   on the pull request. The skill pre-approves the run script, described under

@@ -581,3 +581,5 @@ from forks, which no real run has covered. Fixed on the branch:
   names the repository.
 - A change already merged was compared with itself: no file touched, so no
   declared check. The check now stops, unless the user names another base.
+- The comparison before and after does not see git's own data, such as its
+  configuration and hooks. `SECURITY.md` now says so; nothing more is compared.
