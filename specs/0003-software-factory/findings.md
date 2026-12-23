@@ -762,3 +762,6 @@ test of the text, and not tried in a run since:
 - A new reviewer had to check that the fixed problems were gone, but was only
   told their titles. It now gets where each one was, its scenario and the
   expected behavior, and still not how it was fixed or why it was disputed.
+- The reviewer named a duplicate in `open`, which lists what is left for a
+  person: the report asked someone to decide on a problem already fixed. The
+  duplicate is now named in the scenario of the finding that is kept.

@@ -601,6 +601,16 @@ class AgentsTest(unittest.TestCase):
         self.assertIn("When its `vulnerability` is `true`", text)
         self.assertIn("neither that it was a vulnerability nor how to use it", text)
 
+    def test_a_duplicate_is_not_left_for_a_person(self) -> None:
+        """What a result names in `open` is, even when the problem is fixed."""
+        text = prose((self.folder / "reviewer.md").read_text(encoding="utf-8"))
+        self.assertIn("name the other in its `scenario`, not in `open`", text)
+        loop = SKILLS / "pfb-review-local-fix/references/review-loop.md"
+        self.assertIn(
+            "or named in the `scenario` of another one",
+            prose(loop.read_text(encoding="utf-8")),
+        )
+
     def test_no_command_prompts(self) -> None:
         """An agent has nobody to answer a prompt."""
         permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]

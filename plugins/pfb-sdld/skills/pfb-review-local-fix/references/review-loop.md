@@ -66,7 +66,7 @@ complete a result yourself, and never read a missing one as "nothing found".
    count: show the difference, revert nothing, and stop, with the reason
    `no-result`.
 5. Check that the result covers `<commit>`, and that each finding of the file is
-   in it, or named in `open` as the same as another one.
+   in it, or named in the `scenario` of another one as the same problem.
 6. **What is left to fix** is each finding of the class `branch`, except one
    whose title is that of a finding the implementer disputed in this run: a
    person decides that one (§4).
