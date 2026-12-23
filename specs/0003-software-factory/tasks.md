@@ -288,13 +288,13 @@ commands, and records the results.
     reference in `scripts/test_skill_references.py`.
   - _Requirements: 12.1, 17.2_
 
-- [ ] 22. Write the agents of the loop
-  - [ ] 22.1 Create `plugins/pfb-sdld/agents/reviewer.md`, without Edit or
+- [x] 22. Write the agents of the loop
+  - [x] 22.1 Create `plugins/pfb-sdld/agents/reviewer.md`, without Edit or
         Write: check each finding against the code, classify it, flag a
         suspected vulnerability, return a `review` result. Check its tools in
         `scripts/test_skill_references.py`.
     - _Requirements: 17.1, 17.2, 17.7, 17.8, 18.5, 20.1_
-  - [ ] 22.2 Create `plugins/pfb-sdld/agents/implementer.md` (design §7):
+  - [x] 22.2 Create `plugins/pfb-sdld/agents/implementer.md` (design §7):
         implement from a skill's autonomous path, or fix the findings it is
         given; dispute one with a reason; run the quality command; commit; never
         publish; return an `implement` or `fix` result.
