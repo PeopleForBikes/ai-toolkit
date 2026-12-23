@@ -363,7 +363,7 @@ commands, and records the results.
         implementation, two reviews, a fix, a failed then passed check.
     - _Requirements: 1.8, 13.2, 13.3, 19.3, 20.1, 20.3_
 
-- [ ] 28. Document phase 5
+- [x] 28. Document phase 5
   - `README.md`: `pfb-run`, the typical flow and the layout. `CLAUDE.md`: the
     list of skills. `SECURITY.md`: the whole chain under "Autonomous runs".
     `CHANGELOG.md`.

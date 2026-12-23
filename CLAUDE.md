@@ -8,9 +8,9 @@ this file.
 The PeopleForBikes AI Toolkit: shared AI resources for PeopleForBikes projects,
 published publicly under the MIT license.
 
-- `plugins/pfb-sdld/`: a Claude Code plugin with eleven agent skills
+- `plugins/pfb-sdld/`: a Claude Code plugin with twelve agent skills
   (`pfb-spike`, `pfb-spec-new`, `pfb-spec-implement`, `pfb-implement`,
-  `pfb-issue`, `pfb-review`, `pfb-review-local-fix`, `pfb-verify`,
+  `pfb-issue`, `pfb-review`, `pfb-review-local-fix`, `pfb-verify`, `pfb-run`,
   `pfb-spec-review`, `pfb-spec-update`, `pfb-learning`), published through the
   marketplace `.claude-plugin/marketplace.json` (marketplace name
   `pfb-plugins`).
@@ -20,6 +20,8 @@ published publicly under the MIT license.
     security-sensitive files.
   - `pfb-review-local-fix` always works alone: it reviews a local branch and
     fixes it, as `references/review-loop.md` says, and publishes nothing.
+  - `pfb-run` always works alone too, and chains these steps from one command:
+    it starts the agents and publishes, but writes no code itself.
   - `agents/`, in the plugin, holds the agents these skills start: `verifier`
     checks a change by running it, `reviewer` classifies the findings of a
     review, `implementer` fixes them. The first two have no Edit or Write tool,

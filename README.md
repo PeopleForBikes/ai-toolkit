@@ -59,6 +59,7 @@ and create [the agent's GitHub token](#the-agents-github-token) first.
 | `pfb-review`           | Review a PR with `/code-review high`; fixes nothing, files loosely connected problems as issues             |
 | `pfb-review-local-fix` | Review a local branch and fix what is found, alone, in up to three rounds; publishes nothing                |
 | `pfb-verify`           | Check a change's acceptance criteria by running the software; reports the evidence, fixes nothing           |
+| `pfb-run`              | From an issue or a merged spec to a draft PR, alone: implements, reviews, fixes and checks                  |
 | `pfb-spec-review`      | Strict review of an implementation against its spec (report only)                                           |
 | `pfb-spec-update`      | Sync a spec while its feature is being built, or yank a cancelled feature or No-Go spike                    |
 | `pfb-learning`         | Capture a lesson in `specs/learnings/`, or review an approved feature's `findings.md` before merging        |
@@ -78,6 +79,7 @@ Examples:
 /pfb-review-local-fix issues/1346/city-case
 /pfb-verify issues/1346/city-case
 /pfb-verify https://github.com/PeopleForBikes/brokenspoke-analyzer/pull/1359
+/pfb-run https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
 /pfb-spec-review specs/0006-version-flag
 /pfb-spec-update specs/0006-version-flag yank superseded by #1234
 /pfb-learning specs/0006-version-flag
@@ -87,9 +89,9 @@ Examples:
 The fully qualified names (`/pfb-sdld:pfb-spec-new`, …) also work and are what
 `/help` lists.
 
-`pfb-spec-implement`, `pfb-implement`, `pfb-review`, `pfb-review-local-fix` and
-`pfb-verify` only run when invoked explicitly. The other skills can also be
-picked up automatically when a request matches their description.
+`pfb-spec-implement`, `pfb-implement`, `pfb-review`, `pfb-review-local-fix`,
+`pfb-verify` and `pfb-run` only run when invoked explicitly. The other skills
+can also be picked up automatically when a request matches their description.
 
 `pfb-implement` is for changes that do not need a specification. Before writing
 code it reads the issue or pull request with `gh`, looks for related specs,
@@ -330,22 +332,61 @@ To leave a run unattended:
 Autonomous mode needs Claude Code, the plugin and Python 3.10 or later. Read
 [what a run does without a person](SECURITY.md#autonomous-runs) first.
 
+### From one command to a checked pull request
+
+`/pfb-run` chains the steps above, so that you no longer start each skill and
+carry its results to the next one:
+
+```console
+/pfb-run https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346
+/pfb-run --limit 20 specs/0006-version-flag
+```
+
+1. **Start gate**: that of every [autonomous run](#autonomous-runs). It also
+   tries what each of the repository's own [checks](#acceptance-check) needs,
+   such as a database, and refuses to start without it.
+2. **Implementation**, by an agent that works as `/pfb-implement` or
+   `/pfb-spec-implement` does.
+3. **Review and fixes**, as `/pfb-review-local-fix` does, in at most three
+   reviews for the whole run.
+4. **Acceptance check**, as `/pfb-verify` does. A criterion that fails goes back
+   to step 3, then the check runs again.
+5. **Publication**: one push, then a draft pull request with the brief, the
+   decisions, the results of the reviews and of the check, what is left for you
+   to decide, and the run report.
+
+Your session only coordinates: the agents that write, review and check the
+change each have a context of their own. It names each step as it starts.
+
+It is always autonomous, without `--auto`, and stops for the same reasons: the
+three decisions and the cost limit count for the whole chain. A review and a
+check cost more than an implementation alone, so the default limit of $10 can be
+too low for a specification.
+
+The run files one issue, labeled `ai/authored`, for each older problem its
+reviews found. The pull request gets `review/agent` when the last review left
+nothing to fix or to decide, and `ai/needs-human` when one of the repository's
+own checks could not run. A person still reviews and merges it.
+
+To implement alone and review yourself, use `/pfb-implement --auto` or
+`/pfb-spec-implement --auto`, whose pull request says that no agent reviewed it.
+
 ### Labels
 
 The skills label the issues and pull requests they work on, when the repository
 has these labels. They never create one, and never touch `review/human`, which
 says that a person read every line.
 
-| Label            | Set when                                                                      |
-| :--------------- | :---------------------------------------------------------------------------- |
-| `ai/ready`       | `pfb-issue` finds the issue ready, and you approve                            |
-| `ai/needs-spec`  | The issue needs a spike or a specification first                              |
-| `ai/in-progress` | Work starts on the issue; removed when its pull request opens or the run ends |
-| `ai/needs-human` | An autonomous run stopped, reason in a comment; removed once a person answers |
-| `ai/assisted`    | A person approved the text, the brief or the specification                    |
-| `ai/authored`    | An autonomous run opened the pull request, or filed an older problem it found |
-| `ai/assumptions` | The pull request lists decisions the run made alone, for you to check         |
-| `review/agent`   | `pfb-review` left nothing to fix, and you approve; or a run's own review did  |
+| Label            | Set when                                                                                                                                  |
+| :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| `ai/ready`       | `pfb-issue` finds the issue ready, and you approve                                                                                        |
+| `ai/needs-spec`  | The issue needs a spike or a specification first                                                                                          |
+| `ai/in-progress` | Work starts on the issue; removed when its pull request opens or the run ends                                                             |
+| `ai/needs-human` | An autonomous run stopped, reason in a comment; removed once a person answers. On a pull request, a check of the repository could not run |
+| `ai/assisted`    | A person approved the text, the brief or the specification                                                                                |
+| `ai/authored`    | An autonomous run opened the pull request, or filed an older problem it found                                                             |
+| `ai/assumptions` | The pull request lists decisions the run made alone, for you to check                                                                     |
+| `review/agent`   | `pfb-review` left nothing to fix, and you approve; or a run's own review did                                                              |
 
 ### Conventions the skills rely on
 
@@ -388,6 +429,7 @@ flowchart TD
     quick["/pfb-implement<br/>brief → code → tests"]
     localfix["/pfb-review-local-fix<br/>review → fix → review"]
     prreview["/pfb-review<br/>/code-review high → issues"]
+    run["/pfb-run<br/>implement → review and fix → check"]
     sure{"Clear what to build<br/>and that it is worth it?"}
     spike["/pfb-spike<br/>experiments → spike.md"]
     verdict{"Reviewer feedback<br/>on the verdict"}
@@ -412,6 +454,8 @@ flowchart TD
     quick -- draft PR --> prreview
     quick -. optional, before the push .-> localfix
     localfix -- draft PR --> prreview
+    small -. ready, left alone .-> run
+    run -- draft PR --> prreview
     prreview -- problems --> issue
     prreview -- approved by a human --> done
     sure -- yes --> new
@@ -422,6 +466,7 @@ flowchart TD
     new --> senior
     senior -- changes requested --> new
     senior -- approved --> implement
+    senior -. merged, left alone .-> run
     senior -- feature cancelled --> yank
     implement --> review
     review -- needs revision --> implement
@@ -775,6 +820,7 @@ ai-toolkit/
 │       ├── pfb-review/               # PR review: /code-review high → issues
 │       ├── pfb-review-local-fix/     # reviews a local branch and fixes it
 │       ├── pfb-verify/               # acceptance check, by running the change
+│       ├── pfb-run/                  # one command: implement, review, check
 │       ├── pfb-spec-review/
 │       ├── pfb-spec-update/
 │       └── pfb-learning/             # SKILL.md + assets/learning-template.md
