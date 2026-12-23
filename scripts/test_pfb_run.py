@@ -1068,6 +1068,33 @@ class LoadTest(RunScriptTestCase):
         done = self.run_script("load", "verify", "--branch", "city-case")
         self.assert_exit(done, 5)
 
+    def test_by_branch_that_is_not_checked_out(self) -> None:
+        """A check finds the brief of a branch while another is checked out."""
+        run = self.start_on_branch("city-case")
+        self.save(run, a_result(commit=self.head))
+        self.git("switch", "--quiet", "main")
+        load = ("load", "implement", "--branch", "city-case")
+        self.assert_exit(self.run_script(*load), 5, self.git("rev-parse", "main"))
+        for commit in (self.head, "city-case"):
+            with self.subTest(commit=commit):
+                done = self.run_script(*load, "--commit", commit)
+                self.assert_exit(done, 0)
+                self.assertEqual(json.loads(done.stdout)["commit"], self.head)
+        done = self.run_script("load", run, "implement", "--commit", self.head)
+        self.assert_exit(done, 0)
+
+    def test_commit_asked_for_is_not_covered(self) -> None:
+        """What is checked out does not matter once a commit is asked for."""
+        run = self.start_on_branch()
+        old = self.head
+        new = self.commit({"src/cities.py": "x = 2\n"})
+        self.save(run, a_result(commit=new))
+        done = self.run_script("load", run, "implement", "--commit", old)
+        self.assert_exit(done, 5, old)
+        self.assertEqual(done.stdout, "")
+        done = self.run_script("load", run, "implement", "--commit", "missing")
+        self.assert_exit(done, 2)
+
     def test_run_or_branch(self) -> None:
         run = self.start_on_branch()
         self.assert_exit(self.run_script("load", "implement"), 2, "either")

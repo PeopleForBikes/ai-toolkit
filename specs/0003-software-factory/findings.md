@@ -544,3 +544,18 @@ sessions, a database started by a member, nothing written on GitHub:
   coordinator added it, empty, and said so. The reference now names the field.
 - **Not tried**: a check started on the number of a real pull request, with its
   comment, since the copies have a local folder as `origin`.
+
+### 3.9 What the review of phase 3 found
+
+`/pfb-spec-review` (2026-12-22) found gaps the real runs had not met, since each
+started on a branch that was checked out, in a fresh copy. Fixed on the branch:
+
+- The base was fetched only when the commit was missing, so an old
+  `origin/<default>` could hide a declared check. It is now always brought up to
+  date, or the report says that it could not be confirmed.
+- `load --branch` compared the result with `HEAD`, so the brief of a branch that
+  is not checked out was never found. `--commit` names the commit.
+- The comparison before and after missed a switched checkout and an edit to a
+  file that was already untracked.
+- A branch checked out from an outsider's pull request gave no warning, and the
+  name of a branch went into commands unchecked.

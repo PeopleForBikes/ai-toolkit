@@ -48,17 +48,26 @@ The argument is a branch, or a pull request (URL, `owner/name#N` or a number).
 Without one, take the current branch. The default branch has nothing to check:
 ask which one is meant.
 
+**Names of branches** can come from someone outside the team, and git accepts
+some that a shell would run. Use one in a command, whether it comes from GitHub
+or from this checkout, only when it holds nothing but letters, digits, `.`, `_`,
+`-` and `/`, and does not start with `-`. Otherwise stop and tell the user.
+
 **A branch** must exist in this checkout. Its commit is the last one of the
 branch, and its base the default branch, unless the user or the branch's pull
 request (`gh pr list --head <branch> --json number,url,baseRefName`) names
-another one.
+another one. When it has a pull request, check its author as in step 1 below: a
+branch checked out here can hold the code of someone outside the team. When
+GitHub cannot be read, tell the user that the author was not checked, and ask
+whether to go on.
 
 **A pull request** must belong to the repository of `origin`.
 
-1. Make steps 1 and 2 of `references/github-input.md`. For an author who is not
-   trusted, tell the user that the check would run that person's code here, with
-   the rights of this session, and go on only if the user agrees, preferably in
-   the sandbox. Step 3 of that file still decides whether you may read the text.
+1. **Check the author**: make steps 1 and 2 of `references/github-input.md`. For
+   an author who is not trusted, tell the user that the check would run that
+   person's code here, with the rights of this session, and go on only if the
+   user agrees, preferably in the sandbox. Step 3 of that file still decides
+   whether you may read the text.
 2. Read where it stands, which shows no text of the author but the names of the
    branches:
 
@@ -76,6 +85,13 @@ another one.
 
 Then, for both:
 
+- **Bring the base and the default branch up to date**, even when the commit is
+  already here: the repository's checks are read on the default branch and run
+  from the base, so an old copy gives old checks, or none. Run
+  `git fetch origin`; when that is blocked, follow rule 3 of
+  `references/github-output.md`, comparing the hashes of each of the two
+  branches. If one still cannot be confirmed, go on only if the user agrees, and
+  say in the report that the checks may be out of date.
 - If `git status --porcelain` prints something, tell the user that changes that
   are not committed are not checked.
 - If local commits are not in the pull request, say so too: they are not checked
@@ -86,9 +102,10 @@ Then, for both:
 Take the first of these that exists:
 
 1. **The brief of an autonomous run**: the run script's
-   `load implement --branch <branch>` prints the `brief` of the last run on this
-   branch. When it returns 5, there is none for the current commit. When the
-   brief is the path of a specification, go to 2.
+   `load implement --branch <branch> --commit <commit>` prints the `brief` of
+   the last run on this branch. `<commit>` is the commit to check, since the
+   branch may not be checked out. When it returns 5, there is none for that
+   commit. When the brief is the path of a specification, go to 2.
 2. **The specification** the branch implements: its folder has the name of the
    branch, or the change ticks tasks in its `tasks.md`. The criteria are those
    of `requirements.md`, as it is at the commit to check, for the requirements
@@ -134,7 +151,8 @@ says how often to ask for a correction.
 Then report in the session:
 
 - the branch or the pull request, the commit checked, the base, and where the
-  criteria come from;
+  criteria come from. If the base or the default branch could not be confirmed
+  up to date, say it here, first;
 - one table: criterion, result, and the evidence in a few words. Below it, for
   each criterion that failed or did not run, what was expected, what was seen or
   why it did not run, and how to reproduce it;

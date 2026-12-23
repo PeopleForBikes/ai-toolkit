@@ -286,19 +286,21 @@ is a filter, not a security boundary:
 
 - **It runs the change's code on the contributor's machine**, with the rights of
   the session: its commands, its build, and what they install. For a pull
-  request from outside the team, the skill says so and asks first, and a branch
-  from a fork must be checked out by the user. This is an instruction, not
-  enforcement: run it in the sandbox, which limits the files and hosts that code
-  can reach, though not what it does to a local database.
+  request from outside the team, or a branch that has one, the skill says so and
+  asks first, and a branch from a fork must be checked out by the user. An
+  outsider's branch is not recognized when no open pull request has its name.
+  The skill also refuses the name of a branch that a shell could run. This is an
+  instruction, not enforcement: run it in the sandbox, which limits the files
+  and hosts that code can reach, though not what it does to a local database.
 - **It runs the commands a repository declares** in the "Acceptance checks"
   section of its `CLAUDE.md`. They are read on the default branch and run from a
   worktree of the base branch, so a pull request cannot change them for its own
   check. Review a change to that section as you would a script.
 - **The verifier**, the agent that runs the checks, has no Edit or Write tool,
   but its shell can still change files. The session that started it compares the
-  branch and the working tree before and after, and discards the check when they
-  differ. This does not see a change to an ignored file or outside the
-  repository.
+  branch, the commit checked out and the files, untracked ones included, before
+  and after, and discards the check when they differ. This does not see a change
+  to an ignored file or outside the repository.
 - **It publishes nothing by itself**: the results stay in the session, and in
   the plugin's data folder, unless the user approves the exact text of a comment
   on the pull request. The skill pre-approves the run script, described under

@@ -18,15 +18,15 @@ Usage::
             [--limit USD|none]
     python3 -I pfb_run.py branch RUN BRANCH --brief BRIEF.md --data DIR
     python3 -I pfb_run.py save RUN --file RESULT.json --data DIR
-    python3 -I pfb_run.py load RUN STEP --data DIR
-    python3 -I pfb_run.py load STEP --branch BRANCH --data DIR
+    python3 -I pfb_run.py load RUN STEP [--commit REF] --data DIR
+    python3 -I pfb_run.py load STEP --branch BRANCH [--commit REF] --data DIR
     python3 -I pfb_run.py sensitive --base REF --data DIR
     python3 -I pfb_run.py cost RUN --data DIR
     python3 -I pfb_run.py report RUN --data DIR
 
 Exit codes: 0 fine; 2 wrong use, or the script cannot run; 3 the run cost more
 than its limit; 4 too many decisions in the run; 5 the result is missing, or is
-not for the current commit; 6 the branch changes security-sensitive files.
+not for the commit asked for; 6 the branch changes security-sensitive files.
 """
 
 from __future__ import annotations
@@ -1539,7 +1539,7 @@ def save(store: Store, options: argparse.Namespace) -> int:
 
 
 def load(store: Store, options: argparse.Namespace) -> int:
-    """Print the last result of a step, if it covers the current commit."""
+    """Print the last result of a step, if it covers the commit asked for."""
     if (options.run is None) == (options.branch is None):
         raise RunError("give either the ID of a run or --branch")
     if options.run is not None:
@@ -1555,11 +1555,12 @@ def load(store: Store, options: argparse.Namespace) -> int:
     else:
         raise RunError(f"there is no {options.step} result", EXIT_RESULT)
     result = read_record(paths[-1])
-    head = resolve_commit("HEAD")
-    if result.get("commit") != head:
+    # The branch asked about is not always the one checked out.
+    wanted = resolve_commit(options.commit)
+    if result.get("commit") != wanted:
         raise RunError(
             f"the last {options.step} result covers {result.get('commit')}, "
-            f"and the current commit is {head}",
+            f"and the commit asked for is {wanted}",
             EXIT_RESULT,
         )
     print(json.dumps(result, indent=2, ensure_ascii=False))
@@ -1747,6 +1748,11 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("run", nargs="?")
     command.add_argument("step", choices=STEPS)
     command.add_argument("--branch", help="look in the runs of this branch instead")
+    command.add_argument(
+        "--commit",
+        default="HEAD",
+        help="the commit the result must cover (default: the one checked out)",
+    )
     command.set_defaults(action=load)
 
     command = commands.add_parser(

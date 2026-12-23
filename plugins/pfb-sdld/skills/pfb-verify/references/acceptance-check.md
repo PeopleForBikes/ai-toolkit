@@ -10,9 +10,23 @@ hash of the commit under check, `<default>` the repository's default branch.
 
 ## 1. Start the verifier
 
-1. Note the state of the branch and of the checkout:
-   `git log -1 --format=%H <branch>` and `git status --porcelain`. When the
-   second one prints something, also keep the output of `git diff HEAD`.
+1. Note the state of the branch and of the checkout, from the repository's root,
+   by keeping what each of these prints:
+
+   ```sh
+   git log -1 --format=%H <branch>
+   git log -1 --format=%H HEAD
+   git status --porcelain --branch
+   git diff HEAD
+   git ls-files --others --exclude-standard
+   git ls-files --others --exclude-standard | git hash-object --stdin-paths
+   ```
+
+   `<branch>` is `origin/<branch>` when only `origin` has it. The last command
+   gives the content of the files git does not track, which the others do not
+   show. If it fails, as on a repository inside this one, say in the report that
+   those files were not compared.
+
 2. Start the agent `pfb-sdld:verifier`. Its prompt holds only:
    - the criteria, each with an ID and its text, word for word;
    - `<base>`, `<commit>`, `<default>` and the repository's root;
@@ -24,9 +38,10 @@ hash of the commit under check, `<default>` the repository's default branch.
    Give it nothing else: not the implementer's reasoning, decisions or tests,
    nor your own opinion of the change. They would tell it what to find.
 
-3. When it reports back, look again at what step 1 noted. If the branch or a
-   file changed, the check does not count: show the difference, revert nothing,
-   and give the result the outcome `stopped` with the reason `no-result`.
+3. When it reports back, look again at what step 1 noted. If the branch, the
+   commit checked out or a file changed, the check does not count: show the
+   difference, revert nothing, and give the result the outcome `stopped` with
+   the reason `no-result`.
 4. Compare its result with the `plan.md` it wrote before it ran anything (§3):
    each criterion you gave has one result, with the expected result of the plan.
    When one is missing or differs, or the form is wrong, ask for a corrected
