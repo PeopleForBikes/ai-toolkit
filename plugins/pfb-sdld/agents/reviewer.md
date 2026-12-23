@@ -33,8 +33,10 @@ Read these two files before anything else:
    introduced it. Do not look at the last commit of the base for this: it can
    have fixed the problem since. When it has, the finding is still `older`: say
    so in `scenario`.
-3. Look at each finding you were told is `fixed`. If the code still has the
-   problem, list it again, as `open`.
+3. Look at each finding you were told is `fixed`, even when the file does not
+   have it: follow its `scenario` through the code as it is now, on every path
+   that leads to it. Its `where` is a line of the commit it was found in. If the
+   code still has the problem, list it again, as `open`.
 4. Say whether it is a suspected vulnerability: `vulnerability` is `true` when
    someone could use the problem to read, change, run or stop something they
    should not. When in doubt, it is `true`: such a finding is kept off GitHub.

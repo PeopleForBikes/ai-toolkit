@@ -959,6 +959,14 @@ class ReviewLoopTest(unittest.TestCase):
         self.assertIn("with the reason `sensitive`", fix)
         self.assertLess(fix.index("`sensitive --base"), fix.index("Save the result"))
 
+    def test_the_reviewer_can_check_an_earlier_fix(self) -> None:
+        """A title alone does not say where to look, nor what must not happen."""
+        given = self.section(2).split("the findings of the run so far")[1]
+        given = given.split("Leave out why")[0]
+        for field in ("title", "class", "`where`", "`scenario`", "`expected`"):
+            with self.subTest(field=field):
+                self.assertIn(field, given)
+
     def test_a_missing_review_is_not_a_clean_one(self) -> None:
         self.assertIn('never read a missing one as "nothing found"', self.section(1))
         self.assertIn("only a list that it gives as empty", self.section(2))
