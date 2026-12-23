@@ -51,7 +51,8 @@ ask which one is meant.
 **`<repo>`**, here and in `references/github-input.md`, is the repository of
 `origin` (`git remote get-url origin`). Name it in every command that reads
 GitHub: without it, `gh` can read the `upstream` project in the clone of a fork,
-where the same number is another pull request.
+where the same number is another pull request. The one exception is an issue of
+another repository (Step 2).
 
 **Names of branches** can come from someone outside the team, and git accepts
 some that a shell would run. Use one in a command, whether it comes from GitHub
@@ -61,7 +62,7 @@ or from this checkout, only when it holds nothing but letters, digits, `.`, `_`,
 **A branch** must exist in this checkout. Its commit is the last one of the
 branch, and its base the default branch, unless the user or the branch's pull
 request
-(`gh pr list --repo <repo> --head <branch> --state all --limit 100 --json number,url,state,baseRefName,headRefOid,isCrossRepository`)
+(`gh pr list --repo <repo> --head <branch> --state all --limit 100 --json number,url,state,baseRefName,headRefOid,isCrossRepository,closingIssuesReferences`)
 names another one. That list goes by the name alone, which the branch of a fork
 can have too. For a pull request from a fork (`isCrossRepository`), ask the user
 whether the branch was checked out from it: if it was, go on as for that pull
@@ -163,8 +164,10 @@ Take the first of these that exists:
    named by the tasks the change ticked:
    `git diff <base>...<commit> -- <folder>/tasks.md` shows them. If the change
    edits `requirements.md` itself, tell the user what it edits.
-3. **The issue the pull request closes**, or the one the user names, read with
-   `references/github-input.md`.
+3. **The issue the pull request closes** (`closingIssuesReferences`), or the one
+   the user names, read with `references/github-input.md`. An issue can be in
+   another repository, which its `repository` or its URL names: for this issue,
+   that one is the `<repo>` of that file, its author check included.
 
 If none gives testable statements, propose some from what you read, and let the
 user correct them. Do not make them up alone.
@@ -183,9 +186,10 @@ its name without the remote:
   shows the user. For a specification, leave `--brief` out and show the criteria
   yourself.
 
-When the criteria come from neither an issue nor a specification, or the script
-cannot run, go on without it, and say in the report that the result was not
-saved.
+The script takes the number of an issue for one of this repository: never give
+it that of another. When the criteria come from neither an issue of this
+repository nor a specification, or the script cannot run, go on without it, and
+say in the report that the result was not saved.
 
 ## Step 4: Check
 

@@ -713,6 +713,13 @@ class AcceptanceCheckTest(unittest.TestCase):
         text = prose(self.skill.read_text(encoding="utf-8")).split("## Step 6:")[1]
         self.assertLess(text.index("do not offer to post"), text.index("gh pr comment"))
 
+    def test_an_issue_is_read_in_its_own_repository(self) -> None:
+        """`Closes <owner>/<repo>#12` is not issue 12 of this repository."""
+        text = prose(self.skill.read_text(encoding="utf-8"))
+        criteria = text.split("## Step 2:")[1].split("## Step 3:")[0]
+        self.assertIn("An issue can be in another repository", criteria)
+        self.assertIn("never give it that of another", text.split("## Step 3:")[1])
+
     def test_no_command_prompts(self) -> None:
         """An ask rule would stop the check of an unattended run."""
         permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]

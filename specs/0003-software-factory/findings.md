@@ -603,3 +603,6 @@ more gaps. Fixed on the branch:
 - Local commits were said not to be checked, while a check started on a branch
   covers them, and its results could go on a pull request without them. The
   skill now says which it is, and posts only on the commit it checked.
+- An issue the pull request closes in another repository was read in this one,
+  where the same number is another issue. It is now read in its own, and its
+  result is only shown, since the script records a number alone (design §8).
