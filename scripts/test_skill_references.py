@@ -680,6 +680,11 @@ class AcceptanceCheckTest(unittest.TestCase):
                     run(change)
                     self.assertNotEqual(state(), before)
 
+    def test_a_moved_file_keeps_its_check(self) -> None:
+        """Git shows only the new path of a renamed file, unless told otherwise."""
+        listing = [c for c in shell_commands(self.reference) if "--name-only" in c]
+        self.assertEqual(listing, ["git diff --name-only --no-renames <base>...<commit>"])
+
     def test_no_command_prompts(self) -> None:
         """An ask rule would stop the check of an unattended run."""
         permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]

@@ -583,3 +583,11 @@ from forks, which no real run has covered. Fixed on the branch:
   declared check. The check now stops, unless the user names another base.
 - The comparison before and after does not see git's own data, such as its
   configuration and hooks. `SECURITY.md` now says so; nothing more is compared.
+
+### 3.11 What the second code review of phase 3 found
+
+`/pfb-review` (2026-12-22), on the branch with the fixes of §3.10, found seven
+more gaps. Fixed on the branch:
+
+- A file moved out of the paths of a declared check showed only its new path, so
+  the check was said not to apply. Both paths are now listed.
