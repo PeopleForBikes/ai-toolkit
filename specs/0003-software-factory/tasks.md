@@ -369,7 +369,7 @@ commands, and records the results.
     `CHANGELOG.md`.
   - _Requirements: 11.6, 19.1, 19.2_
 
-- [ ] 29. Checkpoint - Phase 5
+- [x] 29. Checkpoint - Phase 5
   - Run `just fmt-md`, then `just ci`.
 
 - [ ] 30. Run phase 5 for real **(with a person)**
