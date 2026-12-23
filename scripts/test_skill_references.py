@@ -583,6 +583,15 @@ class AcceptanceCheckTest(unittest.TestCase):
         self.assertIn("Do not start again from the branch", pull)
         self.assertIn("the number, the author check and the base stay", pull)
 
+    def test_reading_an_outsiders_diff_is_agreed_to(self) -> None:
+        """The verifier reads the diff: agreeing to run it is not enough."""
+        branch, pull = self.step_one().split("**A branch**")[1].split("**A pull request**")
+        self.assertIn("agreeing to run the code is not agreeing to that", pull)
+        self.assertIn("confirms that it is safe to load. Otherwise stop", pull)
+        self.assertIn("both agreements of that step", branch)
+        section = prose(self.reference.split("## 1. Start the verifier")[1])
+        self.assertIn("start it only once the user agreed to that", section)
+
     def test_names_of_branches_are_limited(self) -> None:
         """Git accepts a name such as `a$(id)`, which a shell would run."""
         names = self.step_one().split("**A branch**")[0]
