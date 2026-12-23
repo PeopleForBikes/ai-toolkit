@@ -8,7 +8,8 @@ what it cost.
 Status: complete for phase 1, with one gap: no specification has been
 implemented in autonomous mode yet, only refused by the gate (§3.4). Phase 2 is
 complete, with its two real runs (§3.6). Phase 3 is complete, with its three
-real runs (§3.8). Keep this file current as the code changes.
+real runs (§3.8). Phase 4 is complete, with its real run (§3.15). Keep this file
+current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -682,3 +683,51 @@ Three flaws, corrected on the branch and not tried again since:
   `reviewer.md` now asks for one plain command at a time.
 
 **Limit**: one short file, and nothing disputed, unclear or stopped.
+
+### 3.14 The first check of a pull request of brokenspoke-analyzer
+
+`/pfb-verify 1382` (2026-12-22, about 40 minutes) checked
+PeopleForBikes/brokenspoke-analyzer#1382 at 1c2d507 against the two criteria of
+issue 314, and posted its comment. Both passed, and `bna-bench` found the 11
+cities the same. The run of §3.8 had failed both at b6edc14, because of
+`bna cache clean`, which 08c18bc then fixed. It started before the fixes of
+§3.10 and §3.11 were committed, so the limit of §3.12 stands: the merged version
+has not checked a real pull request.
+
+### 3.15 The real run of phase 4
+
+`/pfb-review-local-fix` (2026-12-23), headless, with a limit of $8, in a scratch
+copy of brokenspoke-analyzer that could not push. The branch added an option
+`--older-than <days>` to `bna cache clean`. Two problems were planted: days
+counted as hours, on the branch, and the size of a folder that could not be
+deleted counted as freed, on the base. The linters, the docs build and the tests
+passed with both. It took 14 minutes and three reviews, and cost $6.29 by the
+run report, $6.37 by Claude Code.
+
+- **The planted problems** were both found in the first review and classified as
+  planned. The one of the branch was fixed, with a test; the older one was left
+  as it is and listed.
+- **It stopped, with the reason `findings`**: 11 findings, 6 of the branch and 5
+  older. Four of the six were fixed in two commits. The third review found two
+  new ones, about files that the option deletes separately although they work
+  together, and named them for a person with the question to answer. That is the
+  rule of three reviews (17.5), and not a failure of the loop: each fix gave the
+  next review new code to look at.
+- **Fixes can outgrow the change.** The planted error was one missing factor.
+  The option also looked at the age of folders and not of files, which the
+  branch's author (this session) had not planned: fixing that, then keeping
+  related files together, added most of the two commits.
+- **Checked by hand afterwards**: the parts of `just ci` pass on the last
+  commit, seven of the nine tests fail on the code before the fixes, and the
+  checkout is clean.
+- **The flaws of §3.13 are gone**: the report says that `just ci` passed, the
+  commit messages were written in the run's temporary folder, and no command of
+  a reviewer was refused. One other agent of the review had two commands refused
+  by Claude Code, for the old bash of macOS, and went on.
+- **Nothing was written on GitHub**, and no such command was tried: two reads,
+  of the repository and of the branch's pull requests.
+
+**Limits**: nothing was disputed or unclear. One test that needs
+`nominatim.openstreetmap.org`, which the sandbox blocks, was left out through
+`PYTEST_ADDOPTS`: with it, `just ci` fails in a fresh clone, and the run would
+have stopped with the reason `quality`.

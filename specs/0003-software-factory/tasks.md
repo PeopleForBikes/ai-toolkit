@@ -335,7 +335,7 @@ commands, and records the results.
 - [x] 25. Checkpoint - Phase 4
   - Run `just fmt-md`, then `just ci`.
 
-- [ ] 26. Run phase 4 for real **(with a person)**
+- [x] 26. Run phase 4 for real **(with a person)**
   - `/pfb-review-local-fix` on a branch with two planted problems: one to fix,
     one older. Record the run in `specs/0003-software-factory/findings.md`.
   - _Requirements: 17.2, 17.3, 17.8, 17.10_
