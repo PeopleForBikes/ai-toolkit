@@ -376,6 +376,8 @@ commands, and records the results.
   - `/pfb-run` on one issue and on one merged specification. Compare the reports
     with the spike's runs and record them in
     `specs/0003-software-factory/findings.md`.
+  - Done on an issue (`findings.md` §3.18). Left: a merged specification, since
+    none was available.
   - _Requirements: 16.6, 19.1, 19.2, 19.7, 13.3_
 
 ## Notes
