@@ -755,3 +755,7 @@ test of the text, and not tried in a run since:
   `no-result` instead of the real reason. A stop is now handled first, and a
   finding whose fix is not finished stays `open`, so the report does not count
   it as fixed.
+- The reviewer looked for an older problem in the last commit of the base. One
+  that the base had fixed since the branch started was not there, so it counted
+  as the branch's and would have been fixed twice. The reviewer now looks at the
+  commit the branch started from, found as in §1.8.

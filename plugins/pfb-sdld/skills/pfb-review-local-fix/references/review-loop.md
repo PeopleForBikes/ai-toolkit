@@ -175,8 +175,9 @@ once per title, except a suspected vulnerability (§4):
 
 2. **Find the code on the base**, whose commit GitHub already has:
    `git log -1 --format=%H <base>` gives it, and `git show <base>:<path>` the
-   file. When the problem is not there, it is not an older one: create nothing,
-   and leave it for a person (§4).
+   file. When the problem is not there, the base has fixed it since the branch
+   started, or it is not an older one: create nothing, and leave it for a person
+   (§4).
 3. **Write the issue** to a file in the scratch or temporary directory: the
    problem, the failure scenario, the expected behavior, links such as
    `https://github.com/<repo>/blob/<base commit>/<path>#L<line>`, and what it
