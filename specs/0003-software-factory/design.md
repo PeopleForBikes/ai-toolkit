@@ -174,7 +174,9 @@ Security-sensitive files are checked twice: by the agent before it edits one,
 and by the script (`sensitive`) on the branch's full diff before publication. In
 the review loop, the script also checks what each round of fixes changed, since
 `pfb-review-local-fix` publishes nothing and works on branches a person wrote.
-The script knows the common ones:
+`pfb-run` also runs it right after the implementation, so that a run which must
+stop does not pay for its reviews and its acceptance check first. The script
+knows the common ones:
 
 - `.claude/`, `CLAUDE.md`, `AGENTS.md`, `SKILL.md`, and anything under a
   `skills/` or `agents/` folder;
