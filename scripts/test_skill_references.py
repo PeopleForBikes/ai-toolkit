@@ -550,10 +550,15 @@ class AutonomousModeTest(unittest.TestCase):
     def test_the_gate_tries_what_the_repository_checks_need(self) -> None:
         """A check that cannot run is found before the work, not after it."""
         gate = self.section(1)
-        check = gate.split("7. **Repository checks**")[1].split("8. **Run script.**")[0]
+        check = gate.split("7. **Repository checks**")[1].split("8. **Run script**")[0]
         self.assertIn("for `pfb-run` only", check)
         self.assertIn("the **Needs** command of every one", check)
         self.assertIn("from a worktree of the base", check)
+
+    def test_a_refused_run_is_not_created(self) -> None:
+        """`start` also tells the user that the run has started."""
+        check = self.section(1).split("8. **Run script**")[1]
+        self.assertTrue(check.startswith(", only when nothing failed before"))
 
     def test_the_publication_knows_the_acceptance_check(self) -> None:
         publication = self.section(5)
