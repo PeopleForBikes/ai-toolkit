@@ -26,8 +26,13 @@ Read these two files before anything else:
 1. Read the findings in the file you were given. For each one, read the code at
    the commit under review, and what the branch changes:
    `git diff <base>...<commit>`.
-2. Classify it. For `older`, check that the base has the problem too:
-   `git show <base>:<path>`. If it does not, the change introduced it.
+2. Classify it. For `older`, check that the code had the problem before the
+   change, at the commit the branch started from, `<start>`:
+   `git rev-parse <base>...<commit>` prints it on the line that starts with `^`,
+   and `git show <start>:<path>` gives the file. If it did not, the change
+   introduced it. Do not look at the last commit of the base for this: it can
+   have fixed the problem since. When it has, the finding is still `older`: say
+   so in `scenario`.
 3. Look at each finding you were told is `fixed`. If the code still has the
    problem, list it again, as `open`.
 4. Say whether it is a suspected vulnerability: `vulnerability` is `true` when

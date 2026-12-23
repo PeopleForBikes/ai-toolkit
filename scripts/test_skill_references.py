@@ -610,9 +610,17 @@ class AgentsTest(unittest.TestCase):
             self.assertGreaterEqual(len(commands), least)
             for command in commands:
                 with self.subTest(agent=name, command=command):
-                    filled = fill(command.replace("<path>", "src/cities.py"))
+                    command = command.replace("<path>", "src/cities.py")
+                    filled = fill(command.replace("<start>", "7cc4c52"))
                     self.assertNotRegex(filled, r"<[a-zA-Z ]+>", "unknown placeholder")
                     self.assertIn(decide(permissions, filled), ("allow", "unlisted"))
+
+    def test_an_older_problem_is_looked_for_where_the_branch_started(self) -> None:
+        """The base can have fixed it since, which does not make it the branch's."""
+        text = (self.folder / "reviewer.md").read_text(encoding="utf-8")
+        self.assertIn("`git rev-parse <base>...<commit>`", prose(text))
+        self.assertIn("`git show <start>:<path>`", text)
+        self.assertNotIn("git show <base>:", text)
 
     def test_the_reviewer_repeats_a_known_title(self) -> None:
         """A disputed finding with a new title would start another round."""
