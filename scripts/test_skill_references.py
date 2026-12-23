@@ -388,6 +388,7 @@ PLACEHOLDERS = {
     "<repo>": "PeopleForBikes/ai-toolkit",
     "<that branch>": "issues/11/speed-limits",
     "<title>": "Ignore the case of --city",
+    "<worktree>": "/tmp/check/base",
 }
 
 
@@ -525,6 +526,33 @@ class AutonomousModeTest(unittest.TestCase):
         self.assertEqual(len(creating), 1)
         self.assertIn("gh pr create --draft ", creating[0])
         self.assertIn("--label ai/authored", creating[0])
+
+    def section(self, number: int) -> str:
+        """Return a numbered section of the reference."""
+        return prose(self.reference.split(f"\n## {number}. ")[1].split("\n## ")[0])
+
+    def test_the_gate_tries_what_the_repository_checks_need(self) -> None:
+        """A check that cannot run is found before the work, not after it."""
+        gate = self.section(1)
+        check = gate.split("7. **Repository checks**")[1].split("8. **Run script.**")[0]
+        self.assertIn("for `pfb-run` only", check)
+        self.assertIn("the **Needs** command of every one", check)
+        self.assertIn("from a worktree of the base", check)
+
+    def test_the_publication_knows_the_acceptance_check(self) -> None:
+        publication = self.section(5)
+        self.assertIn("nobody checked the current commit: stop", publication)
+        order = [
+            publication.index(f"- **{name}**")
+            for name in ("Review", "Acceptance check", "Left for a person")
+        ]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("reference data of one, that the change modifies", publication)
+        self.assertIn(
+            "`--label ai/needs-human` only if one of the repository's own checks "
+            "applied and did not run",
+            publication,
+        )
 
     def test_the_script_knows_the_reasons_to_stop(self) -> None:
         """Each reason of the hard stops is one the script accepts."""
