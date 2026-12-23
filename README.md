@@ -169,7 +169,7 @@ new session before reviewing there.
 A review reads a change; `/pfb-verify` runs it. Give it a branch or a pull
 request, or nothing for the current branch. It takes the acceptance criteria
 from the brief of the autonomous run that wrote the change, else from its
-specification, else from the issue it closes, and gives them to a verifier, an
+specification, else from the issues it closes, and gives them to a verifier, an
 agent with a context of its own that did not write the change and is not told
 how its author reasoned. The verifier writes down the result it expects for each
 criterion, runs the software, and reports what it saw:

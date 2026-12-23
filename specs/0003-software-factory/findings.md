@@ -606,3 +606,5 @@ more gaps. Fixed on the branch:
 - An issue the pull request closes in another repository was read in this one,
   where the same number is another issue. It is now read in its own, and its
   result is only shown, since the script records a number alone (design §8).
+- With several issues to close, only one was spoken of, and the others could
+  close unchecked without a word. All are now checked, or named in the report.
