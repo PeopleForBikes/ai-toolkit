@@ -318,8 +318,8 @@ is a filter, not a security boundary:
 
 Started with `--auto`, `pfb-implement` and `pfb-spec-implement` work without a
 person between the start and the push (`references/autonomous.md` in both
-skills). Only a command a person types starts one: both skills set
-`disable-model-invocation`.
+skills). `pfb-run` always does, without `--auto`. Only a command a person types
+starts one: these skills set `disable-model-invocation`.
 
 **What a run does without a person.** It labels the issue, changes code, runs
 the project's commands and commits on its own branch. At the end it opens a
@@ -387,13 +387,32 @@ and writes nothing on GitHub.
   The fixes are committed by then, on the local branch only. The files the
   branch itself changed before the review are not a reason to stop.
 
+**The whole chain.** `/pfb-run` goes from an issue or a merged specification to
+a draft pull request through an implementation, up to three reviews with their
+fixes, and an [acceptance check](#acceptance-checks). What this section says of
+a run holds for all of it, with one start gate, one push, and one limit on the
+decisions and on the cost.
+
+- **It runs more without a person than the other runs**: the change's code, in
+  the acceptance check, and the commands the repository declares for its own
+  checks. The start gate already runs what each of these checks needs, from a
+  worktree of the base. Nobody is asked first, since the change is the run's own
+  and the declarations are read on the default branch.
+- **A clean result is not an approval.** The agents that review and check did
+  not write the change, but they can run on the same model, and miss the same
+  thing. `review/agent` says that a review ran and left nothing, not that a
+  person read the code.
+- **It publishes more text without approval**: the evidence of the acceptance
+  check in the pull request or in the stop comment, and the issues below. The
+  agents are told to leave out secrets and local paths.
+
 **Issues filed without approval.** A run that both reviews and publishes files
 one issue for each older problem its reviews found, labeled `ai/authored`, never
-`ai/ready`: no `--auto` run works on it before a member vouches for it. No
-command does both yet: `pfb-review-local-fix` only lists these problems. **A
-suspected vulnerability is kept off GitHub**: it is told in the session only, to
-be reported privately. An agent judges what is one, and is told to say so when
-in doubt, but it can miss one: read the issues a run files.
+`ai/ready`: no autonomous run works on it before a member vouches for it. Only
+`pfb-run` does both: `pfb-review-local-fix` lists these problems, even when it
+stops. **A suspected vulnerability is kept off GitHub**: it is told in the
+session only, to be reported privately. An agent judges what is one, and is told
+to say so when in doubt, but it can miss one: read the issues a run files.
 
 The gate, the limit of three decisions, the cost limit and the stops are
 instructions, like the rest of the skills: the agent can fail to follow them.

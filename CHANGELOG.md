@@ -19,6 +19,7 @@ and this project adheres to
   repository declares, by running the software.
 - `pfb-review-local-fix` reviews a local branch and fixes what it finds, in up
   to three rounds, without publishing.
+- `pfb-run` chains implementation, review, fixes and check from one command.
 - The cost of a run includes fast mode, web searches and the models released
   since.
 - Skills apply the `ai/*` and `review/agent` labels.
