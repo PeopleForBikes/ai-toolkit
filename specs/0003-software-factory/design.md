@@ -441,7 +441,9 @@ neither an issue nor a specification.
 It holds the order of the steps and nothing else: gate, implementer, review
 loop, verifier, publication, each from its reference. It announces each step,
 saves each result and runs `cost` between them. An agent that returns no valid
-result is a hard stop.
+result is a hard stop. For an issue, the implementer returns its decisions along
+with the brief, before the code changes: if it cannot be continued, the one that
+replaces it receives them, and the limit of three still counts them.
 
 A criterion that fails goes back to the review loop after `can-review` allowed
 the review its fix will need, and one the implementer disputed does not go back
