@@ -522,7 +522,9 @@ clean.
 #### Acceptance Criteria
 
 1. WHEN the implementation is committed, the system SHALL review what the branch
-   adds to its base, in an agent context that did not write the change.
+   adds to its base, in an agent context that did not write the change. Runs of
+   `pfb-implement --auto` and `pfb-spec-implement --auto` are the exception:
+   they publish without a review, and the pull request SHALL say so.
 2. The reviewer SHALL classify each finding as `pfb-review` does: for the
    branch, an older problem, in a dependency, or not a problem.
 3. WHEN a review leaves findings for the branch, the implementer SHALL fix them,
@@ -553,7 +555,9 @@ as issues, so that nothing it learned is lost and I can triage them later.
 
 1. WHEN an autonomous run publishes its pull request or reaches a hard stop, the
    system SHALL create one issue for each older problem its reviews found,
-   labeled `ai/authored`.
+   labeled `ai/authored`. A review loop started by hand on a local branch
+   (criterion 17.10) SHALL create none, even at a hard stop, and SHALL list
+   these problems in the session instead.
 2. The system SHALL look for duplicates first, and SHALL NOT create an issue for
    a problem an existing issue covers.
 3. Each issue SHALL give the problem, the failure scenario, the expected
