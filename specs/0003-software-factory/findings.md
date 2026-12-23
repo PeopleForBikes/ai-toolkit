@@ -608,3 +608,19 @@ more gaps. Fixed on the branch:
   result is only shown, since the script records a number alone (design §8).
 - With several issues to close, only one was spoken of, and the others could
   close unchecked without a word. All are now checked, or named in the report.
+
+### 3.12 The first check of a real pull request
+
+`/pfb-verify 50` (2026-12-22) checked phase 3's own pull request at 6c6ca45,
+against the 17 criteria of the requirements its tasks name, and posted its
+comment: 15 `passed`, none `failed`, 2 `not-run`. The verifier ran the skills in
+throwaway repositories, with a stand-in for `gh`.
+
+- **16.4**, a modified check named in the pull request's description: no step
+  both runs a check and writes a description before phase 5 (design §8).
+- **20.2**, the same result from a person and from the orchestrator: there is no
+  orchestrator before phase 5.
+- **Partly covered**: criteria taken from the brief of an autonomous run (15.1),
+  and results of the steps `review` and `fix` (20.1).
+- **Not covered**: the 15 commits that fixed the findings of §3.10 and §3.11
+  came after this check. The merged version has not checked a real pull request.

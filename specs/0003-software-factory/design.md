@@ -355,6 +355,11 @@ with neither an issue nor a specification, a run has no source to record. Nor
 has it one for an issue of another repository, since the script records a number
 alone. The result is then only shown, and the report says that it was not saved.
 
+Requirement 16.4, which names a modified check in the pull request's
+description, is for a run that writes one, in phase 5. A check started by hand
+names it in its report, and in the comment if the user posts one: it does not
+edit the description.
+
 The section for brokenspoke-analyzer is written in that repository, in its own
 pull request.
 
