@@ -1253,6 +1253,21 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("a correction of the user", agent)
         self.assertIn("name the commit that makes it", agent)
 
+    def test_the_agents_can_write_in_their_folder(self) -> None:
+        """Claude Code can refuse a file under ~/.claude, where TMPDIR can be."""
+        folder = self.skill.parent / "references"
+        for name, text in (
+            ("SKILL.md", self.text.split("## Step 2:")[1].split("## Step 3:")[0]),
+            ("review-loop.md", (folder / "review-loop.md").read_text("utf-8")),
+            ("acceptance-check.md", (folder / "acceptance-check.md").read_text("utf-8")),
+        ):
+            with self.subTest(file=name):
+                self.assertRegex(
+                    prose(text),
+                    r"in the session's scratch directory, or else in a temporary one "
+                    r"outside `~/\.claude`",
+                )
+
     def test_a_run_the_user_ends_leaves_no_agent_at_work(self) -> None:
         """It would go on committing, and spending, once the issue looks free."""
         rules = (self.skill.parent / "references/autonomous.md").read_text("utf-8")

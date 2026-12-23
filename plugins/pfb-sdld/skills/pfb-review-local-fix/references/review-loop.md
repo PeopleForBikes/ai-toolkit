@@ -86,8 +86,9 @@ and the reason `findings`, and stop. On anything else, stop, with the reason
 1. Give the implementer:
    - each finding left to fix, with all its fields;
    - `<branch>`, `<base>` and the repository's root;
-   - the folder for its temporary files: your scratch or temporary directory,
-     outside the repository;
+   - the folder for its temporary files, outside the repository: in the
+     session's scratch directory, or else in a temporary one outside
+     `~/.claude`, where Claude Code can refuse its writes;
    - how many decisions the run has left, out of three;
    - for a new implementer, the intent of the change, as in §2, and, when it
      replaces an earlier one, the run's saved `implement` and `fix` results and
