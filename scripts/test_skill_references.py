@@ -1191,6 +1191,16 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("each decision you made so far, in the form of", agent)
         self.assertIn("your result repeats every decision made so far", agent)
 
+    def test_the_implementer_leaves_the_script_to_the_coordinator(self) -> None:
+        """A result saved twice, with a decision reworded, counts it twice."""
+        path = ROOT / "plugins/pfb-sdld/agents/implementer.md"
+        text = prose(path.read_text(encoding="utf-8"))
+        issue, rest = text.split("**For an issue**")[1].split(
+            "**For a specification**"
+        )
+        self.assertIn("Run no command of the run script", issue)
+        self.assertIn("Use no other command of the script", rest)
+
     def test_a_failed_criterion_goes_back_to_the_loop(self) -> None:
         check = self.text.split("## Step 4:")[1].split("## Step 5:")[0]
         self.assertIn("go to §5 of `references/review-loop.md`", check)
