@@ -60,6 +60,9 @@ line what the step gave and which one starts. Name the step in the description
 of the agent you start too. When a step reaches a hard stop, or `cost` returns
 3, start no other step: go to "At a hard stop".
 
+**If the user ends the run**, do at once what §2 of `references/autonomous.md`
+says: the agent at work is stopped first, whatever the step.
+
 **If the user writes during the run**, what concerns the change is a correction,
 which goes to the implementer, word for word:
 
