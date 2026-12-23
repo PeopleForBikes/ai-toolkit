@@ -885,6 +885,12 @@ class ReviewLoopTest(unittest.TestCase):
         self.assertIn("its author must be trusted", gate)
         self.assertIn("nothing but letters, digits, `.`, `_`, `-` and `/`", gate)
 
+    def test_a_fork_that_moved_on_is_still_refused(self) -> None:
+        """Its last commit is not here once its author has pushed again."""
+        gate = self.text.split("## Step 1:")[1].split("## Step 2:")[0]
+        self.assertIn("For one from a fork, the check fails, whatever its commit", gate)
+        self.assertNotIn("headRefOid", gate)
+
     def test_it_starts_the_agents_that_exist(self) -> None:
         named = set(re.findall(r"`pfb-sdld:([a-z-]+)`", self.loop))
         self.assertEqual(named, {"implementer", "reviewer"})
@@ -970,7 +976,6 @@ class ReviewLoopTest(unittest.TestCase):
         permissions = json.loads(BASE_PATH.read_text(encoding="utf-8"))["permissions"]
         values = {
             "<base commit>": "7cc4c52",
-            "<headRefOid>": "7cc4c52",
             "<path>": "src/cities.py",
             "<keyword>": "city",
             "<commit reviewed first>": "7cc4c52",

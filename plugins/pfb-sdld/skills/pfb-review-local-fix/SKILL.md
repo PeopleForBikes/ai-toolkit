@@ -78,13 +78,13 @@ one failed, end here: name each one, and how to meet it.
 
      ```sh
      gh pr list --repo <repo> --head <branch> --limit 100 \
-       --json number,url,baseRefName,headRefOid,isCrossRepository
+       --json number,url,baseRefName,isCrossRepository
      ```
 
      For one from this repository, make step 2 of `references/github-input.md`:
-     its author must be trusted. For one from a fork, the check fails when this
-     checkout has its `headRefOid` (`git log -1 --format=%H <headRefOid>` prints
-     it): the branch was most likely checked out from it.
+     its author must be trusted. For one from a fork, the check fails, whatever
+     its commit: the branch may have been fetched from it, and its author may
+     have pushed again since.
 
    When this check fails, or GitHub cannot be read, the run may start only if
    the user's own text already says that the branch is the team's work. Say so,
