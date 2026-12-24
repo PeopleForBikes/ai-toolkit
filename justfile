@@ -9,12 +9,16 @@ prettier := "prettier@3.10.3"
 ci: lint validate test
 
 # Meta task running all the linters at once.
-lint: lint-md
+lint: lint-md lint-links
 
 # Lint markdown files and check that they are formatted.
 lint-md:
     npx --yes markdownlint-cli2 "**/*.md"
     npx --yes {{ prettier }} --check --prose-wrap always "**/*.md"
+
+# Check the relative links between the markdown files.
+lint-links:
+    python3 scripts/check_links.py
 
 # Format markdown files.
 fmt-md:

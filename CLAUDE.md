@@ -48,6 +48,9 @@ layout, local development and the release steps.
 - `just fmt-md`: format the Markdown with Prettier 3.10.3
   (`--prose-wrap always`). Run it after editing any `.md` file; `just lint-md`,
   which runs markdownlint and checks the formatting, must pass.
+- `just lint-links`: check that the relative links and anchors between the
+  Markdown files resolve. It is part of `just lint`, and leaves out the frozen
+  specs.
 - `just validate`: `claude plugin validate` on the marketplace and each plugin,
   `nono profile validate` on each profile.
 - `just test`: unit tests and doctests of the helper scripts (Python 3.10+,

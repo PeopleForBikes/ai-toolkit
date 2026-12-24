@@ -13,6 +13,7 @@ and this project adheres to
 
 - The plugin's documentation describes its three agents, and how they differ
   from skills.
+- `just lint-links`, part of `just ci`, checks the links between the documents.
 
 ### Changed
 

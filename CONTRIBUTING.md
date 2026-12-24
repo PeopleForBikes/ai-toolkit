@@ -44,7 +44,7 @@ ai-toolkit/
 ├── nono/profiles/
 │   ├── README.md · github-token.md   # documentation of the profile
 │   └── pfb-claude.json               # organization-wide sandbox profile
-├── scripts/                          # settings merge, profile install, tests
+├── scripts/                          # settings, profile, links; tests
 ├── justfile
 ├── CLAUDE.md (AGENTS.md)             # instructions for AI agents
 ├── CONTRIBUTING.md · SECURITY.md · code-of-conduct.md · LICENSE
@@ -137,9 +137,9 @@ If you already installed the marketplace from GitHub, remove it first
 just ci
 ```
 
-It lints the Markdown, validates the plugin marketplace, the plugins and the
-nono profiles, and runs the tests of the helper scripts. To see the loaded
-skills and their token cost:
+It lints the Markdown, checks the links between its files, validates the plugin
+marketplace, the plugins and the nono profiles, and runs the tests of the helper
+scripts. To see the loaded skills and their token cost:
 
 ```console
 claude --plugin-dir ./plugins/pfb-sdld plugin details pfb-sdld
