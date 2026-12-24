@@ -10,7 +10,7 @@ modules:
   - scripts/sync_claude_settings.py
   - justfile
   - .gitignore
-  - README.md
+  - claude/settings/README.md
 related: []
 superseded_by:
 ---
@@ -57,10 +57,11 @@ Decided in #22, implemented in #23:
 
 - No PeopleForBikes repository commits Claude Code settings. Each project's
   `.gitignore` lists `**/.claude/settings.json` and
-  `**/.claude/settings.local.json` (`.gitignore:4`, `README.md:345`). The `**/`
-  is needed: a pattern with an inner slash is anchored to the `.gitignore`'s
-  folder, so `.claude/settings.json` alone missed `member/.claude/settings.json`
-  in a scratch repository's `git check-ignore`.
+  `**/.claude/settings.local.json` (`.gitignore:4`,
+  `claude/settings/README.md`). The `**/` is needed: a pattern with an inner
+  slash is anchored to the `.gitignore`'s folder, so `.claude/settings.json`
+  alone missed `member/.claude/settings.json` in a scratch repository's
+  `git check-ignore`.
 - A contributor who wants the shared rules runs
   `just sync-claude-settings <project>`, which merges the base into their own
   `<project>/.claude/settings.local.json` (`justfile:40`);
@@ -77,8 +78,9 @@ Consequences accepted with the decision:
   removed: the check now reads a file a CI checkout never has.
 - Untracking a committed `.claude/settings.json` deletes it from other
   contributors' clones on their next pull (standard git behavior, raised in the
-  review of #23 and not reproduced here). The migration note (`README.md:375`)
-  has them copy it to `.claude/settings.local.json` first.
+  review of #23 and not reproduced here). The migration note
+  (`claude/settings/README.md`) has them copy it to
+  `.claude/settings.local.json` first.
 
 ## Prevention
 

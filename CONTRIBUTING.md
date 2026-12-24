@@ -14,6 +14,47 @@ Refer to them for general principles.
 - [Claude Code] (for `claude plugin validate`)
 - [nono] (for `nono profile validate`)
 
+## Layout
+
+```text
+ai-toolkit/
+├── .claude-plugin/marketplace.json   # marketplace "pfb-plugins"
+├── .github/workflows/ci.yaml         # runs `just ci`
+├── plugins/pfb-sdld/
+│   ├── README.md · docs/             # documentation of the plugin
+│   ├── .claude-plugin/plugin.json
+│   ├── agents/                       # reviewer, implementer, verifier
+│   ├── scripts/pfb_run.py            # record and report of autonomous runs
+│   └── skills/
+│       ├── pfb-spike/                # SKILL.md + assets/spike-template.md
+│       ├── pfb-spec-new/             # SKILL.md + assets/ (spec templates)
+│       ├── pfb-spec-implement/       # SKILL.md + assets/ + references/
+│       ├── pfb-implement/            # small changes without a spec
+│       ├── pfb-issue/                # issues pfb-implement can act on
+│       ├── pfb-review/               # PR review: /code-review high → issues
+│       ├── pfb-review-local-fix/     # reviews a local branch and fixes it
+│       ├── pfb-verify/               # acceptance check, by running the change
+│       ├── pfb-run/                  # one command: implement, review, check
+│       ├── pfb-spec-review/
+│       ├── pfb-spec-update/
+│       └── pfb-learning/             # SKILL.md + assets/learning-template.md
+├── claude/settings/
+│   ├── README.md                     # documentation of the settings
+│   └── base.json                     # opt-in shared permission rules
+├── nono/profiles/
+│   ├── README.md · github-token.md   # documentation of the profile
+│   └── pfb-claude.json               # organization-wide sandbox profile
+├── scripts/                          # settings merge, profile install, tests
+├── justfile
+├── CLAUDE.md (AGENTS.md)             # instructions for AI agents
+├── CONTRIBUTING.md · SECURITY.md · code-of-conduct.md · LICENSE
+```
+
+Each skill is a `SKILL.md` file: YAML frontmatter (`name`, `description`,
+`argument-hint`) followed by the instructions the agent follows. The
+`description` decides when the agent picks the skill on its own, so keep it
+specific.
+
 ## Making changes
 
 1. Fork the repository and create a branch.
@@ -27,10 +68,12 @@ Refer to them for general principles.
    - **nono profiles** live in `nono/profiles/`. Explain any new grant in the
      pull request and in [SECURITY.md](SECURITY.md).
 3. Try it locally (see [Local development](#local-development)).
-4. Run `just fmt-md` and `just ci` before committing.
-5. If the change should reach users, bump `version` in the plugin's
+4. Update the documentation next to what you changed. The root `README.md` stays
+   an overview: a short description and a link, no details.
+5. Run `just fmt-md` and `just ci` before committing.
+6. If the change should reach users, bump `version` in the plugin's
    `.claude-plugin/plugin.json` and the marketplace `metadata.version`.
-6. Open a pull request.
+7. Open a pull request.
 
 Changes to permissions, sandbox profiles or anything an agent executes are
 reviewed as security-sensitive: describe what the change grants and why.
@@ -101,6 +144,36 @@ skills and their token cost:
 ```console
 claude --plugin-dir ./plugins/pfb-sdld plugin details pfb-sdld
 ```
+
+## Releasing
+
+For maintainers:
+
+1. Merge the changes through pull requests and make sure CI passes.
+2. Bump `version` in `plugins/pfb-sdld/.claude-plugin/plugin.json` and keep
+   `metadata.version` in `.claude-plugin/marketplace.json` consistent. Installed
+   copies only pick up changes when the version changes.
+3. In [CHANGELOG.md](CHANGELOG.md), move the `Unreleased` entries under a new
+   heading for the version and date, and update the comparison links.
+4. Tag the release. `claude plugin tag` checks that `plugin.json` and the
+   marketplace entry agree, then creates and pushes a `pfb-sdld--v<version>`
+   tag:
+
+   ```console
+   claude plugin tag ./plugins/pfb-sdld --push
+   ```
+
+Users then update with:
+
+```console
+claude plugin marketplace update pfb-plugins
+claude plugin update pfb-sdld@pfb-plugins
+just install-nono-profiles force
+```
+
+Contributors who use the shared settings pick up new rules the next time they
+run `just sync-claude-settings`; `just check-claude-settings` tells them when
+that is due.
 
 [claude code]: https://claude.com/claude-code
 [just]: https://just.systems/

@@ -67,9 +67,9 @@ source was not read.
 
 - Name keys with underscores (`github_agent`, `nono_spike_missing`).
 - Treat `503 credential_unavailable` from `api.github.com` like "gh is not
-  logged in": the agent token is missing. The README's recommended `CLAUDE.md`
-  line tells agents to stop and ask the contributor in that case
-  (`README.md:187-191`), and `SECURITY.md:99-103` documents it.
+  logged in": the agent token is missing. The recommended `CLAUDE.md` line tells
+  agents to stop and ask the contributor in that case
+  (`plugins/pfb-sdld/docs/adopting.md`), and `SECURITY.md:99-103` documents it.
 - Leave `<ROUTE>_BASE_URL` alone; it needs no `deny_vars` entry.
 
 ## Prevention

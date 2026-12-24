@@ -6,7 +6,7 @@ updated: 2026-11-29
 category: integration-issues
 status: active
 tags: [github, fine-grained-token, approval, organization, permissions]
-modules: [README.md, SECURITY.md]
+modules: [nono/profiles/github-token.md, SECURITY.md]
 spec: specs/0001-agent-github-identity
 related:
   - specs/0001-agent-github-identity/findings.md
@@ -21,8 +21,8 @@ superseded_by:
 PeopleForBikes requires an organization owner to approve every fine-grained
 personal access token whose resource owner is the organization, and every later
 change to its repositories or permissions. Agents' tokens are such tokens
-(`README.md:309-341`), so contributors, who are usually not owners, wait for
-someone else at each step.
+(`nono/profiles/github-token.md`), so contributors, who are usually not owners,
+wait for someone else at each step.
 
 ## Symptom
 
@@ -55,9 +55,10 @@ How the page shows a change that is still pending was not seen.
 ## Solution
 
 - Check the token's page once it is approved: it must show read and write access
-  to issues and pull requests (`README.md:331-335`). `gh issue list` is not a
-  check: it also works with a pending or read-only token, so the switch steps
-  ask for the page check before revoking the old token (`README.md:384-387`).
+  to issues and pull requests (`nono/profiles/github-token.md`). `gh issue list`
+  is not a check: it also works with a pending or read-only token, so the switch
+  steps ask for the page check before revoking the old token
+  (`nono/profiles/github-token.md`).
 - Plan for an owner's delay at each step, and for the token's expiry: a token
   approved after it expires is useless.
 - To test permissions before the approval, create a token with the same
@@ -68,8 +69,8 @@ How the page shows a change that is still pending was not seen.
 
 ## Prevention
 
-- Keep the page check in the README's member steps, and say what the page must
-  show rather than quoting GitHub's wording for a case nobody saw.
+- Keep the page check in the member steps of `github-token.md`, and say what the
+  page must show rather than quoting GitHub's wording for a case nobody saw.
 - When a token-based test fails with `Resource not accessible`, check the
   token's page and its approval status before suspecting the design.
 - Revisit if GitHub documents how pending changes appear on the token's page.

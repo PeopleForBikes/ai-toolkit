@@ -258,9 +258,10 @@ is a filter, not a security boundary:
   repository the token reaches. Two conventions keep that to public data: the
   agent token reaches only public repositories (the member token's selected
   repositories are the public ones a member works on, and the classic token has
-  `public_repo` only, see [README.md](README.md#the-agents-github-token)), and
-  `.env` holds only local development settings, never secrets. `pfb-issue`'s
-  approval of the exact text is an instruction, not a prompt.
+  `public_repo` only, see
+  [The agent's GitHub token](nono/profiles/github-token.md)), and `.env` holds
+  only local development settings, never secrets. `pfb-issue`'s approval of the
+  exact text is an instruction, not a prompt.
   - **The current repository may not be yours**: without `--repo`, `gh` writes
     to the repository `gh repo set-default` names, otherwise to the `upstream`
     remote before `origin`, so in a fork's clone the allowed commands post to
@@ -487,9 +488,9 @@ session only, with `nono run` flags.
   one, create a classic personal access token with the `public_repo` and
   `read:org` scopes only. Either is stored in the login keychain under the
   service `nono` and the account `github_agent` (see
-  [README.md](README.md#the-agents-github-token)). The profile's `github_agent`
-  credential route reads it outside the sandbox; the agent sees only a
-  placeholder in `GITHUB_TOKEN`. nono adds the real token to requests to
+  [The agent's GitHub token](nono/profiles/github-token.md)). The profile's
+  `github_agent` credential route reads it outside the sandbox; the agent sees
+  only a placeholder in `GITHUB_TOKEN`. nono adds the real token to requests to
   `api.github.com` that read (`GET`), use GraphQL (`POST /graphql`), or create
   an issue, a pull request, a comment on either, or a pull request review (which
   can approve the pull request or request changes, see "Known gaps"). Any other
