@@ -159,9 +159,9 @@ commands, and records the results.
     changed.
   - Record what happened in `specs/0003-software-factory/findings.md`, and fix
     what fails before the pull request.
-  - Not done: no specification was left to implement, so only the refusals of
-    the gate were tried on one. The next specification the team merges is the
-    first real run (`findings.md` §3.4).
+  - No specification was left to implement then, so only the refusals of the
+    gate were tried on one (`findings.md` §3.4). The first was implemented in
+    phase 5, with `/pfb-run` (§3.19).
   - _Requirements: 1.4, 2.1, 3.1, 5.3, 6.2, 6.3, 12.1, 12.2_
 
 ### Phase 2: Run report and cost limit
@@ -266,8 +266,8 @@ commands, and records the results.
     with a planted error, and with the database stopped halfway. Record the runs
     in `specs/0003-software-factory/findings.md`.
   - A check started on the number of a real pull request, with its comment, was
-    run on phase 3's own (`findings.md` §3.12), before its review was fixed. Run
-    the merged version on another one before a release.
+    run on phase 3's own (`findings.md` §3.12), before its review was fixed. The
+    fixed version then checked phase 4's (§3.17).
   - _Requirements: 15.2, 15.3, 16.3, 16.5_
 
 ### Phase 4: Review-and-fix loop
@@ -372,14 +372,11 @@ commands, and records the results.
 - [x] 29. Checkpoint - Phase 5
   - Run `just fmt-md`, then `just ci`.
 
-- [ ] 30. Run phase 5 for real **(with a person)**
+- [x] 30. Run phase 5 for real **(with a person)**
   - `/pfb-run` on one issue and on one merged specification. Compare the reports
     with the spike's runs and record them in
     `specs/0003-software-factory/findings.md`.
-  - Done on an issue (`findings.md` §3.18). Left: a merged specification, since
-    none was available. A candidate: `packages/lib/specs/0002-hybrid-detour` of
-    brokenspoke-analyzer, until PeopleForBikes/brokenspoke-analyzer#1418, which
-    implements it, is merged.
+  - Done on an issue (`findings.md` §3.18) and on a specification (§3.19).
   - _Requirements: 16.6, 19.1, 19.2, 19.7, 13.3_
 
 ## Notes
