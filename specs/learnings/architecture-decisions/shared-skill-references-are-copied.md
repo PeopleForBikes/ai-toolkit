@@ -52,8 +52,8 @@ skill to a sibling's file breaks that:
 Not verified: how Claude Code's plugin cache treats symlinks inside a plugin.
 
 The cost of copies is drift: a fix to one copy, such as the filter that keeps
-text written outside the team away from the agent (`SECURITY.md:193`), must
-reach all of them.
+text written outside the team away from the agent
+(`plugins/pfb-sdld/docs/security.md`), must reach all of them.
 
 ## Solution
 

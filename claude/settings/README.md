@@ -23,6 +23,9 @@ rules are:
   `wget`, `sudo`. Reading `.env` is allowed, so keep only local development
   settings in it, never secrets.
 
+[What the shared settings grant](security.md) explains each rule and the gaps
+they leave.
+
 The settings, the [`pfb-sdld` plugin](../../plugins/pfb-sdld/README.md) and the
 nono profile are independent: use any of them without the others.
 

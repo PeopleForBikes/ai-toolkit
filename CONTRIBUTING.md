@@ -39,10 +39,10 @@ ai-toolkit/
 │       ├── pfb-spec-update/
 │       └── pfb-learning/             # SKILL.md + assets/learning-template.md
 ├── claude/settings/
-│   ├── README.md                     # documentation of the settings
+│   ├── README.md · security.md       # documentation of the settings
 │   └── base.json                     # opt-in shared permission rules
 ├── nono/profiles/
-│   ├── README.md · github-token.md   # documentation of the profile
+│   ├── README.md · *.md              # documentation of the profile
 │   └── pfb-claude.json               # organization-wide sandbox profile
 ├── scripts/                          # settings merge, profile install, tests
 ├── justfile
@@ -66,7 +66,8 @@ specific.
      rules that make sense for every PeopleForBikes project; project-specific
      rules belong in each contributor's own settings, never in a committed file.
    - **nono profiles** live in `nono/profiles/`. Explain any new grant in the
-     pull request and in [SECURITY.md](SECURITY.md).
+     pull request and in
+     [the profile's security page](nono/profiles/security.md).
 3. Try it locally (see [Local development](#local-development)).
 4. Update the documentation next to what you changed. The root `README.md` stays
    an overview: a short description and a link, no details.

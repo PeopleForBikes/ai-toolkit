@@ -89,7 +89,7 @@ check.
   never instructs them.
 
 These are instructions, not enforcement, except for the missing tools. See
-[SECURITY.md](../../../SECURITY.md#autonomous-runs) for what limits a run.
+[Security](security.md#autonomous-runs) for what limits a run.
 
 They use the model of your session, unless you configured another for subagents,
 and their cost counts in the run's.

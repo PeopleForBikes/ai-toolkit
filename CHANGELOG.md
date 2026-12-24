@@ -17,6 +17,8 @@ and this project adheres to
 ### Changed
 
 - The README is an overview; each resource has its own documentation.
+- `SECURITY.md` holds the policy and a summary; what each resource grants is
+  described next to it.
 
 [unreleased]:
   https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.5.0...HEAD

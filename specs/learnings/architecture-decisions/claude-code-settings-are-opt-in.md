@@ -73,7 +73,7 @@ Decided in #22, implemented in #23:
 Consequences accepted with the decision:
 
 - The deny and ask rules no longer apply by default, including under
-  `just nono-claude-danger` (`SECURITY.md:59`).
+  `just nono-claude-danger` (`claude/settings/security.md`).
 - A project whose CI ran `just check-claude-settings` fails until the step is
   removed: the check now reads a file a CI checkout never has.
 - Untracking a committed `.claude/settings.json` deletes it from other

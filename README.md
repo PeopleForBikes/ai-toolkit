@@ -40,8 +40,7 @@ ask and deny, and what to check in the project first.
 
 ### nono profiles
 
-Review [SECURITY.md](SECURITY.md#the-pfb-claude-nono-profile) for what the
-profile grants, and create
+Review [what the profile grants](nono/profiles/security.md), and create
 [the agent's GitHub token](nono/profiles/github-token.md). Then, from a clone of
 this repository:
 
@@ -62,8 +61,8 @@ to update it.
   a draft pull request with one command.
 - [Adopting the skills in a project](plugins/pfb-sdld/docs/adopting.md): what to
   add to a repository.
-- [SECURITY.md](SECURITY.md): what the shared configuration grants, its known
-  gaps, and how to report a vulnerability.
+- [SECURITY.md](SECURITY.md): what each resource lets an agent do, and how to
+  report a vulnerability.
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release.
 
 ## Contributing

@@ -107,7 +107,7 @@ cost of a run that searches often can be lower still.
    In this repository, that is `just nono-claude-danger`.
 
 Autonomous mode needs Claude Code, the plugin and Python 3.10 or later. Read
-[what a run does without a person](../../../SECURITY.md#autonomous-runs) first.
+[what a run does without a person](security.md#autonomous-runs) first.
 
 ## From one command to a checked pull request
 

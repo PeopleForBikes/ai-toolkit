@@ -39,8 +39,10 @@ published publicly under the MIT license.
 The user-facing documentation sits next to what it describes:
 `plugins/pfb-sdld/README.md` and its `docs/`, `claude/settings/README.md`,
 `nono/profiles/README.md` and `github-token.md`. The root `README.md` is only an
-overview with links: keep details out of it. `CONTRIBUTING.md` holds the full
-layout, local development and the release steps.
+overview with links: keep details out of it. Each of the three also has a
+`security.md`, which says what it grants; the root `SECURITY.md` only holds the
+policy and a summary. `CONTRIBUTING.md` holds the full layout, local development
+and the release steps.
 
 ## Commands
 
@@ -135,5 +137,5 @@ contributors' machines. Treat these as security-sensitive:
 - skill instructions that make an agent run commands or write files.
 
 Never widen a permission or a sandbox grant without saying so explicitly and
-explaining why; document new nono grants in `SECURITY.md`. Never commit secrets.
-Do not commit or push unless asked.
+explaining why; document new nono grants in `nono/profiles/security.md`. Never
+commit secrets. Do not commit or push unless asked.

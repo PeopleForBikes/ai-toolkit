@@ -2,7 +2,7 @@
 
 Each test checks one property of nono/profiles/pfb-claude.json that a review
 could miss: widening one of them must change this file too, so the change is
-reviewed as security-sensitive (see SECURITY.md).
+reviewed as security-sensitive (see nono/profiles/security.md).
 """
 
 import doctest
@@ -14,7 +14,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 PROFILE_PATH = ROOT / "nono" / "profiles" / "pfb-claude.json"
-SECURITY_PATH = ROOT / "SECURITY.md"
+SECURITY_PATH = ROOT / "nono" / "profiles" / "security.md"
 
 # The only credential route: its name, the keychain account it reads (service
 # nono), and where it sends the token.
@@ -214,7 +214,7 @@ class PfbClaudeProfileTest(unittest.TestCase):
         )
 
     def test_hosts_documented(self) -> None:
-        """SECURITY.md names every allowed host in a code span."""
+        """The profile's security.md names every allowed host in a code span."""
         security = SECURITY_PATH.read_text(encoding="utf-8")
         for host in map(host_name, host_entries(self.profile)):
             with self.subTest(host=host):

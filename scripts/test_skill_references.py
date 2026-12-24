@@ -3,7 +3,7 @@
 A skill is installed and loaded on its own, so a procedure several skills need
 is copied into each of them. The copies must not drift apart: a fix to one,
 such as the filter that keeps text written outside the team away from the
-agent (see SECURITY.md), has to reach all of them.
+agent (see plugins/pfb-sdld/docs/security.md), has to reach all of them.
 """
 
 import doctest
