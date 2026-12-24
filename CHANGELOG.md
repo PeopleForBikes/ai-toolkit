@@ -13,6 +13,7 @@ and this project adheres to
 
 - The plugin's documentation describes its three agents, and how they differ
   from skills.
+- A tutorial follows a first feature from an idea to a merged pull request.
 
 ### Changed
 
