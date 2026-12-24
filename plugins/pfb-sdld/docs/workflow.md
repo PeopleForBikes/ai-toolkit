@@ -1,7 +1,8 @@
 # Typical workflow
 
 From an idea to a merged pull request. [The skills in detail](skills.md) says
-what each step does.
+what each step does, and the [tutorial](tutorial.md) follows one feature through
+them.
 
 ```mermaid
 flowchart TD

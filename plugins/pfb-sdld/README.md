@@ -75,6 +75,7 @@ context of its own, so that its review is independent too.
 
 ## Documentation
 
+- [Tutorial](docs/tutorial.md): your first feature, step by step.
 - [Typical workflow](docs/workflow.md): how the skills fit together, from an
   idea to a merged pull request.
 - [The skills in detail](docs/skills.md): examples, and what each skill does and

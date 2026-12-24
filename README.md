@@ -56,6 +56,8 @@ to update it.
 
 ## Going further
 
+- [Tutorial](plugins/pfb-sdld/docs/tutorial.md): your first feature, from an
+  idea to a merged pull request.
 - [Typical workflow](plugins/pfb-sdld/docs/workflow.md): which skill to use, and
   when.
 - [Autonomous runs](plugins/pfb-sdld/docs/autonomous-runs.md): from an issue to
