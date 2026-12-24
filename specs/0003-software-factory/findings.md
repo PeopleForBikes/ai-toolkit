@@ -5,12 +5,12 @@ looks like a bug unless you know it is deliberate, traps in the libraries and
 tools, and what worked. Each entry says what the rule is, how it was caught, and
 what it cost.
 
-Status: complete for phase 1, with one gap: no specification has been
-implemented in autonomous mode yet, only refused by the gate (§3.4). Phase 2 is
-complete, with its two real runs (§3.6). Phase 3 is complete, with its three
-real runs (§3.8). Phase 4 is complete, with its real run (§3.15). Phase 5 has
-run for real on an issue (§3.18), and not yet on a specification. Keep this file
-current as the code changes.
+Status: complete for phase 1, whose one gap, a specification implemented in
+autonomous mode (§3.4), was closed by the run of §3.19. Phase 2 is complete,
+with its two real runs (§3.6). Phase 3 is complete, with its three real runs
+(§3.8). Phase 4 is complete, with its real run (§3.15). Phase 5 is complete,
+with its two real runs, on an issue (§3.18) and on a specification (§3.19). Keep
+this file current as the code changes.
 
 ## 1. Behavior that does not survive a naive implementation
 
@@ -867,3 +867,43 @@ What it showed that no trial had:
 **Limits**: one small change, with no fix, no failed criterion, no decision and
 no stop, so the way back from the check to the loop (15.6, 15.7) has only been
 tested in the script. Nothing was disputed. No specification has been run.
+
+### 3.19 The first run on a specification
+
+`/pfb-run` (2026-12-24) on `specs/0009-hide-stack-traces` of
+brokenspoke-analyzer, written for #1383, with the default limit of $10, in the
+sandbox. It went from the command to its report in 42 minutes, for $6.85, then
+stopped at the push, which the sandbox blocks, and handed over the commands. The
+user wrote once, to see the list of criteria, and the run went on.
+
+| Step             | Time   |  Cost | Result                                     |
+| :--------------- | :----- | ----: | :----------------------------------------- |
+| Implementation   | 5 min  | $2.18 | Seven tasks, `just ci` passed, no decision |
+| Review           | 5 min  | $2.39 | Five findings, all older: nothing to fix   |
+| Acceptance check | 32 min | $2.21 | 24 criteria and `bna-bench` passed         |
+
+- **#1383 is the issue an earlier run refused** for its size (§3.4). The stop
+  comment listed three questions, a person answered them in the specification,
+  and this run made no decision of its own.
+- **Compared with the spike**, whose runs that reached a draft cost $2.28 to
+  $7.96, it is in the same range. Those had a person between the steps, and only
+  some of them ran the bench.
+- **The verifier used no evidence of the implementer**: it provoked real errors,
+  replaced Docker, the downloads and S3 with stubs, and compared 37 command
+  lines of `bna` with the base. Its results say what was only seen with a stub.
+- **The change edits the bench itself**, `packages/bench/src/bna/bench/main.py`.
+  The check ran the base's copy, and the description asks a person to look at
+  the file (16.4, 16.6).
+- **Older problems**: the run looked for duplicates, found none, and filed #1425
+  to #1428, with `ai/authored` alone.
+
+What it showed: **the report gives the version of the plugin's manifest**,
+1.4.0, although this run used the code of `main` with `--plugin-dir`, and the
+released 1.4.0 has no `pfb-run`. Until a release, a report does not say which
+code ran.
+
+**Limits**: like §3.18, no fix round, no failed criterion, no decision, no stop
+and nothing disputed. The way back from the check to the loop (15.6, 15.7) has
+still only been tested in the script. The user then opened the draft pull
+request, PeopleForBikes/brokenspoke-analyzer#1429; no review by a person is
+recorded here.
