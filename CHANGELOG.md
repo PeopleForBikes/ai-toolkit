@@ -9,6 +9,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+[unreleased]:
+  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.5.0...HEAD
+
+## [1.5.0] - 2026-12-24
+
 ### Added
 
 - `pfb-implement` and `pfb-spec-implement` work alone with `--auto`, up to a
@@ -40,8 +45,8 @@ and this project adheres to
 - Branches the skills create no longer track their base branch.
 - `pfb-spec-update` refuses a spec whose feature is already implemented.
 
-[unreleased]:
-  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.4.0...HEAD
+[1.5.0]:
+  https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.4.0...pfb-sdld--v1.5.0
 
 ## [1.4.0] - 2026-12-18
 
