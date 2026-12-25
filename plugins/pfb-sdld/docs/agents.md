@@ -13,6 +13,9 @@ that started it. The plugin has three, in `plugins/pfb-sdld/agents/`:
 **You do not start them yourself.** Each needs what its skill prepares for it,
 such as the findings, the base and the commit: run the skill instead.
 
+The plugin's README explains
+[how an agent differs from a skill](../README.md#skills-or-agents-what-is-the-difference).
+
 ## Why separate agents
 
 - **Whoever wrote the change does not judge it.** The reviewer and the verifier

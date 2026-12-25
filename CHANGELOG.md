@@ -11,7 +11,8 @@ and this project adheres to
 
 ### Added
 
-- The plugin's documentation describes its three agents.
+- The plugin's documentation describes its three agents, and how they differ
+  from skills.
 
 ### Changed
 

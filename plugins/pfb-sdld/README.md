@@ -43,6 +43,36 @@ The fully qualified names (`/pfb-sdld:pfb-spec-new`, …) also work and are what
 `pfb-verify` and `pfb-run` only run when invoked explicitly. The other skills
 can also be picked up automatically when a request matches their description.
 
+## Agents
+
+Some skills hand part of their work to one of the plugin's three agents:
+
+| Agent         | Purpose                                                               | Started by                          |
+| :------------ | :-------------------------------------------------------------------- | :---------------------------------- |
+| `implementer` | Write the change, or fix the findings of a review                     | `/pfb-run`, `/pfb-review-local-fix` |
+| `reviewer`    | Check each finding of a review against the code and sort it; no fixes | `/pfb-run`, `/pfb-review-local-fix` |
+| `verifier`    | Run the software to check the acceptance criteria; no fixes           | `/pfb-run`, `/pfb-verify`           |
+
+You do not start them yourself: run the skill. [The agents](docs/agents.md)
+describes each one.
+
+## Skills or agents: what is the difference?
+
+A **skill** is a set of instructions that Claude follows, usually in your
+session. An **agent** is a separate Claude that a session starts for one task.
+
+|                      | Skill                                         | Agent                                 |
+| :------------------- | :-------------------------------------------- | :------------------------------------ |
+| Who starts it        | You, with `/pfb-…`, or Claude for some skills | A skill                               |
+| What it knows        | Your conversation so far                      | Only what it is given, and the files  |
+| Can it question you? | Yes, except those that work alone             | No, it returns a result to the skill  |
+| What it is good for  | Guiding a task, with you                      | A task apart, or an independent check |
+
+For example, `/pfb-verify` is a skill: it finds the acceptance criteria, then
+starts the `verifier` agent, which checks them without knowing how the change
+was written. One exception: the `/pfb-spec-review` skill runs entirely in a
+context of its own, so that its review is independent too.
+
 ## Documentation
 
 - [Typical workflow](docs/workflow.md): how the skills fit together, from an
