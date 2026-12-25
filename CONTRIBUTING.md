@@ -163,17 +163,26 @@ For maintainers:
    claude plugin tag ./plugins/pfb-sdld --push
    ```
 
-Users then update with:
+Users then update the plugin with:
 
 ```console
 claude plugin marketplace update pfb-plugins
 claude plugin update pfb-sdld@pfb-plugins
+```
+
+The nono profile and the shared settings are copied from the user's clone of
+this repository, so they update the clone first. From the clone:
+
+```console
+git switch main
+git pull
 just install-nono-profiles force
 ```
 
 Contributors who use the shared settings pick up new rules the next time they
 run `just sync-claude-settings`; `just check-claude-settings` tells them when
-that is due.
+that is due. Both use the rules of the clone: without the `git pull` above, they
+miss the new ones and report nothing.
 
 [claude code]: https://claude.com/claude-code
 [just]: https://just.systems/
