@@ -69,8 +69,8 @@ source was not read.
 - Treat `503 credential_unavailable` from `api.github.com` like "gh is not
   logged in": the agent token is missing. The recommended `CLAUDE.md` line tells
   agents to stop and ask the contributor in that case
-  (`plugins/pfb-sdld/docs/adopting.md`), and `SECURITY.md` documents it
-  ("GitHub", under "The `pfb-claude` nono profile").
+  (`plugins/pfb-sdld/docs/adopting.md`), and `nono/profiles/security.md`
+  documents it ("GitHub").
 - Leave `<ROUTE>_BASE_URL` alone; it needs no `deny_vars` entry.
 
 ## Prevention

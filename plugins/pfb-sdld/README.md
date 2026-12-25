@@ -89,9 +89,8 @@ context of its own, so that its review is independent too.
   skills rely on.
 - [Adopting the skills in a project](docs/adopting.md): what to add to a
   repository and its `CLAUDE.md`.
-
-What the skills may do on your machine and on GitHub is described in
-[SECURITY.md](../../SECURITY.md).
+- [Security](docs/security.md): what the skills do on your machine and on
+  GitHub, and what limits them.
 
 ## Updating and removing
 

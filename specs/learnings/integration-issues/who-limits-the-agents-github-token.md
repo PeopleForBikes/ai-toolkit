@@ -6,7 +6,7 @@ updated: 2026-11-29
 category: integration-issues
 status: active
 tags: [nono, github, graphql, token, endpoint-rules, security]
-modules: [nono/profiles/pfb-claude.json, SECURITY.md]
+modules: [nono/profiles/pfb-claude.json, nono/profiles/security.md]
 spec: specs/0001-agent-github-identity
 related:
   - specs/0001-agent-github-identity/findings.md
@@ -49,21 +49,21 @@ review caught it.
   proxy. A request outside them reaches GitHub without the token (`401`).
 - **The token's own permissions** bound everything else: every GraphQL mutation,
   and any use of the token outside the sandbox. The token is readable in the
-  login keychain (`SECURITY.md:177-183`), so an agent that reads it bypasses the
-  proxy entirely.
+  login keychain (`nono/profiles/security.md`), so an agent that reads it
+  bypasses the proxy entirely.
 
 So with a classic token, GraphQL can merge, commit or delete a branch wherever
 the contributor can write; with the fine-grained token (Contents read, Issues
 and Pull requests write), GitHub refuses those (§5.8, §5.10) but GraphQL still
 allows closing, and per its permissions editing, issues, pull requests and
-comments (`SECURITY.md:159-169`; editing not tested).
+comments (`nono/profiles/security.md`; editing not tested).
 
 ## Solution
 
-`SECURITY.md` states each limit with who enforces it: the route's REST rules in
-the token bullet, GitHub's refusals in their own bullet (`SECURITY.md:113-118`,
-"These limits are GitHub's, not the proxy's"), and the GraphQL gap for both
-tokens.
+`nono/profiles/security.md` states each limit with who enforces it: the route's
+REST rules in the token bullet, GitHub's refusals in their own bullet
+(`nono/profiles/security.md`, "These limits are GitHub's, not the proxy's"), and
+the GraphQL gap for both tokens.
 
 ## Prevention
 

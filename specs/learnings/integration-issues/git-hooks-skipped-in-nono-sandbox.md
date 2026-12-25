@@ -44,9 +44,9 @@ live session of 2026-11-18 (findings §1.2).
 ## Solution
 
 Accepted as the cost of closing a path that runs code outside the sandbox, and
-documented in `SECURITY.md:111-115`. Projects that rely on hooks get the same
-checks from their CI recipe (for example `just ci`) run in the session and in
-CI, not from the hook.
+documented in `nono/profiles/security.md`. Projects that rely on hooks get the
+same checks from their CI recipe (for example `just ci`) run in the session and
+in CI, not from the hook.
 
 ## Prevention
 

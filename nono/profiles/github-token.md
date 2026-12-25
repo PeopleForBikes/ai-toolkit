@@ -59,7 +59,7 @@ alike: the agent reads code, issues, pull requests and CI logs, and opens,
 comments on and closes issues and pull requests, but cannot create a branch or a
 tag, commit or merge, even in a repository you administer, nor write to a
 repository PeopleForBikes does not own. See
-[SECURITY.md](../../SECURITY.md#github).
+[what the profile grants](security.md#github).
 
 ## Outside contributors: a classic token
 
@@ -80,8 +80,8 @@ members. Outside contributors create a classic token instead:
    [update your clone](../../CONTRIBUTING.md#updating-your-clone) of this
    repository first, then run `just install-nono-profiles force`.
 
-GitHub does not limit a classic token to PeopleForBikes: read its gaps in
-[SECURITY.md](../../SECURITY.md#known-gaps).
+GitHub does not limit a classic token to PeopleForBikes: read
+[its gaps](security.md#known-gaps).
 
 ## Switching from a classic token
 

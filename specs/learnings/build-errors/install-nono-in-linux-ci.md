@@ -85,4 +85,4 @@ beyond `contents: read`.
   `apt-get install`, and pass `--no-install-recommends` when the recommended
   packages are not needed.
 - CI validates the profile on Linux but does not exercise the sandbox, which is
-  only verified on macOS (see `SECURITY.md`).
+  only verified on macOS (see `nono/profiles/security.md`).
