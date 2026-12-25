@@ -31,10 +31,16 @@ whether or not the agent runs in the sandbox:
   intent (what the change is for and why), before any heading: reviewers rely on
   the agent, `/code-review` and `/pfb-spec-review` for the code and read this
   paragraph most closely;
+- name each issue a pull request resolves with its own closing keyword
+  (`Closes #12, closes #14`), so it closes at merge; write `Part of #N` for an
+  issue it only partly resolves;
 - create pull requests as drafts, with the body read from a Markdown file
   (`--body-file`), then hand `/pfb-review <number>` to the contributor, to run
   in a new session (`/code-review high <number>` without the pfb-sdld plugin);
 - link each issue to a milestone when one fits (expected, not required);
+- before the first `gh` command that writes without `--repo`, check that
+  `gh repo view` names the repository of `origin`; in a fork's clone, `gh`
+  writes to `upstream`; if they differ, ask the contributor which one is meant;
 - for a problem found in an open-source dependency: check the dependency's
   existing issues for a duplicate, write the issue text, and a patch if there is
   one, to the session's scratch directory (or a temporary directory when there
