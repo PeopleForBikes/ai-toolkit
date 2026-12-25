@@ -9,6 +9,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- The plugin's documentation describes its three agents, and how they differ
+  from skills.
+
 ### Changed
 
 - The README is an overview; each resource has its own documentation.

@@ -133,8 +133,9 @@ carry its results to the next one:
    decisions, the results of the reviews and of the check, what is left for you
    to decide, and the run report.
 
-Your session only coordinates: the agents that write, review and check the
-change each have a context of their own. It names each step as it starts.
+Your session only coordinates: [the agents](agents.md) that write, review and
+check the change each have a context of their own. It names each step as it
+starts.
 
 It is always autonomous, without `--auto`, and stops for the same reasons: the
 three decisions and the cost limit count for the whole chain. A review and a
