@@ -220,8 +220,8 @@ Captures a lesson in `specs/learnings/`, or reviews an approved feature's
 
 ## How the skills use GitHub
 
-**Publishing.** `pfb-implement`, `pfb-spec-implement`, `pfb-issue` and
-`pfb-review` publish to GitHub the same way, following the organization's rules
+**Publishing.** `pfb-implement`, `pfb-spec-implement`, `pfb-issue`, `pfb-review`
+and `pfb-run` publish to GitHub the same way, following the organization's rules
 in `references/github-output.md`:
 
 - try the command, and hand you the exact commands when the sandbox or GitHub
@@ -235,10 +235,18 @@ in `references/github-output.md`:
 - prose in each body wrapped at 80 columns;
 - the [labels](conventions.md#labels) that say how an agent took part.
 
+`pfb-run` works alone: it pushes, opens the draft pull request and files issues
+without asking you first. See [Autonomous runs](autonomous-runs.md).
+
+`pfb-verify` opens no pull request: when it checks one, it offers to post the
+results there as a comment, and posts it only once you approve the text.
+
 **Reading.** `pfb-implement`, `pfb-issue`, `pfb-review`, `pfb-spike` and
-`pfb-spec-new` accept an issue or pull request URL, and `pfb-verify` a pull
-request. All of them read GitHub the same way: they check who wrote the issue or
-pull request before reading it, and skip text from anyone who is not an owner,
-member or collaborator of the repository unless you agree. See
+`pfb-spec-new` accept an issue or pull request URL, `pfb-run` an issue, and
+`pfb-verify` a pull request. All of them read GitHub the same way: they check
+who wrote the issue or pull request before reading it, and skip text from anyone
+who is not an owner, member or collaborator of the repository unless you agree.
+`pfb-run`, and `--auto`, do not ask: they refuse an issue opened by anyone else.
+See
 [SECURITY.md](../../../SECURITY.md#issues-and-pull-requests-read-by-the-skills)
 for why and for what this does not cover.
