@@ -36,8 +36,11 @@ published publicly under the MIT license.
 - `nono/profiles/pfb-claude.json`: the single, organization-wide nono sandbox
   profile. Do not split it per project; the team decided against it.
 
-See `README.md` for the full layout and user-facing documentation, and
-`CONTRIBUTING.md` for local development.
+The user-facing documentation sits next to what it describes:
+`plugins/pfb-sdld/README.md` and its `docs/`, `claude/settings/README.md`,
+`nono/profiles/README.md` and `github-token.md`. The root `README.md` is only an
+overview with links: keep details out of it. `CONTRIBUTING.md` holds the full
+layout, local development and the release steps.
 
 ## Commands
 
