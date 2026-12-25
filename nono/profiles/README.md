@@ -34,6 +34,9 @@ refuses to overwrite a local copy that differs and shows the difference; run
 `just install-nono-profiles force` to overwrite it. Inspect the fully resolved
 policy with `nono profile show pfb-claude`.
 
-To update the profile, run `git pull` on `main` in your clone of this repository
-first, then `just install-nono-profiles force`: the command copies the profile
-from the clone, and an old clone would reinstall old sandbox grants.
+## Update
+
+[Update your clone](../../CONTRIBUTING.md#updating-your-clone) of this
+repository first, then run `just install-nono-profiles force`: the command
+copies the profile from the clone, and an old clone would reinstall old sandbox
+grants.

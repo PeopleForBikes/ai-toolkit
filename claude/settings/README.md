@@ -52,10 +52,14 @@ another file allows the same thing. Rules in your own file bind only you.
 
 ## Update
 
+[Update your clone](../../CONTRIBUTING.md#updating-your-clone) of this
+repository first: the commands below use its rules, and an old clone would miss
+the new ones and report nothing.
+
 The merge only adds: your own rules (e.g. `Bash(uv run pytest*)` or
 `Bash(cargo test*)`) and other settings are kept. Lists are combined, objects
 merged, and your value wins for anything else. Running it again is harmless.
-After updating this repository, check whether new shared rules are missing; the
+Once your clone is up to date, check whether new shared rules are missing; the
 check exits with status 1 and lists them:
 
 ```console

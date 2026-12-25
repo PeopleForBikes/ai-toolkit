@@ -145,6 +145,29 @@ skills and their token cost:
 claude --plugin-dir ./plugins/pfb-sdld plugin details pfb-sdld
 ```
 
+## Updating your clone
+
+The nono profile and the shared settings are copied from your clone of this
+repository: an old clone would reinstall old sandbox grants, or miss new rules
+and report nothing. Update it before you update either of them:
+
+```console
+git switch main
+git pull
+```
+
+In the clone of a fork, `git pull` usually reads the fork, which can be behind
+and still say "Already up to date". Pull from the PeopleForBikes repository
+instead:
+
+```console
+git switch main
+git pull https://github.com/PeopleForBikes/ai-toolkit.git main
+```
+
+If the clone has an `upstream` remote for that repository,
+`git pull upstream main` does the same.
+
 ## Releasing
 
 For maintainers:
@@ -171,18 +194,17 @@ claude plugin update pfb-sdld@pfb-plugins
 ```
 
 The nono profile and the shared settings are copied from the user's clone of
-this repository, so they update the clone first. From the clone:
+this repository, so they [update the clone](#updating-your-clone) first. Then,
+from the clone:
 
 ```console
-git switch main
-git pull
 just install-nono-profiles force
 ```
 
 Contributors who use the shared settings pick up new rules the next time they
 run `just sync-claude-settings`; `just check-claude-settings` tells them when
-that is due. Both use the rules of the clone: without the `git pull` above, they
-miss the new ones and report nothing.
+that is due. Both use the rules of the clone, so it must be up to date for them
+too.
 
 [claude code]: https://claude.com/claude-code
 [just]: https://just.systems/

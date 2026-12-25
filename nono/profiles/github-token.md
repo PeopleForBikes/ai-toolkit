@@ -50,8 +50,9 @@ organization on GitHub.
    security add-generic-password -s nono -a github_agent -w
    ```
 
-7. Install the profile (`just install-nono-profiles force` when updating) and
-   restart running sessions.
+7. Install the profile and restart running sessions. When updating,
+   [update your clone](../../CONTRIBUTING.md#updating-your-clone) of this
+   repository first, then run `just install-nono-profiles force`.
 
 GitHub itself limits what this token does, through the REST API and GraphQL
 alike: the agent reads code, issues, pull requests and CI logs, and opens,
@@ -75,8 +76,9 @@ members. Outside contributors create a classic token instead:
    security add-generic-password -s nono -a github_agent -w
    ```
 
-3. Install the profile (`just install-nono-profiles force` when updating) and
-   restart running sessions.
+3. Install the profile and restart running sessions. When updating,
+   [update your clone](../../CONTRIBUTING.md#updating-your-clone) of this
+   repository first, then run `just install-nono-profiles force`.
 
 GitHub does not limit a classic token to PeopleForBikes: read its gaps in
 [SECURITY.md](../../SECURITY.md#known-gaps).

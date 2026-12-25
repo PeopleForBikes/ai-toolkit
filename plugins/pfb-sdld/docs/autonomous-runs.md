@@ -90,8 +90,10 @@ cost of a run that searches often can be lower still.
 
 ## Leaving a run unattended
 
-1. Synchronize the [shared settings](../../../claude/settings/README.md) again
-   with `just sync-claude-settings <project> force`, which also drops your own
+1. [Update your clone](../../../CONTRIBUTING.md#updating-your-clone) of the AI
+   toolkit, then synchronize the
+   [shared settings](../../../claude/settings/README.md) again from it with
+   `just sync-claude-settings <project> force`, which also drops your own
    entries. Settings synchronized before keep asking for `gh issue comment`,
    which a run that stops needs.
 2. Start Claude Code in the sandbox without permission prompts, from the

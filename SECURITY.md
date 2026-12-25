@@ -576,6 +576,8 @@ The team accepted these; report anything worse.
 
 ## Supported versions
 
-Only the latest release is supported. Update with
-`claude plugin update pfb-sdld@pfb-plugins` and
-`just install-nono-profiles force`.
+Only the latest release is supported. Update the plugin with
+`claude plugin update pfb-sdld@pfb-plugins`. For the nono profile,
+[update your clone](CONTRIBUTING.md#updating-your-clone) of this repository
+first, then run `just install-nono-profiles force`: an old clone would reinstall
+old sandbox grants.
