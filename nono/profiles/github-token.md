@@ -10,6 +10,9 @@ sandbox: GitHub commands fail until the token exists. The line recommended in
 [Adopting the skills in a project](../../plugins/pfb-sdld/docs/adopting.md)
 makes the agent stop and ask you when that happens.
 
+The setup is only verified on macOS: the commands below that store the token use
+`security`, the command-line tool of the macOS keychain.
+
 Which token to create depends on whether you are a member of the PeopleForBikes
 organization on GitHub.
 

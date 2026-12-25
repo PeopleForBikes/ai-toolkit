@@ -15,6 +15,8 @@ blocks Git hooks and VS Code's configuration. Review
 [SECURITY.md](../../SECURITY.md) for what it grants, and the gaps it leaves,
 before installing.
 
+The setup is only verified on macOS.
+
 ## Install
 
 Create [the agent's GitHub token](github-token.md) first, then install the
