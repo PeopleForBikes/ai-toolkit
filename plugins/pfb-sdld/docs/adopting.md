@@ -53,8 +53,8 @@ these lines to `CLAUDE.md` / `AGENTS.md`:
 - when `gh` reports it is not logged in, GitHub answers `401 Bad credentials`,
   or nono's proxy answers `503` with `credential_unavailable`, stop and ask the
   contributor to set up
-  [the agent's GitHub token](../../../nono/profiles/github-token.md) instead of
-  looking for another way to authenticate;
+  [the agent's GitHub token](https://github.com/PeopleForBikes/ai-toolkit/blob/main/nono/profiles/github-token.md)
+  instead of looking for another way to authenticate;
 - when GitHub answers `Resource not accessible by personal access token` (HTTP
   `403`, or a `FORBIDDEN` GraphQL error), stop and tell the contributor which
   action was refused and give them the command to run themselves; do not retry
