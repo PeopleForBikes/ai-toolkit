@@ -28,7 +28,10 @@ An **issue** must be:
   an agent, a maintainer checks that whoever claimed it no longer works on it.
 
 A **specification** must be on the default branch, unchanged in the checkout,
-with an unchecked task, no open question, and no branch or pull request yet.
+with an unchecked task, no open question, and no branch or pull request yet. If
+it names the issue it comes from, in the same repository, that issue must be
+open and carry none of `ai/in-progress`, `ai/needs-human` and `status/claimed`;
+it does not need `ai/ready`.
 
 The **checkout** must have no uncommitted change, and its base must be up to
 date.
