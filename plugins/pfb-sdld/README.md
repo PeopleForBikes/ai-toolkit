@@ -12,6 +12,10 @@ Inside Claude Code:
 /plugin install pfb-sdld@pfb-plugins
 ```
 
+`pfb-verify`, `pfb-review-local-fix`, `pfb-run`, and the `--auto` mode of
+`pfb-implement` and `pfb-spec-implement` also need `python3` to be Python 3.10
+or later.
+
 Then try `/pfb-spec-new add a --version flag to the CLI`. To use the skills in a
 project of your own, read [Adopting the skills](docs/adopting.md).
 
