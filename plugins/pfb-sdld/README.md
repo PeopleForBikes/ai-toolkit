@@ -51,6 +51,8 @@ can also be picked up automatically when a request matches their description.
   asks.
 - [Autonomous runs](docs/autonomous-runs.md): `--auto` and `/pfb-run`, their
   start gate, cost limit and report.
+- [The agents](docs/agents.md): the three agents some skills start, what each
+  may do, and why they are separate.
 - [Acceptance checks](docs/acceptance-checks.md): how `/pfb-verify` checks a
   change by running it, and how a repository declares checks of its own.
 - [Conventions](docs/conventions.md): the `specs/` folders and the labels the
