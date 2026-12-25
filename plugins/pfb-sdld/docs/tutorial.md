@@ -50,6 +50,10 @@ Requirements are sentences that can be tested. For example:
 Ask a senior engineer to review the three documents now: a wrong requirement
 costs a sentence to fix today, and a rewrite next week.
 
+From here, you can also let agents do the work alone, up to a draft pull
+request: [Your first autonomous run](tutorial-autonomous.md) shows how. Do it by
+hand the first time, as below, to know what to expect from them.
+
 ## 3. Implement it
 
 Start a new session, then:
@@ -121,5 +125,5 @@ The specification is now frozen: a later change gets a new one, or
 - [Typical workflow](workflow.md): the same path as a diagram, with every
   branch.
 - [The skills in detail](skills.md): what each one does and asks.
-- [Autonomous runs](autonomous-runs.md): let an agent do steps 3 to 5 alone,
-  once you trust your specifications.
+- [Your first autonomous run](tutorial-autonomous.md): the next tutorial, where
+  one command goes from an issue or a specification to a draft pull request.
