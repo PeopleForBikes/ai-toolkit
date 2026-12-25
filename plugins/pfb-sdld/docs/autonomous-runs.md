@@ -9,6 +9,9 @@ and call a person:
 /pfb-spec-implement --auto specs/0006-version-flag
 ```
 
+New to them? Start with the [tutorial](tutorial-autonomous.md), which follows a
+first run of `/pfb-run`.
+
 Text after the issue or the folder is your own instruction to the run: it can
 settle a gap, or name a pull request to stack on.
 
