@@ -4,7 +4,7 @@ Each test runs commands an agent writes against claude/settings/base.json and
 checks which rule decides them: the commands the pfb-sdld skills run on every
 change must not prompt, and the risky forms of the same commands must still
 ask. Loosening a rule must change this file too, so the change is reviewed as
-security-sensitive (see SECURITY.md).
+security-sensitive (see claude/settings/security.md).
 
 The matcher models Claude Code's wildcard rules, as its permissions
 documentation states them, on one simple command as the agent writes it: ``*``
@@ -218,7 +218,7 @@ UNLISTED = [
     "gh api user",
 ]
 
-# Risky forms the rules cannot catch, documented in SECURITY.md: a bundled
+# Risky forms the rules cannot catch, documented in security.md: a bundled
 # option whose risky letter is not first, a path after git commit (which commits
 # that path's unstaged changes too), an option built by a shell expansion, a
 # file read into the commit message, and a draft pull request from another
@@ -340,7 +340,7 @@ class BaseSettingsTest(unittest.TestCase):
         self.assert_decided(UNLISTED, "unlisted")
 
     def test_known_gaps(self) -> None:
-        """The gaps SECURITY.md documents still run without a prompt."""
+        """The gaps security.md documents still run without a prompt."""
         self.assert_decided(KNOWN_GAPS, "allow")
 
     def test_no_misread_colon_suffix(self) -> None:

@@ -6,7 +6,7 @@ updated: 2026-11-29
 category: integration-issues
 status: active
 tags: [github, fine-grained-token, approval, organization, permissions]
-modules: [nono/profiles/github-token.md, SECURITY.md]
+modules: [nono/profiles/github-token.md, nono/profiles/security.md]
 spec: specs/0001-agent-github-identity
 related:
   - specs/0001-agent-github-identity/findings.md

@@ -12,8 +12,7 @@ by mise, and a GitHub token dedicated to the agent, which nono's proxy adds to
 the agent's requests without the agent ever seeing it. It also keeps the
 developer's own GitHub tokens out of the sandbox, refuses pushes over HTTPS, and
 blocks Git hooks and VS Code's configuration. Review
-[SECURITY.md](../../SECURITY.md) for what it grants, and the gaps it leaves,
-before installing.
+[what it grants, and the gaps it leaves](security.md), before installing.
 
 The setup is only verified on macOS.
 

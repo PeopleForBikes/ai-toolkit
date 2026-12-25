@@ -247,6 +247,5 @@ results there as a comment, and posts it only once you approve the text.
 who wrote the issue or pull request before reading it, and skip text from anyone
 who is not an owner, member or collaborator of the repository unless you agree.
 `pfb-run`, and `--auto`, do not ask: they refuse an issue opened by anyone else.
-See
-[SECURITY.md](../../../SECURITY.md#issues-and-pull-requests-read-by-the-skills)
-for why and for what this does not cover.
+See [Security](security.md#issues-and-pull-requests-read-by-the-skills) for why
+and for what this does not cover.
