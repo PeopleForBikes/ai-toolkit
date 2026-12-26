@@ -5,16 +5,34 @@ claude_base_settings := "claude/settings/base.json"
 # The Prettier release that formats the Markdown, for fmt-md and lint-md.
 prettier := "prettier@3.10.3"
 
+# The CSpell release that checks the spelling of the documentation.
+cspell := "cspell@10.7.0"
+
 # Meta task running ALL the CI tasks at once.
 ci: lint validate test
 
 # Meta task running all the linters at once.
-lint: lint-md
+lint: lint-md lint-sass lint-spellcheck
 
 # Lint markdown files and check that they are formatted.
 lint-md:
-    npx --yes markdownlint-cli2 "**/*.md"
+    npx --yes markdownlint-cli2 "**/*.md" "#docs/themes/devlab-theme" "#docs/public"
     npx --yes {{ prettier }} --check --prose-wrap always "**/*.md"
+
+# Lint sass files. The site has none of its own; the shared docs workflow runs this.
+lint-sass:
+
+# Check the spelling of the documentation. Add the words it does not know to pfb-words.txt.
+lint-spellcheck:
+    npx --yes {{ cspell }} --no-progress --show-suggestions --show-context "docs/content/**/*.md"
+
+# Build the documentation site in docs/public, and check its internal links.
+build-docs:
+    cd docs && zola check --skip-external-links && zola build
+
+# Serve the documentation site locally, and rebuild it on changes.
+serve-docs:
+    cd docs && zola serve
 
 # Format markdown files.
 fmt-md:

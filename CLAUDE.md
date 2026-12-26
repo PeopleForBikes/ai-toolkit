@@ -36,13 +36,16 @@ published publicly under the MIT license.
 - `nono/profiles/pfb-claude.json`: the single, organization-wide nono sandbox
   profile. Do not split it per project; the team decided against it.
 
-The user-facing documentation sits next to what it describes:
-`plugins/pfb-sdld/README.md` and its `docs/`, `claude/settings/README.md`,
-`nono/profiles/README.md` and `github-token.md`. The root `README.md` is only an
-overview with links: keep details out of it. Each of the three also has a
-`security.md`, which says what it grants; the root `SECURITY.md` only holds the
-policy and a summary. `CONTRIBUTING.md` holds the full layout, local development
-and the release steps.
+The user-facing documentation is in `docs/content/`, one section per resource
+(`pfb-sdld/`, `claude-settings/`, `nono/`), and is published with Zola at
+<https://peopleforbikes.github.io/ai-toolkit/>. Link its pages to each other
+with `@/section/page.md`, never with a relative path. Each section has a
+`security.md`, which says what the resource grants; the root `SECURITY.md` only
+holds the policy and a summary. The root `README.md` and the one next to each
+resource are only overviews with links: keep details out of them. Do not edit
+`docs/themes/devlab-theme/`, a copy of the theme (`docs/themes/README.md`).
+`CONTRIBUTING.md` holds the full layout, local development and the release
+steps.
 
 ## Commands
 
@@ -50,6 +53,11 @@ and the release steps.
 - `just fmt-md`: format the Markdown with Prettier 3.10.3
   (`--prose-wrap always`). Run it after editing any `.md` file; `just lint-md`,
   which runs markdownlint and checks the formatting, must pass.
+- `just build-docs` / `just serve-docs`: build the documentation site and check
+  its internal links, or serve it locally (Zola 0.23.6+). `just ci` does not
+  build it; the `docs` workflow does.
+- `just lint-spellcheck`: check the spelling of `docs/content/`; add unknown
+  words to `pfb-words.txt`.
 - `just validate`: `claude plugin validate` on the marketplace and each plugin,
   `nono profile validate` on each profile.
 - `just test`: unit tests and doctests of the helper scripts (Python 3.10+,
@@ -134,8 +142,11 @@ contributors' machines. Treat these as security-sensitive:
 - permission rules in `claude/settings/base.json` (a loose wildcard can allow
   destructive commands);
 - grants in `nono/profiles/` (file, network and port access);
-- skill instructions that make an agent run commands or write files.
+- skill instructions that make an agent run commands or write files;
+- the `security.md` pages in `docs/content/`, which people read to decide what
+  to allow. `pfb_run.py` does not recognize all of them by their path, so an
+  autonomous run must check for them itself.
 
 Never widen a permission or a sandbox grant without saying so explicitly and
-explaining why; document new nono grants in `nono/profiles/security.md`. Never
-commit secrets. Do not commit or push unless asked.
+explaining why; document new nono grants in `docs/content/nono/security.md`.
+Never commit secrets. Do not commit or push unless asked.

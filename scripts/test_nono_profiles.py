@@ -2,7 +2,7 @@
 
 Each test checks one property of nono/profiles/pfb-claude.json that a review
 could miss: widening one of them must change this file too, so the change is
-reviewed as security-sensitive (see nono/profiles/security.md).
+reviewed as security-sensitive (see docs/content/nono/security.md).
 """
 
 import doctest
@@ -14,7 +14,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 PROFILE_PATH = ROOT / "nono" / "profiles" / "pfb-claude.json"
-SECURITY_PATH = ROOT / "nono" / "profiles" / "security.md"
+SECURITY_PATH = ROOT / "docs" / "content" / "nono" / "security.md"
 
 # The only credential route: its name, the keychain account it reads (service
 # nono), and where it sends the token.

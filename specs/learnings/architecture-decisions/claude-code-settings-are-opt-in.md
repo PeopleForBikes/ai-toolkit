@@ -10,7 +10,8 @@ modules:
   - scripts/sync_claude_settings.py
   - justfile
   - .gitignore
-  - claude/settings/README.md
+  - docs/content/claude-settings/install.md
+  - docs/content/claude-settings/migrate.md
 related: []
 superseded_by:
 ---
@@ -58,10 +59,10 @@ Decided in #22, implemented in #23:
 - No PeopleForBikes repository commits Claude Code settings. Each project's
   `.gitignore` lists `**/.claude/settings.json` and
   `**/.claude/settings.local.json` (`.gitignore:4`,
-  `claude/settings/README.md`). The `**/` is needed: a pattern with an inner
-  slash is anchored to the `.gitignore`'s folder, so `.claude/settings.json`
-  alone missed `member/.claude/settings.json` in a scratch repository's
-  `git check-ignore`.
+  `docs/content/claude-settings/install.md`). The `**/` is needed: a pattern
+  with an inner slash is anchored to the `.gitignore`'s folder, so
+  `.claude/settings.json` alone missed `member/.claude/settings.json` in a
+  scratch repository's `git check-ignore`.
 - A contributor who wants the shared rules runs
   `just sync-claude-settings <project>`, which merges the base into their own
   `<project>/.claude/settings.local.json` (`justfile:40`);
@@ -73,13 +74,13 @@ Decided in #22, implemented in #23:
 Consequences accepted with the decision:
 
 - The deny and ask rules no longer apply by default, including under
-  `just nono-claude-danger` (`claude/settings/security.md`).
+  `just nono-claude-danger` (`docs/content/claude-settings/security.md`).
 - A project whose CI ran `just check-claude-settings` fails until the step is
   removed: the check now reads a file a CI checkout never has.
 - Untracking a committed `.claude/settings.json` deletes it from other
   contributors' clones on their next pull (standard git behavior, raised in the
   review of #23 and not reproduced here). The migration note
-  (`claude/settings/README.md`) has them copy it to
+  (`docs/content/claude-settings/migrate.md`) has them copy it to
   `.claude/settings.local.json` first.
 
 ## Prevention
