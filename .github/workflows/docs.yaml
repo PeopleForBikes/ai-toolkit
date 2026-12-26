@@ -17,6 +17,8 @@ permissions:
 
 jobs:
   docs:
-    uses: PeopleForBikes/.github/.github/workflows/docs-zola.yml@main
+    # Pinned, since it can write to this repository: review its changes before
+    # updating the commit.
+    uses: PeopleForBikes/.github/.github/workflows/docs-zola.yml@45571edbace09cb0e5a7921d86d8b7cfbf249dc2 # main, 2026-12-26
     with:
       build-dir: docs
