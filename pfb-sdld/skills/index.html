@@ -1,0 +1,2209 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html
+  lang="en"
+  dir="ltr"
+  
+  
+  data-reader-width="default" data-reader-width-default="default"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <title>The skills in detail | PeopleForBikes AI Toolkit</title>
+  
+
+<script
+  src="https://peopleforbikes.github.io/ai-toolkit/js/theme-init.js?h=91063f43bb0b65577b0a"
+  data-default-mode="system"
+  data-restore-docs-nav
+  
+></script>
+
+
+
+<meta name="description" content="Examples, and what each skill does and asks.">
+<link rel="canonical" href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/">
+
+<meta property="og:title" content="The skills in detail">
+<meta property="og:description" content="Examples, and what each skill does and asks.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/">
+<meta property="og:site_name" content="PeopleForBikes AI Toolkit">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The skills in detail">
+<meta name="twitter:description" content="Examples, and what each skill does and asks.">
+
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+
+
+
+
+
+
+
+<link rel="icon" href="https://peopleforbikes.github.io/ai-toolkit/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://peopleforbikes.github.io/ai-toolkit/main.css?h=6d7185592daa0f15431a">
+
+<link rel="stylesheet" href="https://peopleforbikes.github.io/ai-toolkit/print.css?h=dd345e1dce3302fd5bc2" media="print">
+
+  
+  
+</head>
+
+
+
+
+<body class="has-site-search">
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  
+
+  <div class="site-shell">
+    
+    <header class="site-header site-header-has-menu">
+  <div class="site-header-inner">
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a class="site-logo" href="https://peopleforbikes.github.io/ai-toolkit">
+  
+
+  
+  <span class="site-logo-text">AI Toolkit</span>
+  
+</a>
+
+
+
+    
+    <nav class="site-nav" aria-label="Main navigation">
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link is-active"
+  href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/"
+  aria-current="location"
+>
+  Plugin
+</a>
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/"
+  
+>
+  Settings
+</a>
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/nono/"
+  
+>
+  Sandbox
+</a>
+
+      
+    </nav>
+    
+
+    
+
+
+
+
+
+<div
+  class="site-search"
+  data-search
+  data-search-state="idle"
+  data-search-index-format="elasticlunr_javascript"
+  data-search-start-label="Start typing to search."
+  data-search-no-results-label="No results found."
+  data-search-unavailable-label="Search is currently unavailable."
+  data-search-loading-label="Loading search…"
+  data-search-results-count-label="Showing {shown} of {count} results."
+>
+  <label class="site-search-label" for="site-search-input">
+    Search
+  </label>
+
+  <input
+    id="site-search-input"
+    class="site-search-input"
+    type="text"
+    inputmode="search"
+    enterkeyhint="search"
+    placeholder="Search..."
+    autocomplete="off"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls="site-search-results"
+    aria-expanded="false"
+    aria-haspopup="listbox"
+    data-search-input
+    hidden
+  >
+
+  <kbd class="site-search-shortcut" data-search-shortcut aria-hidden="true" hidden>Ctrl+K</kbd>
+  <p class="site-search-fallback" data-search-fallback>Search is currently unavailable.</p>
+
+  <div class="site-search-results" data-search-results hidden>
+    <div
+      id="site-search-results"
+      class="site-search-list"
+      role="listbox"
+      aria-label="Search results"
+      data-search-list
+    ></div>
+    <p class="site-search-empty" data-search-message hidden></p>
+    <button class="site-search-more" type="button" aria-controls="site-search-results" data-search-more hidden>Show more results</button>
+    <button class="site-search-more" type="button" aria-controls="site-search-results" data-search-retry hidden>Retry search</button>
+  </div>
+
+  <p
+    class="site-search-status"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    data-search-status
+  ></p>
+</div>
+
+
+    <div class="site-header-tools">
+  
+
+
+
+
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  data-theme-light-label="Light theme"
+  data-theme-dark-label="Dark theme"
+  data-theme-system-label="System theme"
+  aria-label="System theme"
+  title="System theme"
+  hidden
+>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg system" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10" /><path d="M7 20h10" /><path d="M9 16v4" /><path d="M15 16v4" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg moon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" /><path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /><path d="M19 11h2m-1 -1v2" /></svg>
+</button>
+
+
+  
+
+  
+  <button
+    class="site-menu-button"
+    type="button"
+    aria-label="Open menu"
+    aria-controls="site-menu"
+    popovertarget="site-menu"
+    data-site-menu-toggle
+  >
+    <span class="site-menu-button-icon" aria-hidden="true"></span>
+  </button>
+  
+</div>
+
+  </div>
+</header>
+
+    
+    <div
+  id="site-menu"
+  class="site-menu"
+  role="dialog"
+  aria-label="Mobile navigation"
+  popover="auto"
+  data-site-menu
+  data-site-menu-initial-panel="docs"
+>
+  <div class="site-menu-header">
+    <p class="site-menu-title">Menu</p>
+
+    <button
+      class="site-menu-close"
+      type="button"
+      aria-label="Close menu"
+      popovertarget="site-menu"
+      popovertargetaction="hide"
+      autofocus
+    >
+      &times;
+    </button>
+  </div>
+
+  
+
+<div id="site-menu-panel-main" class="site-menu-panel" data-site-menu-panel="main">
+  <nav class="site-menu-nav" aria-label="Main mobile navigation">
+    
+    
+    <div class="site-menu-link-row">
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link is-active"
+  href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/"
+  aria-current="location"
+>
+  <span>Plugin</span>
+</a>
+
+      <button
+        class="site-menu-link-disclosure"
+        type="button"
+        aria-label="Open documentation navigation"
+        aria-controls="site-menu-panel-docs"
+        aria-expanded="false"
+        data-site-menu-panel-target="docs"
+        hidden
+      >
+        <span class="site-menu-link-indicator" aria-hidden="true">&rsaquo;</span>
+      </button>
+    </div>
+    
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/"
+  
+>
+  Settings
+</a>
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/nono/"
+  
+>
+  Sandbox
+</a>
+
+    
+    
+  </nav>
+</div>
+
+  
+
+<div id="site-menu-panel-docs" class="site-menu-panel" data-site-menu-panel="docs">
+  
+  <button
+    class="site-menu-back"
+    type="button"
+    aria-controls="site-menu-panel-main"
+    data-site-menu-panel-target="main"
+    hidden
+  >
+    <span aria-hidden="true">&larr;</span>
+    Back to main menu
+  </button>
+  
+
+  
+
+
+  <nav class="site-menu-nav site-menu-docs-nav" aria-label="Documentation mobile navigation">
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ul class="docs-nav-list">
+  
+  
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/tutorial/"
+    
+  >
+    Tutorial: your first feature
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/tutorial-autonomous/"
+    
+  >
+    Tutorial: your first autonomous run
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/workflow/"
+    
+  >
+    Typical workflow
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link is-active"
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/"
+    aria-current="page"
+  >
+    The skills in detail
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/autonomous-runs/"
+    
+  >
+    Autonomous runs
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/agents/"
+    
+  >
+    The agents
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/acceptance-checks/"
+    
+  >
+    Acceptance checks
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/conventions/"
+    
+  >
+    Conventions the skills rely on
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/adopting/"
+    
+  >
+    Adopting the skills in a project
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/"
+    
+  >
+    What the skills do on your machine and on GitHub
+  </a>
+</li>
+
+
+
+
+
+  
+</ul>
+
+
+
+
+  </nav>
+
+  
+
+
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="site-footer site-footer-compact">
+  <div class="site-footer-inner">
+    
+
+<div class="site-footer-info">
+
+<p class="site-footer-note">Released under the MIT license.</p>
+
+
+<p class="site-footer-copyright">&copy; 2026 PeopleForBikes</p>
+</div>
+
+
+<nav class="site-footer-links" aria-label="Footer links">
+  
+
+  
+  
+  
+  
+  
+  
+  <a
+    class="site-footer-link"
+    href="https://github.com/PeopleForBikes/ai-toolkit"
+    aria-label="GitHub"
+  >
+    
+    <span class="site-footer-link-mark" aria-hidden="true">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+
+    </span>
+    
+    
+  </a>
+  
+  
+</nav>
+
+
+  </div>
+</footer>
+
+
+</div>
+
+
+</div>
+
+    
+    
+    
+      <main id="main-content" class="site-main site-main-docs" tabindex="-1">
+        
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="docs-shell">
+  
+<aside
+  id="docs-sidebar"
+  class="docs-sidebar"
+  aria-label="The pfb-sdld plugin"
+>
+  
+
+  <nav class="docs-sidebar-nav" aria-label="The pfb-sdld plugin">
+    <p class="docs-sidebar-title">The pfb-sdld plugin</p>
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ul class="docs-nav-list">
+  
+  
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/tutorial/"
+    
+  >
+    Tutorial: your first feature
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/tutorial-autonomous/"
+    
+  >
+    Tutorial: your first autonomous run
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/workflow/"
+    
+  >
+    Typical workflow
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link is-active"
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/"
+    aria-current="page"
+  >
+    The skills in detail
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/autonomous-runs/"
+    
+  >
+    Autonomous runs
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/agents/"
+    
+  >
+    The agents
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/acceptance-checks/"
+    
+  >
+    Acceptance checks
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/conventions/"
+    
+  >
+    Conventions the skills rely on
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/adopting/"
+    
+  >
+    Adopting the skills in a project
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/"
+    
+  >
+    What the skills do on your machine and on GitHub
+  </a>
+</li>
+
+
+
+
+
+  
+</ul>
+
+
+
+
+  </nav>
+
+  
+
+
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="site-footer site-footer-compact">
+  <div class="site-footer-inner">
+    
+
+<div class="site-footer-info">
+
+<p class="site-footer-note">Released under the MIT license.</p>
+
+
+<p class="site-footer-copyright">&copy; 2026 PeopleForBikes</p>
+</div>
+
+
+<nav class="site-footer-links" aria-label="Footer links">
+  
+
+  
+  
+  
+  
+  
+  
+  <a
+    class="site-footer-link"
+    href="https://github.com/PeopleForBikes/ai-toolkit"
+    aria-label="GitHub"
+  >
+    
+    <span class="site-footer-link-mark" aria-hidden="true">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+
+    </span>
+    
+    
+  </a>
+  
+  
+</nav>
+
+
+  </div>
+</footer>
+
+
+</aside>
+
+
+  <div class="docs-stage">
+    <article class="docs-content content">
+      
+      
+
+
+
+
+
+
+
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol class="breadcrumbs-list">
+    <li class="breadcrumbs-item">
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/">The pfb-sdld plugin</a>
+    </li>
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <li class="breadcrumbs-item" aria-current="page">
+      <span>The skills in detail</span>
+    </li>
+  </ol>
+</nav>
+
+
+
+
+
+      
+
+      
+<header class="page-header">
+  <div class="docs-page-heading">
+  <h1>The skills in detail</h1>
+  
+    
+    
+    
+    <div class="docs-page-heading-tools">
+      
+<div class="reader-width-toggle">
+  <button
+    class="reader-width-toggle-button"
+    type="button"
+    aria-label="Wide reading width"
+    title="Wide reading width"
+    aria-pressed="false"
+    data-reader-width-toggle
+    hidden
+  >
+    <span class="content-icon content-icon-md" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4l4 4" /><path d="M17 8l4 4l-4 4" /><path d="M3 12l18 0" /></svg>
+
+</span>
+  </button>
+</div>
+
+      
+    </div>
+    
+  </div>
+  
+
+  <p class="page-description">Examples, and what each skill does and asks.</p>
+  
+
+</header>
+
+
+      
+
+
+
+      
+      
+      
+<details class="docs-toc-inline" data-devlab-toc>
+  <summary>On this page</summary>
+  <nav aria-label="On this page">
+    
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-issue">
+        pfb-issue
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spike">
+        pfb-spike
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-new">
+        pfb-spec-new
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-update">
+        pfb-spec-update
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-implement">
+        pfb-implement
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-implement">
+        pfb-spec-implement
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-review-local-fix">
+        pfb-review-local-fix
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-review">
+        pfb-review
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-review">
+        pfb-spec-review
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-verify">
+        pfb-verify
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-run">
+        pfb-run
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-learning">
+        pfb-learning
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#how-the-skills-use-github">
+        How the skills use GitHub
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+  </nav>
+</details>
+
+
+
+      <p>One section per skill, in the order you are likely to meet them.
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/workflow/">Typical workflow</a> shows how they follow each other.</p>
+<table><thead><tr><th style="text-align: left">To…</th><th style="text-align: left">Use</th></tr></thead><tbody>
+<tr><td style="text-align: left">Decide and plan</td><td style="text-align: left"><a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-issue"><code>pfb-issue</code></a>, <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spike"><code>pfb-spike</code></a>, <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-new"><code>pfb-spec-new</code></a>, <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-update"><code>pfb-spec-update</code></a></td></tr>
+<tr><td style="text-align: left">Write the code</td><td style="text-align: left"><a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-implement"><code>pfb-implement</code></a>, <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-implement"><code>pfb-spec-implement</code></a></td></tr>
+<tr><td style="text-align: left">Check it</td><td style="text-align: left"><a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-review-local-fix"><code>pfb-review-local-fix</code></a>, <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-review"><code>pfb-review</code></a>, <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-review"><code>pfb-spec-review</code></a>, <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-verify"><code>pfb-verify</code></a></td></tr>
+<tr><td style="text-align: left">Do all of it in one go</td><td style="text-align: left"><a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-run"><code>pfb-run</code></a></td></tr>
+<tr><td style="text-align: left">Remember what you learnt</td><td style="text-align: left"><a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-learning"><code>pfb-learning</code></a></td></tr>
+</tbody></table>
+<h2 id="pfb-issue"><code>pfb-issue</code><a class="zola-anchor" href="#pfb-issue" aria-label="Anchor link for: pfb-issue">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-issue the export fails when a city name contains an apostrophe</span></span>
+<span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-issue https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346</span></span></code></pre>
+<p><code>pfb-issue</code> writes the issues <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-implement"><code>pfb-implement</code></a> works from. It
+reads the code, looks for duplicates and related specs, applies the same four
+criteria, and follows the repository's issue forms.</p>
+<ul>
+<li>A small, clear request becomes an issue with acceptance criteria, code
+pointers, settled decisions and what is out of scope.</li>
+<li>A larger or uncertain one becomes an issue that lists the open questions and
+names <code>/pfb-spike</code> or <code>/pfb-spec-new</code> as the next step.</li>
+<li>Given an existing issue, it writes a restatement to post as a comment.</li>
+</ul>
+<p>It posts only after you approve the text.</p>
+<h2 id="pfb-spike"><code>pfb-spike</code><a class="zola-anchor" href="#pfb-spike" aria-label="Anchor link for: pfb-spike">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-spike is downloading OSM data per city faster than clipping the region?</span></span></code></pre>
+<p>Researches a possible feature with real experiments, and records the evidence
+and a Go, Conditional Go or No-Go verdict in <code>spike.md</code>. It also accepts an
+issue or pull request URL.</p>
+<h2 id="pfb-spec-new"><code>pfb-spec-new</code><a class="zola-anchor" href="#pfb-spec-new" aria-label="Anchor link for: pfb-spec-new">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-spec-new add a --version flag to the CLI</span></span></code></pre>
+<p>Holds an interview-style conversation that results in <code>requirements.md</code>,
+<code>design.md</code> and <code>tasks.md</code>. It also accepts an issue or pull request URL.</p>
+<h2 id="pfb-spec-update"><code>pfb-spec-update</code><a class="zola-anchor" href="#pfb-spec-update" aria-label="Anchor link for: pfb-spec-update">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-spec-update specs/0006-version-flag</span></span>
+<span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-spec-update specs/0006-version-flag yank superseded by #1234</span></span></code></pre>
+<p>Syncs a spec while its feature is being built, or yanks a cancelled feature or a
+No-Go spike.</p>
+<h2 id="pfb-implement"><code>pfb-implement</code><a class="zola-anchor" href="#pfb-implement" aria-label="Anchor link for: pfb-implement">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-implement https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346</span></span>
+<span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-implement make the --city option case-insensitive</span></span>
+<span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-implement --auto https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346</span></span></code></pre>
+<p><code>pfb-implement</code> is for changes that do not need a specification.</p>
+<ol>
+<li>Before writing code it reads the issue or pull request with <code>gh</code>, looks for
+related specs, spikes and learnings, and rates the request on four criteria:
+a stated outcome, testable acceptance criteria, a small location in the code,
+and no open decision.</li>
+<li>It asks one round of questions about the gaps, then shows a short brief
+(goal, acceptance criteria, files, out of scope) and waits for your
+confirmation.</li>
+<li>It then works on a new branch, from the default branch unless the change
+depends on an unmerged pull request, and commits the change there, never on
+the default branch.</li>
+</ol>
+<p>It stops and hands you a ready-to-run command instead when the work needs an
+experiment (<code>/pfb-spike</code>), is larger than a small change or still has gaps
+(<code>/pfb-spec-new</code>), or is already specified (<code>/pfb-spec-implement</code>).</p>
+<p>With <code>--auto</code>, it works alone: see
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/autonomous-runs/">Autonomous runs</a>.</p>
+<h2 id="pfb-spec-implement"><code>pfb-spec-implement</code><a class="zola-anchor" href="#pfb-spec-implement" aria-label="Anchor link for: pfb-spec-implement">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-spec-implement specs/0006-version-flag</span></span></code></pre>
+<p><code>pfb-spec-implement</code> executes <code>tasks.md</code> in order: it creates the feature's
+branch, commits each task there as it ticks it off, records <code>findings.md</code>, and
+pushes only when you ask. At the end it checks that the branch holds the work
+and hands you <code>/code-review high &lt;base&gt;...&lt;branch&gt;</code> to run in a new session,
+then <code>/pfb-review</code> once the pull request exists.</p>
+<p>With <code>--auto</code>, it works alone: see
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/autonomous-runs/">Autonomous runs</a>.</p>
+<h2 id="pfb-review-local-fix"><code>pfb-review-local-fix</code><a class="zola-anchor" href="#pfb-review-local-fix" aria-label="Anchor link for: pfb-review-local-fix">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p><code>/pfb-review-local-fix</code> takes a branch that is written and committed, but not
+pushed yet, and works alone until a review finds nothing left to fix:</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-review-local-fix</span></span>
+<span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-review-local-fix --limit 5 issues/1346/city-case the search must ignore case</span></span></code></pre><table><thead><tr><th style="text-align: left"></th><th style="text-align: left"><code>/pfb-review</code></th><th style="text-align: left"><code>/pfb-review-local-fix</code></th></tr></thead><tbody>
+<tr><td style="text-align: left">Works on</td><td style="text-align: left">a pull request</td><td style="text-align: left">a branch of your checkout</td></tr>
+<tr><td style="text-align: left">Findings</td><td style="text-align: left">go back to the author, or become issues</td><td style="text-align: left">are fixed and committed on the branch</td></tr>
+<tr><td style="text-align: left">Asks you</td><td style="text-align: left">about each ambiguous finding</td><td style="text-align: left">nothing; it lists what you must decide</td></tr>
+<tr><td style="text-align: left">Writes</td><td style="text-align: left">issues and a comment, once you approve</td><td style="text-align: left">commits on the branch, nothing on GitHub</td></tr>
+</tbody></table>
+<p>Each round runs <code>/code-review high</code> on what the branch adds to its base. An
+agent that did not write the change then checks each finding against the code
+and classifies it, with the rules of <code>/pfb-review</code>, and another agent fixes
+those that belong to the branch, runs the quality command and commits. A run
+makes at most three reviews, and stops above a cost limit as other
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/autonomous-runs/">autonomous runs</a> do.</p>
+<p>At the end, it reports what it fixed and what it leaves to you: findings the
+agent that fixes disagreed with, those nobody could classify, problems in a
+dependency, and older problems, which you can record with <code>/pfb-issue</code>. It stops
+early when a fix needs a decision only a person can make, or a
+security-sensitive file.</p>
+<p>It runs the branch's code and commits with nobody watching, so it refuses a
+branch that comes from outside the team. Commit your changes before you start
+it, look at its commits before you push, and still run <code>/pfb-review</code> on the pull
+request.</p>
+<h2 id="pfb-review"><code>pfb-review</code><a class="zola-anchor" href="#pfb-review" aria-label="Anchor link for: pfb-review">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-review https://github.com/PeopleForBikes/brokenspoke-analyzer/pull/1359</span></span></code></pre>
+<p><code>pfb-review</code> is how we review a pull request with an agent. It runs
+<code>/code-review high</code> on the pull request, checks each finding against the code,
+and asks you whenever a finding or the intended behavior is ambiguous. It fixes
+nothing:</p>
+<ul>
+<li>Problems that belong to the branch go back to its author in the review
+summary, which it can post as one comment on the pull request once you approve
+it.</li>
+<li>Problems only loosely connected to the branch become issues through
+<code>/pfb-issue</code>, with the pull request, permalinks and failure scenario as
+context.</li>
+<li>For a problem in an open-source dependency, you choose whether to submit an
+issue, an issue and a pull request, or nothing upstream.</li>
+</ul>
+<p>It never approves the pull request or requests changes; the verdict stays with
+you.</p>
+<p>Run <code>/pfb-review</code> in a session that did not write the change: start a new one,
+or <code>/clear</code>, and the skill stops and asks you to if the conversation produced
+the change. It stays in the main session, unlike <code>pfb-spec-review</code>, because it
+needs your answers at every step (ambiguous findings, which ones to record, what
+to submit upstream). The findings themselves come from <code>/code-review</code>, which
+already runs in a fresh context of its own.</p>
+<h2 id="pfb-spec-review"><code>pfb-spec-review</code><a class="zola-anchor" href="#pfb-spec-review" aria-label="Anchor link for: pfb-spec-review">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-spec-review specs/0006-version-flag</span></span></code></pre>
+<p>Reviews an implementation strictly against its spec, and only reports.</p>
+<p><code>pfb-spec-review</code> always runs in a fresh context (<code>context: fork</code> with
+<code>agent: general-purpose</code> in its frontmatter): Claude Code starts a separate
+subagent that sees none of the current conversation, only the repository, the
+spec and the arguments. This keeps the reviewer from inheriting the reasoning of
+the session that wrote the code.</p>
+<p>Because the subagent cannot ask questions mid-review, pass the spec folder
+explicitly (<code>/pfb-spec-review specs/NNNN-feature-name</code>); if it is missing and
+cannot be inferred from the branch, the review stops and lists the candidates.
+The report comes back to the main session when the subagent finishes.</p>
+<p>Other agents, such as Copilot, may ignore these frontmatter fields and run the
+review inline; start a new session before reviewing there.</p>
+<h2 id="pfb-verify"><code>pfb-verify</code><a class="zola-anchor" href="#pfb-verify" aria-label="Anchor link for: pfb-verify">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-verify issues/1346/city-case</span></span>
+<span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-verify https://github.com/PeopleForBikes/brokenspoke-analyzer/pull/1359</span></span></code></pre>
+<p>Checks a change's acceptance criteria by running the software; reports the
+evidence, fixes nothing. It works on any repository.</p>
+<p>A repository can also declare checks of its own, which is optional. For example,
+<code>brokenspoke-analyzer</code> declares <code>bna-bench</code>, which compares its results with
+those of the base branch. See
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/acceptance-checks/">Acceptance checks</a>.</p>
+<h2 id="pfb-run"><code>pfb-run</code><a class="zola-anchor" href="#pfb-run" aria-label="Anchor link for: pfb-run">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-run https://github.com/PeopleForBikes/brokenspoke-analyzer/issues/1346</span></span></code></pre>
+<p>From an issue or a merged spec to a draft pull request, alone: implements,
+reviews, fixes and checks. See
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/autonomous-runs/#from-one-command-to-a-checked-pull-request">From one command to a checked pull request</a>.</p>
+<h2 id="pfb-learning"><code>pfb-learning</code><a class="zola-anchor" href="#pfb-learning" aria-label="Anchor link for: pfb-learning">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-learning specs/0006-version-flag</span></span>
+<span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">/pfb-learning the SRID mismatch we just fixed in the stress SQL</span></span></code></pre>
+<p>Captures a lesson in <code>specs/learnings/</code>, or reviews an approved feature's
+<code>findings.md</code> before merging. See
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/workflow/#before-merging">the last step before merging</a>.</p>
+<h2 id="how-the-skills-use-github">How the skills use GitHub<a class="zola-anchor" href="#how-the-skills-use-github" aria-label="Anchor link for: how-the-skills-use-github">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p><strong>Publishing.</strong> <code>pfb-implement</code>, <code>pfb-spec-implement</code>, <code>pfb-issue</code>, <code>pfb-review</code>
+and <code>pfb-run</code> publish to GitHub the same way, following the organization's rules
+in <code>references/github-output.md</code>:</p>
+<ul>
+<li>try the command, and hand you the exact commands when the sandbox or GitHub
+blocks it;</li>
+<li>one branch per pull request from the default branch, or stacked;</li>
+<li>draft pull requests whose body, read from a Markdown file, opens with a short
+paragraph stating the intent and that close the issues they resolve with a
+closing keyword (<code>Closes #N</code>), followed by <code>/pfb-review &lt;number&gt;</code>, which they
+hand you to run in a new session;</li>
+<li>a milestone on each issue when one fits;</li>
+<li>prose in each body wrapped at 80 columns;</li>
+<li>the <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/conventions/#labels">labels</a> that say how an agent took
+part.</li>
+</ul>
+<p><code>pfb-run</code> works alone: it pushes, opens the draft pull request and files issues
+without asking you first. See <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/autonomous-runs/">Autonomous runs</a>.</p>
+<p><code>pfb-verify</code> opens no pull request: when it checks one, it offers to post the
+results there as a comment, and posts it only once you approve the text.</p>
+<p><strong>Reading.</strong> <code>pfb-implement</code>, <code>pfb-issue</code>, <code>pfb-review</code>, <code>pfb-spike</code> and
+<code>pfb-spec-new</code> accept an issue or pull request URL, <code>pfb-run</code> an issue, and
+<code>pfb-verify</code> a pull request. All of them read GitHub the same way: they check
+who wrote the issue or pull request before reading it, and skip text from anyone
+who is not an owner, member or collaborator of the repository unless you agree.
+<code>pfb-run</code>, and <code>--auto</code>, do not ask: they refuse an issue opened by anyone else.
+See
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#issues-and-pull-requests-read-by-the-skills">Security</a>
+for why and for what this does not cover.</p>
+
+
+      
+
+
+<footer class="docs-page-actions" aria-label="Page actions">
+  
+  <div class="docs-page-edit-links">
+    <a class="docs-page-edit-inline" href="https://github.com/PeopleForBikes/ai-toolkit/edit/main/docs/content/pfb-sdld/skills.md">Edit this page</a>
+    
+  </div>
+  
+  
+
+  
+</footer>
+
+
+
+
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<nav
+  class="docs-prev-next docs-prev-next-rail"
+  aria-label="Documentation pagination"
+>
+  
+  
+  <a
+    class="docs-prev-next-link docs-prev-next-link-previous"
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/workflow/"
+    rel="prev"
+    aria-label="Previous: Typical workflow"
+    title="Previous: Typical workflow"
+  >
+    <span class="content-icon content-icon-md docs-prev-next-chevron" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6" /></svg>
+
+</span>
+  </a>
+  
+
+  
+  
+  <a
+    class="docs-prev-next-link docs-prev-next-link-next"
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/autonomous-runs/"
+    rel="next"
+    aria-label="Next: Autonomous runs"
+    title="Next: Autonomous runs"
+  >
+    <span class="content-icon content-icon-md docs-prev-next-chevron" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6" /></svg>
+</span>
+  </a>
+  
+</nav>
+
+
+
+
+
+      
+    </article>
+  </div>
+
+  
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+<aside class="docs-toc" data-devlab-toc aria-labelledby="docs-toc-title">
+  
+  <p class="docs-toc-title" id="docs-toc-title">On this page</p>
+
+  <nav class="docs-toc-nav" aria-label="On this page">
+    
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-issue">
+        pfb-issue
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spike">
+        pfb-spike
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-new">
+        pfb-spec-new
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-update">
+        pfb-spec-update
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-implement">
+        pfb-implement
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-implement">
+        pfb-spec-implement
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-review-local-fix">
+        pfb-review-local-fix
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-review">
+        pfb-review
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-spec-review">
+        pfb-spec-review
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-verify">
+        pfb-verify
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-run">
+        pfb-run
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#pfb-learning">
+        pfb-learning
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/#how-the-skills-use-github">
+        How the skills use GitHub
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+  </nav>
+  
+
+  
+  <div class="docs-toc-actions">
+    <a class="docs-toc-edit" href="https://github.com/PeopleForBikes/ai-toolkit/edit/main/docs/content/pfb-sdld/skills.md">
+      <span>Edit this page</span>
+      <span class="content-icon content-icon-sm" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></svg>
+</span>
+    </a>
+  </div>
+  
+</aside>
+
+
+</div>
+
+        
+      </main>
+    
+
+    
+      
+    
+  </div>
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script
+  defer
+  src="https://peopleforbikes.github.io/ai-toolkit/js/search-init.js?h=e6a1709baa72e699e7c1"
+  data-search-sources="[&quot;https://peopleforbikes.github.io/ai-toolkit/elasticlunr.min.js?h=4f648b9e42abdef9c436&quot;,&quot;https://peopleforbikes.github.io/ai-toolkit/search_index.en.js&quot;,&quot;https://peopleforbikes.github.io/ai-toolkit/js/search.js?h=9e006883d11bd767dcf0&quot;]"
+></script>
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/theme.js?h=e226c663faee344933f4"></script>
+
+
+
+
+
+
+
+
+<script
+  defer
+  src="https://peopleforbikes.github.io/ai-toolkit/js/copy-button.js?h=0920d42e623eb6cd9d50"
+  data-copy-label="Copy"
+  data-copied-label="Copied"
+  data-copy-failed-label="Failed"
+  data-copy-success-message="Code copied to clipboard."
+  data-copy-error-message="Unable to copy code."
+></script>
+
+
+
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/content-overflow.js?h=edd4b9d331575b7c4173"></script>
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/docs-nav.js?h=ae3e7691116bb530aacf"></script>
+
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/toc.js?h=173137d04a1550cee310"></script>
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/reader-width.js?h=969edbac7f430a901dc8"></script>
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/site-menu.js?h=1af316591d70484e717a"></script>
+
+
+
+  
+  
+  
+</body>
+</html>

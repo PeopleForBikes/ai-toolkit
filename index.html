@@ -1,0 +1,928 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html
+  lang="en"
+  dir="ltr"
+  
+  
+  
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+  
+  
+  
+  
+  <title>PeopleForBikes AI Toolkit</title>
+  
+
+<script
+  src="https://peopleforbikes.github.io/ai-toolkit/js/theme-init.js?h=91063f43bb0b65577b0a"
+  data-default-mode="system"
+  
+  
+></script>
+
+
+
+<meta name="description" content="The AI resources PeopleForBikes uses across its projects, open to anyone who finds them useful. They suit our needs first, and each one can be used on its own.">
+<link rel="canonical" href="https://peopleforbikes.github.io/ai-toolkit/">
+
+<meta property="og:title" content="PeopleForBikes AI Toolkit">
+<meta property="og:description" content="The AI resources PeopleForBikes uses across its projects, open to anyone who finds them useful. They suit our needs first, and each one can be used on its own.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://peopleforbikes.github.io/ai-toolkit/">
+<meta property="og:site_name" content="PeopleForBikes AI Toolkit">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="PeopleForBikes AI Toolkit">
+<meta name="twitter:description" content="The AI resources PeopleForBikes uses across its projects, open to anyone who finds them useful. They suit our needs first, and each one can be used on its own.">
+
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+
+
+
+
+
+
+
+<link rel="icon" href="https://peopleforbikes.github.io/ai-toolkit/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://peopleforbikes.github.io/ai-toolkit/main.css?h=6d7185592daa0f15431a">
+
+<link rel="stylesheet" href="https://peopleforbikes.github.io/ai-toolkit/print.css?h=dd345e1dce3302fd5bc2" media="print">
+
+  
+  
+</head>
+
+
+
+
+<body class="has-site-search">
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  
+
+  <div class="site-shell">
+    
+    <header class="site-header site-header-has-menu" data-scroll-header>
+  <div class="site-header-inner">
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a class="site-logo" href="https://peopleforbikes.github.io/ai-toolkit">
+  
+
+  
+  <span class="site-logo-text">AI Toolkit</span>
+  
+</a>
+
+
+
+    
+    <nav class="site-nav" aria-label="Main navigation">
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/"
+  
+>
+  Plugin
+</a>
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/"
+  
+>
+  Settings
+</a>
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/nono/"
+  
+>
+  Sandbox
+</a>
+
+      
+    </nav>
+    
+
+    
+
+
+
+
+
+<div
+  class="site-search"
+  data-search
+  data-search-state="idle"
+  data-search-index-format="elasticlunr_javascript"
+  data-search-start-label="Start typing to search."
+  data-search-no-results-label="No results found."
+  data-search-unavailable-label="Search is currently unavailable."
+  data-search-loading-label="Loading search…"
+  data-search-results-count-label="Showing {shown} of {count} results."
+>
+  <label class="site-search-label" for="site-search-input">
+    Search
+  </label>
+
+  <input
+    id="site-search-input"
+    class="site-search-input"
+    type="text"
+    inputmode="search"
+    enterkeyhint="search"
+    placeholder="Search..."
+    autocomplete="off"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls="site-search-results"
+    aria-expanded="false"
+    aria-haspopup="listbox"
+    data-search-input
+    hidden
+  >
+
+  <kbd class="site-search-shortcut" data-search-shortcut aria-hidden="true" hidden>Ctrl+K</kbd>
+  <p class="site-search-fallback" data-search-fallback>Search is currently unavailable.</p>
+
+  <div class="site-search-results" data-search-results hidden>
+    <div
+      id="site-search-results"
+      class="site-search-list"
+      role="listbox"
+      aria-label="Search results"
+      data-search-list
+    ></div>
+    <p class="site-search-empty" data-search-message hidden></p>
+    <button class="site-search-more" type="button" aria-controls="site-search-results" data-search-more hidden>Show more results</button>
+    <button class="site-search-more" type="button" aria-controls="site-search-results" data-search-retry hidden>Retry search</button>
+  </div>
+
+  <p
+    class="site-search-status"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    data-search-status
+  ></p>
+</div>
+
+
+    <div class="site-header-tools">
+  
+
+
+
+
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  data-theme-light-label="Light theme"
+  data-theme-dark-label="Dark theme"
+  data-theme-system-label="System theme"
+  aria-label="System theme"
+  title="System theme"
+  hidden
+>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg system" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10" /><path d="M7 20h10" /><path d="M9 16v4" /><path d="M15 16v4" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg moon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" /><path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /><path d="M19 11h2m-1 -1v2" /></svg>
+</button>
+
+
+  
+
+  
+  <button
+    class="site-menu-button"
+    type="button"
+    aria-label="Open menu"
+    aria-controls="site-menu"
+    popovertarget="site-menu"
+    data-site-menu-toggle
+  >
+    <span class="site-menu-button-icon" aria-hidden="true"></span>
+  </button>
+  
+</div>
+
+  </div>
+</header>
+
+    
+    <div
+  id="site-menu"
+  class="site-menu"
+  role="dialog"
+  aria-label="Mobile navigation"
+  popover="auto"
+  data-site-menu
+  data-site-menu-initial-panel="main"
+>
+  <div class="site-menu-header">
+    <p class="site-menu-title">Menu</p>
+
+    <button
+      class="site-menu-close"
+      type="button"
+      aria-label="Close menu"
+      popovertarget="site-menu"
+      popovertargetaction="hide"
+      autofocus
+    >
+      &times;
+    </button>
+  </div>
+
+  
+
+<div id="site-menu-panel-main" class="site-menu-panel" data-site-menu-panel="main">
+  <nav class="site-menu-nav" aria-label="Main mobile navigation">
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/"
+  
+>
+  Plugin
+</a>
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/"
+  
+>
+  Settings
+</a>
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/nono/"
+  
+>
+  Sandbox
+</a>
+
+    
+    
+  </nav>
+</div>
+
+  
+
+
+</div>
+
+    
+    
+    
+      <main id="main-content" class="site-main site-main-home-wide" tabindex="-1">
+        
+        
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="home-page home-page-wide landing-page">
+
+
+
+
+
+
+
+
+
+
+<section id="landing-block-1" class="hero hero-wide">
+  <div class="hero-copy">
+    
+    <h1 class="hero-title">PeopleForBikes AI Toolkit</h1>
+    
+    <p class="hero-description">The AI resources PeopleForBikes uses across its projects, open to anyone who finds them useful. They suit our needs first, and each one can be used on its own.</p>
+    
+    <div class="hero-actions">
+
+
+<a class="button button-primary" href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/tutorial/">Your first feature</a>
+
+
+<a class="button button-secondary" href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/">Install the skills</a>
+
+</div>
+
+  </div>
+  
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<section id="landing-block-2" class="landing-content landing-block landing-block-features landing-block-with-items">
+  
+    
+
+    <div class="feature-grid">
+      <article class="feature-card feature-card--link">
+  
+  
+  <h2 class="feature-card-title">
+    <a class="feature-card-link" href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/">Plugin</a>
+  </h2>
+  <p class="feature-card-description">pfb-sdld, a Claude Code plugin for a specification-driven workflow.</p>
+</article>
+<article class="feature-card feature-card--link">
+  
+  
+  <h2 class="feature-card-title">
+    <a class="feature-card-link" href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/">Claude Code settings</a>
+  </h2>
+  <p class="feature-card-description">Opt-in permission rules, merged into a contributor&#39;s own settings.</p>
+</article>
+<article class="feature-card feature-card--link">
+  
+  
+  <h2 class="feature-card-title">
+    <a class="feature-card-link" href="https://peopleforbikes.github.io/ai-toolkit/nono/">nono profiles</a>
+  </h2>
+  <p class="feature-card-description">The sandbox profile used to run AI agents across our projects.</p>
+</article>
+
+    </div>
+  
+  
+
+</section>
+
+
+
+
+</div>
+
+
+        
+      </main>
+    
+
+    
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    
+
+<div class="site-footer-info">
+
+<p class="site-footer-note">Released under the MIT license.</p>
+
+
+<p class="site-footer-copyright">&copy; 2026 PeopleForBikes</p>
+</div>
+
+
+<nav class="site-footer-links" aria-label="Footer links">
+  
+
+  
+  
+  
+  
+  
+  
+  <a
+    class="site-footer-link"
+    href="https://github.com/PeopleForBikes/ai-toolkit"
+    aria-label="GitHub"
+  >
+    
+    <span class="site-footer-link-mark" aria-hidden="true">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+
+    </span>
+    
+    
+  </a>
+  
+  
+</nav>
+
+
+  </div>
+</footer>
+
+
+      
+    
+  </div>
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script
+  defer
+  src="https://peopleforbikes.github.io/ai-toolkit/js/search-init.js?h=e6a1709baa72e699e7c1"
+  data-search-sources="[&quot;https://peopleforbikes.github.io/ai-toolkit/elasticlunr.min.js?h=4f648b9e42abdef9c436&quot;,&quot;https://peopleforbikes.github.io/ai-toolkit/search_index.en.js&quot;,&quot;https://peopleforbikes.github.io/ai-toolkit/js/search.js?h=9e006883d11bd767dcf0&quot;]"
+></script>
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/theme.js?h=e226c663faee344933f4"></script>
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/header-divider.js?h=27f3f326de43d2a97c23"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/site-menu.js?h=1af316591d70484e717a"></script>
+
+
+
+  
+  
+  
+</body>
+</html>

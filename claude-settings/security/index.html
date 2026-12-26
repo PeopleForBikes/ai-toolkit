@@ -1,0 +1,2164 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html
+  lang="en"
+  dir="ltr"
+  
+  
+  data-reader-width="default" data-reader-width-default="default"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <title>What the shared settings grant | PeopleForBikes AI Toolkit</title>
+  
+
+<script
+  src="https://peopleforbikes.github.io/ai-toolkit/js/theme-init.js?h=91063f43bb0b65577b0a"
+  data-default-mode="system"
+  data-restore-docs-nav
+  
+></script>
+
+
+
+<meta name="description" content="What the rules allow, ask and deny, and the gaps they leave.">
+<link rel="canonical" href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/">
+
+<meta property="og:title" content="What the shared settings grant">
+<meta property="og:description" content="What the rules allow, ask and deny, and the gaps they leave.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/">
+<meta property="og:site_name" content="PeopleForBikes AI Toolkit">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="What the shared settings grant">
+<meta name="twitter:description" content="What the rules allow, ask and deny, and the gaps they leave.">
+
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+
+
+
+
+
+
+
+<link rel="icon" href="https://peopleforbikes.github.io/ai-toolkit/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://peopleforbikes.github.io/ai-toolkit/main.css?h=6d7185592daa0f15431a">
+
+<link rel="stylesheet" href="https://peopleforbikes.github.io/ai-toolkit/print.css?h=dd345e1dce3302fd5bc2" media="print">
+
+  
+  
+</head>
+
+
+
+
+<body class="has-site-search">
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  
+
+  <div class="site-shell">
+    
+    <header class="site-header site-header-has-menu">
+  <div class="site-header-inner">
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a class="site-logo" href="https://peopleforbikes.github.io/ai-toolkit">
+  
+
+  
+  <span class="site-logo-text">AI Toolkit</span>
+  
+</a>
+
+
+
+    
+    <nav class="site-nav" aria-label="Main navigation">
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/"
+  
+>
+  Plugin
+</a>
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link is-active"
+  href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/"
+  aria-current="location"
+>
+  Settings
+</a>
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/nono/"
+  
+>
+  Sandbox
+</a>
+
+      
+    </nav>
+    
+
+    
+
+
+
+
+
+<div
+  class="site-search"
+  data-search
+  data-search-state="idle"
+  data-search-index-format="elasticlunr_javascript"
+  data-search-start-label="Start typing to search."
+  data-search-no-results-label="No results found."
+  data-search-unavailable-label="Search is currently unavailable."
+  data-search-loading-label="Loading search…"
+  data-search-results-count-label="Showing {shown} of {count} results."
+>
+  <label class="site-search-label" for="site-search-input">
+    Search
+  </label>
+
+  <input
+    id="site-search-input"
+    class="site-search-input"
+    type="text"
+    inputmode="search"
+    enterkeyhint="search"
+    placeholder="Search..."
+    autocomplete="off"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls="site-search-results"
+    aria-expanded="false"
+    aria-haspopup="listbox"
+    data-search-input
+    hidden
+  >
+
+  <kbd class="site-search-shortcut" data-search-shortcut aria-hidden="true" hidden>Ctrl+K</kbd>
+  <p class="site-search-fallback" data-search-fallback>Search is currently unavailable.</p>
+
+  <div class="site-search-results" data-search-results hidden>
+    <div
+      id="site-search-results"
+      class="site-search-list"
+      role="listbox"
+      aria-label="Search results"
+      data-search-list
+    ></div>
+    <p class="site-search-empty" data-search-message hidden></p>
+    <button class="site-search-more" type="button" aria-controls="site-search-results" data-search-more hidden>Show more results</button>
+    <button class="site-search-more" type="button" aria-controls="site-search-results" data-search-retry hidden>Retry search</button>
+  </div>
+
+  <p
+    class="site-search-status"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    data-search-status
+  ></p>
+</div>
+
+
+    <div class="site-header-tools">
+  
+
+
+
+
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  data-theme-light-label="Light theme"
+  data-theme-dark-label="Dark theme"
+  data-theme-system-label="System theme"
+  aria-label="System theme"
+  title="System theme"
+  hidden
+>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg system" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10" /><path d="M7 20h10" /><path d="M9 16v4" /><path d="M15 16v4" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg moon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" /><path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /><path d="M19 11h2m-1 -1v2" /></svg>
+</button>
+
+
+  
+
+  
+  <button
+    class="site-menu-button"
+    type="button"
+    aria-label="Open menu"
+    aria-controls="site-menu"
+    popovertarget="site-menu"
+    data-site-menu-toggle
+  >
+    <span class="site-menu-button-icon" aria-hidden="true"></span>
+  </button>
+  
+</div>
+
+  </div>
+</header>
+
+    
+    <div
+  id="site-menu"
+  class="site-menu"
+  role="dialog"
+  aria-label="Mobile navigation"
+  popover="auto"
+  data-site-menu
+  data-site-menu-initial-panel="docs"
+>
+  <div class="site-menu-header">
+    <p class="site-menu-title">Menu</p>
+
+    <button
+      class="site-menu-close"
+      type="button"
+      aria-label="Close menu"
+      popovertarget="site-menu"
+      popovertargetaction="hide"
+      autofocus
+    >
+      &times;
+    </button>
+  </div>
+
+  
+
+<div id="site-menu-panel-main" class="site-menu-panel" data-site-menu-panel="main">
+  <nav class="site-menu-nav" aria-label="Main mobile navigation">
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/"
+  
+>
+  Plugin
+</a>
+
+    
+    
+    
+    <div class="site-menu-link-row">
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link is-active"
+  href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/"
+  aria-current="location"
+>
+  <span>Settings</span>
+</a>
+
+      <button
+        class="site-menu-link-disclosure"
+        type="button"
+        aria-label="Open documentation navigation"
+        aria-controls="site-menu-panel-docs"
+        aria-expanded="false"
+        data-site-menu-panel-target="docs"
+        hidden
+      >
+        <span class="site-menu-link-indicator" aria-hidden="true">&rsaquo;</span>
+      </button>
+    </div>
+    
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/nono/"
+  
+>
+  Sandbox
+</a>
+
+    
+    
+  </nav>
+</div>
+
+  
+
+<div id="site-menu-panel-docs" class="site-menu-panel" data-site-menu-panel="docs">
+  
+  <button
+    class="site-menu-back"
+    type="button"
+    aria-controls="site-menu-panel-main"
+    data-site-menu-panel-target="main"
+    hidden
+  >
+    <span aria-hidden="true">&larr;</span>
+    Back to main menu
+  </button>
+  
+
+  
+
+
+  <nav class="site-menu-nav site-menu-docs-nav" aria-label="Documentation mobile navigation">
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ul class="docs-nav-list">
+  
+  
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/install/"
+    
+  >
+    Install the settings
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/update/"
+    
+  >
+    Update the settings
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link is-active"
+    href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/"
+    aria-current="page"
+  >
+    What the shared settings grant
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/migrate/"
+    
+  >
+    Stop committing a project&#39;s settings
+  </a>
+</li>
+
+
+
+
+
+  
+</ul>
+
+
+
+
+  </nav>
+
+  
+
+
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="site-footer site-footer-compact">
+  <div class="site-footer-inner">
+    
+
+<div class="site-footer-info">
+
+<p class="site-footer-note">Released under the MIT license.</p>
+
+
+<p class="site-footer-copyright">&copy; 2026 PeopleForBikes</p>
+</div>
+
+
+<nav class="site-footer-links" aria-label="Footer links">
+  
+
+  
+  
+  
+  
+  
+  
+  <a
+    class="site-footer-link"
+    href="https://github.com/PeopleForBikes/ai-toolkit"
+    aria-label="GitHub"
+  >
+    
+    <span class="site-footer-link-mark" aria-hidden="true">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+
+    </span>
+    
+    
+  </a>
+  
+  
+</nav>
+
+
+  </div>
+</footer>
+
+
+</div>
+
+
+</div>
+
+    
+    
+    
+      <main id="main-content" class="site-main site-main-docs" tabindex="-1">
+        
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="docs-shell">
+  
+<aside
+  id="docs-sidebar"
+  class="docs-sidebar"
+  aria-label="Claude Code settings"
+>
+  
+
+  <nav class="docs-sidebar-nav" aria-label="Claude Code settings">
+    <p class="docs-sidebar-title">Claude Code settings</p>
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ul class="docs-nav-list">
+  
+  
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/install/"
+    
+  >
+    Install the settings
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/update/"
+    
+  >
+    Update the settings
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link is-active"
+    href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/"
+    aria-current="page"
+  >
+    What the shared settings grant
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/migrate/"
+    
+  >
+    Stop committing a project&#39;s settings
+  </a>
+</li>
+
+
+
+
+
+  
+</ul>
+
+
+
+
+  </nav>
+
+  
+
+
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="site-footer site-footer-compact">
+  <div class="site-footer-inner">
+    
+
+<div class="site-footer-info">
+
+<p class="site-footer-note">Released under the MIT license.</p>
+
+
+<p class="site-footer-copyright">&copy; 2026 PeopleForBikes</p>
+</div>
+
+
+<nav class="site-footer-links" aria-label="Footer links">
+  
+
+  
+  
+  
+  
+  
+  
+  <a
+    class="site-footer-link"
+    href="https://github.com/PeopleForBikes/ai-toolkit"
+    aria-label="GitHub"
+  >
+    
+    <span class="site-footer-link-mark" aria-hidden="true">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+
+    </span>
+    
+    
+  </a>
+  
+  
+</nav>
+
+
+  </div>
+</footer>
+
+
+</aside>
+
+
+  <div class="docs-stage">
+    <article class="docs-content content">
+      
+      
+
+
+
+
+
+
+
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol class="breadcrumbs-list">
+    <li class="breadcrumbs-item">
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/">Claude Code settings</a>
+    </li>
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <li class="breadcrumbs-item" aria-current="page">
+      <span>What the shared settings grant</span>
+    </li>
+  </ol>
+</nav>
+
+
+
+
+
+      
+
+      
+<header class="page-header">
+  <div class="docs-page-heading">
+  <h1>What the shared settings grant</h1>
+  
+    
+    
+    
+    <div class="docs-page-heading-tools">
+      
+<div class="reader-width-toggle">
+  <button
+    class="reader-width-toggle-button"
+    type="button"
+    aria-label="Wide reading width"
+    title="Wide reading width"
+    aria-pressed="false"
+    data-reader-width-toggle
+    hidden
+  >
+    <span class="content-icon content-icon-md" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4l4 4" /><path d="M17 8l4 4l-4 4" /><path d="M3 12l18 0" /></svg>
+
+</span>
+  </button>
+</div>
+
+      
+    </div>
+    
+  </div>
+  
+
+  <p class="page-description">What the rules allow, ask and deny, and the gaps they leave.</p>
+  
+
+</header>
+
+
+      
+
+
+
+      
+      
+      
+<details class="docs-toc-inline" data-devlab-toc>
+  <summary>On this page</summary>
+  <nav aria-label="On this page">
+    
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <details class="docs-toc-group" data-docs-toc-group>
+        <summary class="docs-toc-group-toggle">
+          <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#reading">
+            Reading
+          </a>
+          <span class="docs-toc-group-indicator" aria-hidden="true">&rsaquo;</span>
+        </summary>
+
+        
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#paths-given-to-git-diff">
+        Paths given to git diff
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#gh-api">
+        gh api
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+      </details>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#local-git-steps">
+        Local Git steps
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <details class="docs-toc-group" data-docs-toc-group>
+        <summary class="docs-toc-group-toggle">
+          <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#writing-to-github">
+            Writing to GitHub
+          </a>
+          <span class="docs-toc-group-indicator" aria-hidden="true">&rsaquo;</span>
+        </summary>
+
+        
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#why-gh-issue-comment-is-allowed">
+        Why gh issue comment is allowed
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+      </details>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#commands-that-always-ask">
+        Commands that always ask
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#what-is-denied">
+        What is denied
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#without-permission-prompts">
+        Without permission prompts
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#settings-synced-before">
+        Settings synced before
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <details class="docs-toc-group" data-docs-toc-group>
+        <summary class="docs-toc-group-toggle">
+          <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#known-gaps">
+            Known gaps
+          </a>
+          <span class="docs-toc-group-indicator" aria-hidden="true">&rsaquo;</span>
+        </summary>
+
+        
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#another-way-to-run-or-read-the-same-thing">
+        Another way to run or read the same thing
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#risky-forms-that-run-without-a-prompt">
+        Risky forms that run without a prompt
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#git-hooks">
+        Git hooks
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#forms-that-match-no-rule">
+        Forms that match no rule
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+      </details>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#see-also">
+        See also
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+  </nav>
+</details>
+
+
+
+      <p><code>claude/settings/base.json</code> applies only to contributors who merge it into their
+own, gitignored <code>.claude/settings.local.json</code> (<code>just sync-claude-settings</code>). It
+pre-approves the steps the skills run on every change, so that a run does not
+stop for a prompt once the user has confirmed its brief, or started it with
+<code>--auto</code> (spike <code>specs/0003-software-factory</code>).</p>
+<div class="callout callout--warning">
+  <p class="callout-title">Not a security boundary</p>
+  <p>These rules match the command as the agent writes it, and leave
+<a href="#known-gaps">known gaps</a>. The nono profile is what limits what the agent can
+reach.</p>
+</div>
+<p>In the tables below, a command runs without a prompt unless it is written in one
+of the forms under "Asks for".</p>
+<h2 id="reading">Reading<a class="zola-anchor" href="#reading" aria-label="Anchor link for: reading">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<table><thead><tr><th style="text-align: left">Command</th><th style="text-align: left">Asks for</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>git status</code>, <code>git branch</code>, <code>git branch --show-current</code>, <code>git remote get-url origin</code></td><td style="text-align: left">nothing: only these exact commands are allowed</td></tr>
+<tr><td style="text-align: left"><code>git log</code>, <code>git show</code></td><td style="text-align: left"><code>--output</code>, which writes a file</td></tr>
+<tr><td style="text-align: left"><code>git diff</code></td><td style="text-align: left"><code>--output</code>; <code>--no-index</code> and paths outside the repository, which print any file</td></tr>
+<tr><td style="text-align: left"><code>gh pr view</code>, <code>list</code>, <code>diff</code> and <code>checks</code>; <code>gh issue view</code> and <code>list</code>; <code>gh run view</code> and <code>list</code>; <code>gh label list</code>; <code>gh repo view</code></td><td style="text-align: left">a command that names <code>.env</code> or <code>secrets/</code></td></tr>
+<tr><td style="text-align: left"><code>gh api</code> on <code>repos/…</code> and <code>search/issues</code></td><td style="text-align: left"><a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#gh-api">anything that writes</a></td></tr>
+<tr><td style="text-align: left"><code>nono why</code></td><td style="text-align: left">nothing</td></tr>
+</tbody></table>
+<p><code>git difftool</code> always asks, since it runs a program.</p>
+<p>The skills use <code>git remote get-url origin</code> to compare your remote with the
+repository <code>gh</code> writes to: see
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-the-filter-does-not-cover">what the filter does not cover</a>.</p>
+<h3 id="paths-given-to-git-diff">Paths given to <code>git diff</code><a class="zola-anchor" href="#paths-given-to-git-diff" aria-label="Anchor link for: paths-given-to-git-diff">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>Git switches to <code>--no-index</code> by itself when a path points outside the working
+tree. So <code>git diff</code> asks for these paths, written plainly or in quotes:</p>
+<ul>
+<li>an absolute path, or one in the home directory;</li>
+<li>a path with a <code>..</code> segment;</li>
+<li>a variable, such as <code>$HOME</code>.</li>
+</ul>
+<h3 id="gh-api"><code>gh api</code><a class="zola-anchor" href="#gh-api" aria-label="Anchor link for: gh-api">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>The skills read <code>repos/…</code> paths for the
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#issues-and-pull-requests-read-by-the-skills">author check</a>,
+the milestones and the inline review comments. These forms ask:</p>
+<table><thead><tr><th style="text-align: left">Form</th><th style="text-align: left">Why</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>-X</code>, <code>--method</code></td><td style="text-align: left">They choose the request's method</td></tr>
+<tr><td style="text-align: left"><code>-f</code>, <code>-F</code>, <code>--field</code>, <code>--raw-field</code>, <code>--input</code></td><td style="text-align: left">They switch the request to a <code>POST</code></td></tr>
+<tr><td style="text-align: left"><code>graphql</code></td><td style="text-align: left">It can run mutations</td></tr>
+<tr><td style="text-align: left"><code>-i</code></td><td style="text-align: left"><code>gh</code> bundles it with the next flag (<code>-if title=…</code>)</td></tr>
+<tr><td style="text-align: left">A quote before a dash (<code>'-f'</code>), <code>$</code> or a backtick</td><td style="text-align: left">The shell could build one of the flags above</td></tr>
+</tbody></table>
+<p>The nono profile adds the agent token to more than these reads: to every <code>GET</code>,
+to GraphQL and to the creations listed in <a href="https://peopleforbikes.github.io/ai-toolkit/nono/security/#github">GitHub</a>.</p>
+<h2 id="local-git-steps">Local Git steps<a class="zola-anchor" href="#local-git-steps" aria-label="Anchor link for: local-git-steps">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p>These steps can be undone, and reach GitHub only through <code>git push</code>, which asks
+when written <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#forms-that-match-no-rule">plainly</a>.</p>
+<table><thead><tr><th style="text-align: left">Command</th><th style="text-align: left">Asks for</th><th style="text-align: left">Because these forms</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>git fetch origin</code></td><td style="text-align: left"><code>--upload-pack</code></td><td style="text-align: left">can run a program</td></tr>
+<tr><td style="text-align: left"><code>git add</code></td><td style="text-align: left">any option, such as <code>-f</code>, <code>--force</code> or <code>-Af</code></td><td style="text-align: left">can stage ignored files such as <code>.env</code></td></tr>
+<tr><td style="text-align: left"><code>git switch</code></td><td style="text-align: left"><code>-f</code>, <code>--force</code>, <code>--discard-changes</code></td><td style="text-align: left">throw away local changes</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>-C</code>, <code>--force-create</code></td><td style="text-align: left">reset a branch</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>-m</code>, <code>--merge</code></td><td style="text-align: left">can lose staged changes</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>--orphan</code></td><td style="text-align: left">start a branch without history</td></tr>
+<tr><td style="text-align: left"><code>git commit</code></td><td style="text-align: left"><code>-a</code>, <code>--all</code></td><td style="text-align: left">commit more than the staged files</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>--amend</code></td><td style="text-align: left">rewrite the last commit</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>-n</code>, <code>--no-verify</code></td><td style="text-align: left">skip checks</td></tr>
+<tr><td style="text-align: left"><code>git rebase</code></td><td style="text-align: left"><code>-x</code>, <code>--exec</code>, <code>-s</code>, <code>--strategy</code></td><td style="text-align: left">run a command or a program</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>-i</code>, <code>--interactive</code></td><td style="text-align: left">open an editor</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left">any quote, <code>$</code> or backtick</td><td style="text-align: left">could build <code>-x</code> through the shell</td></tr>
+<tr><td style="text-align: left"><code>git mv</code></td><td style="text-align: left"><code>-f</code>, <code>--force</code></td><td style="text-align: left">overwrite a file</td></tr>
+</tbody></table>
+<ul>
+<li><strong><code>git fetch</code></strong>: only the exact command <code>git fetch origin</code> is allowed. Other
+forms prompt in the default mode.</li>
+<li><strong><code>git add</code></strong>: files are added by name, also through a variable.</li>
+<li><strong><code>git switch</code></strong>: it goes to a new or an existing branch. Without the options
+above, Git refuses to switch when local changes would be overwritten.</li>
+<li><strong><code>git rebase</code></strong>: the skills' forms, such as <code>git rebase origin/main</code> and
+<code>--onto</code>, need no quotes. The reflog keeps the commits a rebase replaces.</li>
+</ul>
+<p>Git accepts any unambiguous prefix of a long option (<code>--amen</code> for <code>--amend</code>), so
+the rules match the shortest one (<code>--am</code>). <code>gh</code> does not shorten flags.</p>
+<h2 id="writing-to-github">Writing to GitHub<a class="zola-anchor" href="#writing-to-github" aria-label="Anchor link for: writing-to-github">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p>These commands let the agent publish text without a prompt, in the current
+repository only: see
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-the-filter-does-not-cover">what the filter does not cover</a>.</p>
+<table><thead><tr><th style="text-align: left">Command</th><th style="text-align: left">Asks for, besides another repository</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>gh issue create</code></td><td style="text-align: left"><code>-e</code>, <code>-w</code></td></tr>
+<tr><td style="text-align: left"><code>gh issue edit</code></td><td style="text-align: left">nothing more</td></tr>
+<tr><td style="text-align: left"><code>gh issue comment</code></td><td style="text-align: left"><code>-e</code>, <code>--editor</code>, <code>-w</code>, <code>--web</code>, <code>--delete-last</code>, <code>--edit-last</code></td></tr>
+<tr><td style="text-align: left"><code>gh pr create --draft</code></td><td style="text-align: left"><code>-d</code>, <code>-e</code>, <code>-f</code>, <code>-w</code>, <code>--draft=</code> with any value, or another flag before <code>--draft</code></td></tr>
+<tr><td style="text-align: left"><code>gh pr edit</code></td><td style="text-align: left">nothing more</td></tr>
+<tr><td style="text-align: left"><code>gh pr comment</code></td><td style="text-align: left"><code>-e</code>, <code>-w</code>, <code>--delete-last</code>, <code>--edit-last</code></td></tr>
+</tbody></table>
+<ul>
+<li><strong>Another repository</strong>: all six ask for <code>--repo</code> and <code>-R</code>. The commands that
+edit or comment also ask for any URL, since <code>gh</code> accepts a port or an
+uppercase host.</li>
+<li><strong>One-letter switches</strong>: <code>gh</code> bundles <code>-d</code>, <code>-e</code>, <code>-f</code> and <code>-w</code> with the next
+flag, which could hide <code>-R other/repo</code>.</li>
+<li><strong><code>--delete-last</code> and <code>--edit-last</code></strong>: they delete or rewrite a published
+comment.</li>
+<li><strong>Drafts only</strong>: the skills write <code>gh pr create --draft …</code>. A pull request
+that is not a draft prompts even with <code>--dangerously-skip-permissions</code>.</li>
+<li><strong>Secret files</strong>: any <code>gh</code> command that names <code>.env</code> or <code>secrets/</code> asks. <code>gh</code>
+reads the files given to <code>--body-file</code>, <code>--attach</code> or <code>--template</code> itself,
+past the <code>Read</code> deny rules.</li>
+</ul>
+<h3 id="why-gh-issue-comment-is-allowed">Why <code>gh issue comment</code> is allowed<a class="zola-anchor" href="#why-gh-issue-comment-is-allowed" aria-label="Anchor link for: why-gh-issue-comment-is-allowed">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>An autonomous run that must stop says why on its issue, when nobody may be there
+to answer a prompt (<code>specs/0003-software-factory</code>).</p>
+<p>The risk: an agent steered by injected text could comment on any issue of the
+current repository, under the contributor's name, with anything it can read.
+When the contributor is a member, the other skills then read that comment as
+trusted text. Delete any comment from your account that you did not expect.</p>
+<h2 id="commands-that-always-ask">Commands that always ask<a class="zola-anchor" href="#commands-that-always-ask" aria-label="Anchor link for: commands-that-always-ask">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p>These are hard to undo, or the skills do not need them. They ask when written as
+below: <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#forms-that-match-no-rule">some other forms</a>, such as <code>git -C . push</code>,
+match no rule.</p>
+<ul>
+<li><strong>Git</strong>: <code>git push</code>, <code>git reset</code>, <code>git restore</code>, <code>git merge</code>, and
+<code>git checkout</code>, which also discards changes to files.</li>
+<li><strong>Pull requests and issues</strong>: <code>gh pr merge</code>, <code>gh pr close</code>, <code>gh pr review</code>,
+<code>gh pr ready</code>, <code>gh issue close</code>.</li>
+<li><strong>Repository</strong>: <code>gh repo fork</code>, <code>gh release create</code>, <code>gh workflow run</code>.</li>
+</ul>
+<h2 id="what-is-denied">What is denied<a class="zola-anchor" href="#what-is-denied" aria-label="Anchor link for: what-is-denied">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<ul>
+<li><strong>Reading <code>.env.*</code> files</strong>, such as <code>.env.local</code> or <code>.env.production</code>,
+anywhere on the filesystem (<code>//**/.env.*</code>). This includes a parent folder when
+Claude starts in a subfolder.</li>
+<li><strong>Reading <code>secrets/</code> folders</strong>, anywhere.</li>
+<li><strong>Running <code>curl</code>, <code>wget</code> and <code>sudo</code>.</strong></li>
+</ul>
+<p><strong>Reading <code>.env</code> is allowed</strong>: agents need it to find the development database.
+If you use these rules, keep only local development settings in it, never
+secrets.</p>
+<h2 id="without-permission-prompts">Without permission prompts<a class="zola-anchor" href="#without-permission-prompts" aria-label="Anchor link for: without-permission-prompts">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p>With <code>--dangerously-skip-permissions</code> (<code>just nono-claude-danger</code>):</p>
+<table><thead><tr><th style="text-align: left">A command that matches</th><th style="text-align: left">Does</th></tr></thead><tbody>
+<tr><td style="text-align: left">a deny rule</td><td style="text-align: left">is still blocked</td></tr>
+<tr><td style="text-align: left">an ask rule</td><td style="text-align: left">still prompts, or is refused when the run cannot prompt, such as <code>claude -p</code></td></tr>
+<tr><td style="text-align: left">no rule, such as <code>git tag</code> or <code>gh label create</code></td><td style="text-align: left">runs without asking, apart from a few built-in safeguards, such as removing the home directory</td></tr>
+</tbody></table>
+<p>A contributor who did not sync the settings has none of these deny and ask
+rules.</p>
+<h2 id="settings-synced-before">Settings synced before<a class="zola-anchor" href="#settings-synced-before" aria-label="Anchor link for: settings-synced-before">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p>An ask rule prompts even when another settings file allows the same command, and
+syncing only adds by default. So settings synced before keep their old, broader
+ask rules, such as <code>Bash(git commit*)</code>, <code>Bash(gh issue comment*)</code> or
+<code>Bash(git diff*)</code> (which matched <code>git difftool</code>), and keep asking for commands
+the base now allows.
+<a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/update/#drop-the-retired-rules">Drop the retired rules</a> to
+stop this.</p>
+<h2 id="known-gaps">Known gaps<a class="zola-anchor" href="#known-gaps" aria-label="Anchor link for: known-gaps">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p><code>scripts/test_claude_settings.py</code>, run by <code>just ci</code>, checks which rule decides
+the commands the skills run and their risky forms, and lists the main gaps.</p>
+<h3 id="another-way-to-run-or-read-the-same-thing">Another way to run or read the same thing<a class="zola-anchor" href="#another-way-to-run-or-read-the-same-thing" aria-label="Anchor link for: another-way-to-run-or-read-the-same-thing">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>The deny rules do not match:</p>
+<ul>
+<li>the same program started another way: <code>/usr/bin/curl</code>, <code>sh -c '…'</code>, a script;</li>
+<li>a script that opens a <code>.env.*</code> file itself;</li>
+<li><code>git</code> printing such a file: <code>git show</code> of a committed copy, or <code>git diff</code> of a
+path outside the repository.</li>
+</ul>
+<h3 id="risky-forms-that-run-without-a-prompt">Risky forms that run without a prompt<a class="zola-anchor" href="#risky-forms-that-run-without-a-prompt" aria-label="Anchor link for: risky-forms-that-run-without-a-prompt">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>A rule only matches text, so these forms match the allow rules:</p>
+<table><thead><tr><th style="text-align: left">Form</th><th style="text-align: left">Example</th><th style="text-align: left">Effect</th></tr></thead><tbody>
+<tr><td style="text-align: left">Escapes and split quotes</td><td style="text-align: left"><code>\/etc/hosts</code>, <code>.''.</code>, <code>'-f'</code></td><td style="text-align: left">The shell builds a path or an option the rules do not see</td></tr>
+<tr><td style="text-align: left">Brace and glob expansion</td><td style="text-align: left"><code>{-f,.env}</code>, <code>.?/</code></td><td style="text-align: left">The same</td></tr>
+<tr><td style="text-align: left">A variable that holds an option</td><td style="text-align: left"><code>git add $files</code>, with <code>-f</code> in <code>$files</code></td><td style="text-align: left">Stages ignored files</td></tr>
+<tr><td style="text-align: left">An expansion that needs no assignment</td><td style="text-align: left"><code>${UNSET:--f}</code></td><td style="text-align: left">The same</td></tr>
+<tr><td style="text-align: left">A relative path after an allowed <code>cd</code> out of the repository</td><td style="text-align: left"><code>git diff</code> of two files there</td><td style="text-align: left">Prints files outside the repository</td></tr>
+<tr><td style="text-align: left"><code>git diff</code> outside a Git repository</td><td style="text-align: left"><code>git diff</code> of any two paths</td><td style="text-align: left">Git always compares the two paths directly</td></tr>
+<tr><td style="text-align: left">Bundled options, the risky letter not first</td><td style="text-align: left"><code>git commit -qa</code>, <code>git rebase -kx …</code></td><td style="text-align: left">Commits more than the staged files; runs a command</td></tr>
+<tr><td style="text-align: left">A path after <code>git commit</code></td><td style="text-align: left"><code>git commit -m wip .</code></td><td style="text-align: left">Commits every tracked change under <code>.</code>, staged or not</td></tr>
+<tr><td style="text-align: left">A file as the commit message</td><td style="text-align: left"><code>git commit -F &lt;file&gt;</code></td><td style="text-align: left">Copies any file the agent can read into the message</td></tr>
+<tr><td style="text-align: left">A branch from another fork</td><td style="text-align: left"><code>gh pr create --draft --head &lt;owner&gt;:&lt;branch&gt;</code></td><td style="text-align: left">Opens a draft pull request under the contributor's name; a person must still review and merge it</td></tr>
+</tbody></table>
+<p><strong>Look at what a branch commits before pushing it</strong> (<code>git show --stat</code>). Since
+<code>git commit</code> is allowed too, an ignored file staged through one of these forms,
+such as <code>.env.local</code>, is committed without a prompt: only <code>git push</code> asks.</p>
+<p>No rule can catch <code>&lt;owner&gt;:&lt;branch&gt;</code>: it would also match every title with a
+colon, and a rule cannot end with a literal <code>:*</code>, which Claude Code reads as a
+trailing wildcard.</p>
+<h3 id="git-hooks">Git hooks<a class="zola-anchor" href="#git-hooks" aria-label="Anchor link for: git-hooks">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>The allowed <code>git commit</code>, <code>git switch</code> and <code>git rebase</code> run the repository's Git
+hooks. nono denies <code>.git/hooks</code>, but not hooks kept in the working tree:</p>
+<ul>
+<li><code>core.hooksPath</code> set to <code>.husky/</code>;</li>
+<li><code>lefthook.yml</code>;</li>
+<li>a <code>repo: local</code> entry in <code>.pre-commit-config.yaml</code>.</li>
+</ul>
+<p>An agent that edits one runs its command at the next commit, without a Bash
+prompt. Review changes to those files as you would a script.</p>
+<h3 id="forms-that-match-no-rule">Forms that match no rule<a class="zola-anchor" href="#forms-that-match-no-rule" aria-label="Anchor link for: forms-that-match-no-rule">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>These prompt in the default mode, but run with <code>--dangerously-skip-permissions</code>:</p>
+<ul>
+<li>options before the subcommand: <code>git -C . push</code>, <code>git -C . diff .. .</code>,
+<code>git --no-pager diff</code>;</li>
+<li><code>git stage -f</code>, which is <code>git add -f</code> under another name;</li>
+<li>a variable assignment before the command, unless Claude Code knows it is safe:
+<code>GH_REPO=other/repo gh issue create …</code> matches neither the allow rule nor the
+<code>--repo</code> ask rule. An ask rule does match past any assignment.</li>
+</ul>
+<h2 id="see-also">See also<a class="zola-anchor" href="#see-also" aria-label="Anchor link for: see-also">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p>Claude Code's documentation on
+<a rel="external" href="https://code.claude.com/docs/en/permission-modes">permission modes</a> and
+<a rel="external" href="https://code.claude.com/docs/en/permissions">permission rules</a>.</p>
+
+
+      
+
+
+<footer class="docs-page-actions" aria-label="Page actions">
+  
+  <div class="docs-page-edit-links">
+    <a class="docs-page-edit-inline" href="https://github.com/PeopleForBikes/ai-toolkit/edit/main/docs/content/claude-settings/security.md">Edit this page</a>
+    
+  </div>
+  
+  
+
+  
+</footer>
+
+
+
+
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<nav
+  class="docs-prev-next docs-prev-next-rail"
+  aria-label="Documentation pagination"
+>
+  
+  
+  <a
+    class="docs-prev-next-link docs-prev-next-link-previous"
+    href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/update/"
+    rel="prev"
+    aria-label="Previous: Update the settings"
+    title="Previous: Update the settings"
+  >
+    <span class="content-icon content-icon-md docs-prev-next-chevron" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6" /></svg>
+
+</span>
+  </a>
+  
+
+  
+  
+  <a
+    class="docs-prev-next-link docs-prev-next-link-next"
+    href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/migrate/"
+    rel="next"
+    aria-label="Next: Stop committing a project&#39;s settings"
+    title="Next: Stop committing a project&#39;s settings"
+  >
+    <span class="content-icon content-icon-md docs-prev-next-chevron" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6" /></svg>
+</span>
+  </a>
+  
+</nav>
+
+
+
+
+
+      
+    </article>
+  </div>
+
+  
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+<aside class="docs-toc" data-devlab-toc aria-labelledby="docs-toc-title">
+  
+  <p class="docs-toc-title" id="docs-toc-title">On this page</p>
+
+  <nav class="docs-toc-nav" aria-label="On this page">
+    
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <details class="docs-toc-group" data-docs-toc-group>
+        <summary class="docs-toc-group-toggle">
+          <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#reading">
+            Reading
+          </a>
+          <span class="docs-toc-group-indicator" aria-hidden="true">&rsaquo;</span>
+        </summary>
+
+        
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#paths-given-to-git-diff">
+        Paths given to git diff
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#gh-api">
+        gh api
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+      </details>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#local-git-steps">
+        Local Git steps
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <details class="docs-toc-group" data-docs-toc-group>
+        <summary class="docs-toc-group-toggle">
+          <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#writing-to-github">
+            Writing to GitHub
+          </a>
+          <span class="docs-toc-group-indicator" aria-hidden="true">&rsaquo;</span>
+        </summary>
+
+        
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#why-gh-issue-comment-is-allowed">
+        Why gh issue comment is allowed
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+      </details>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#commands-that-always-ask">
+        Commands that always ask
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#what-is-denied">
+        What is denied
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#without-permission-prompts">
+        Without permission prompts
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#settings-synced-before">
+        Settings synced before
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <details class="docs-toc-group" data-docs-toc-group>
+        <summary class="docs-toc-group-toggle">
+          <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#known-gaps">
+            Known gaps
+          </a>
+          <span class="docs-toc-group-indicator" aria-hidden="true">&rsaquo;</span>
+        </summary>
+
+        
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#another-way-to-run-or-read-the-same-thing">
+        Another way to run or read the same thing
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#risky-forms-that-run-without-a-prompt">
+        Risky forms that run without a prompt
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#git-hooks">
+        Git hooks
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#forms-that-match-no-rule">
+        Forms that match no rule
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+      </details>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#see-also">
+        See also
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+  </nav>
+  
+
+  
+  <div class="docs-toc-actions">
+    <a class="docs-toc-edit" href="https://github.com/PeopleForBikes/ai-toolkit/edit/main/docs/content/claude-settings/security.md">
+      <span>Edit this page</span>
+      <span class="content-icon content-icon-sm" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></svg>
+</span>
+    </a>
+  </div>
+  
+</aside>
+
+
+</div>
+
+        
+      </main>
+    
+
+    
+      
+    
+  </div>
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script
+  defer
+  src="https://peopleforbikes.github.io/ai-toolkit/js/search-init.js?h=e6a1709baa72e699e7c1"
+  data-search-sources="[&quot;https://peopleforbikes.github.io/ai-toolkit/elasticlunr.min.js?h=4f648b9e42abdef9c436&quot;,&quot;https://peopleforbikes.github.io/ai-toolkit/search_index.en.js&quot;,&quot;https://peopleforbikes.github.io/ai-toolkit/js/search.js?h=9e006883d11bd767dcf0&quot;]"
+></script>
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/theme.js?h=e226c663faee344933f4"></script>
+
+
+
+
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/content-overflow.js?h=edd4b9d331575b7c4173"></script>
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/docs-nav.js?h=ae3e7691116bb530aacf"></script>
+
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/toc.js?h=173137d04a1550cee310"></script>
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/reader-width.js?h=969edbac7f430a901dc8"></script>
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/site-menu.js?h=1af316591d70484e717a"></script>
+
+
+
+  
+  
+  
+</body>
+</html>

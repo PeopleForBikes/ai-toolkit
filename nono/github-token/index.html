@@ -1,0 +1,1648 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html
+  lang="en"
+  dir="ltr"
+  
+  
+  data-reader-width="default" data-reader-width-default="default"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <title>The agent&#39;s GitHub token | PeopleForBikes AI Toolkit</title>
+  
+
+<script
+  src="https://peopleforbikes.github.io/ai-toolkit/js/theme-init.js?h=91063f43bb0b65577b0a"
+  data-default-mode="system"
+  data-restore-docs-nav
+  
+></script>
+
+
+
+<meta name="description" content="How to create, install and rotate the token the agent uses.">
+<link rel="canonical" href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/">
+
+<meta property="og:title" content="The agent&#39;s GitHub token">
+<meta property="og:description" content="How to create, install and rotate the token the agent uses.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/">
+<meta property="og:site_name" content="PeopleForBikes AI Toolkit">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The agent&#39;s GitHub token">
+<meta name="twitter:description" content="How to create, install and rotate the token the agent uses.">
+
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+
+
+
+
+
+
+
+<link rel="icon" href="https://peopleforbikes.github.io/ai-toolkit/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://peopleforbikes.github.io/ai-toolkit/main.css?h=6d7185592daa0f15431a">
+
+<link rel="stylesheet" href="https://peopleforbikes.github.io/ai-toolkit/print.css?h=dd345e1dce3302fd5bc2" media="print">
+
+  
+  
+</head>
+
+
+
+
+<body class="has-site-search">
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  
+
+  <div class="site-shell">
+    
+    <header class="site-header site-header-has-menu">
+  <div class="site-header-inner">
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a class="site-logo" href="https://peopleforbikes.github.io/ai-toolkit">
+  
+
+  
+  <span class="site-logo-text">AI Toolkit</span>
+  
+</a>
+
+
+
+    
+    <nav class="site-nav" aria-label="Main navigation">
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/"
+  
+>
+  Plugin
+</a>
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/"
+  
+>
+  Settings
+</a>
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link is-active"
+  href="https://peopleforbikes.github.io/ai-toolkit/nono/"
+  aria-current="location"
+>
+  Sandbox
+</a>
+
+      
+    </nav>
+    
+
+    
+
+
+
+
+
+<div
+  class="site-search"
+  data-search
+  data-search-state="idle"
+  data-search-index-format="elasticlunr_javascript"
+  data-search-start-label="Start typing to search."
+  data-search-no-results-label="No results found."
+  data-search-unavailable-label="Search is currently unavailable."
+  data-search-loading-label="Loading search…"
+  data-search-results-count-label="Showing {shown} of {count} results."
+>
+  <label class="site-search-label" for="site-search-input">
+    Search
+  </label>
+
+  <input
+    id="site-search-input"
+    class="site-search-input"
+    type="text"
+    inputmode="search"
+    enterkeyhint="search"
+    placeholder="Search..."
+    autocomplete="off"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls="site-search-results"
+    aria-expanded="false"
+    aria-haspopup="listbox"
+    data-search-input
+    hidden
+  >
+
+  <kbd class="site-search-shortcut" data-search-shortcut aria-hidden="true" hidden>Ctrl+K</kbd>
+  <p class="site-search-fallback" data-search-fallback>Search is currently unavailable.</p>
+
+  <div class="site-search-results" data-search-results hidden>
+    <div
+      id="site-search-results"
+      class="site-search-list"
+      role="listbox"
+      aria-label="Search results"
+      data-search-list
+    ></div>
+    <p class="site-search-empty" data-search-message hidden></p>
+    <button class="site-search-more" type="button" aria-controls="site-search-results" data-search-more hidden>Show more results</button>
+    <button class="site-search-more" type="button" aria-controls="site-search-results" data-search-retry hidden>Retry search</button>
+  </div>
+
+  <p
+    class="site-search-status"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    data-search-status
+  ></p>
+</div>
+
+
+    <div class="site-header-tools">
+  
+
+
+
+
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  data-theme-light-label="Light theme"
+  data-theme-dark-label="Dark theme"
+  data-theme-system-label="System theme"
+  aria-label="System theme"
+  title="System theme"
+  hidden
+>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg system" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10" /><path d="M7 20h10" /><path d="M9 16v4" /><path d="M15 16v4" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg moon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" /><path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /><path d="M19 11h2m-1 -1v2" /></svg>
+</button>
+
+
+  
+
+  
+  <button
+    class="site-menu-button"
+    type="button"
+    aria-label="Open menu"
+    aria-controls="site-menu"
+    popovertarget="site-menu"
+    data-site-menu-toggle
+  >
+    <span class="site-menu-button-icon" aria-hidden="true"></span>
+  </button>
+  
+</div>
+
+  </div>
+</header>
+
+    
+    <div
+  id="site-menu"
+  class="site-menu"
+  role="dialog"
+  aria-label="Mobile navigation"
+  popover="auto"
+  data-site-menu
+  data-site-menu-initial-panel="docs"
+>
+  <div class="site-menu-header">
+    <p class="site-menu-title">Menu</p>
+
+    <button
+      class="site-menu-close"
+      type="button"
+      aria-label="Close menu"
+      popovertarget="site-menu"
+      popovertargetaction="hide"
+      autofocus
+    >
+      &times;
+    </button>
+  </div>
+
+  
+
+<div id="site-menu-panel-main" class="site-menu-panel" data-site-menu-panel="main">
+  <nav class="site-menu-nav" aria-label="Main mobile navigation">
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/"
+  
+>
+  Plugin
+</a>
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/"
+  
+>
+  Settings
+</a>
+
+    
+    
+    
+    <div class="site-menu-link-row">
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link is-active"
+  href="https://peopleforbikes.github.io/ai-toolkit/nono/"
+  aria-current="location"
+>
+  <span>Sandbox</span>
+</a>
+
+      <button
+        class="site-menu-link-disclosure"
+        type="button"
+        aria-label="Open documentation navigation"
+        aria-controls="site-menu-panel-docs"
+        aria-expanded="false"
+        data-site-menu-panel-target="docs"
+        hidden
+      >
+        <span class="site-menu-link-indicator" aria-hidden="true">&rsaquo;</span>
+      </button>
+    </div>
+    
+    
+  </nav>
+</div>
+
+  
+
+<div id="site-menu-panel-docs" class="site-menu-panel" data-site-menu-panel="docs">
+  
+  <button
+    class="site-menu-back"
+    type="button"
+    aria-controls="site-menu-panel-main"
+    data-site-menu-panel-target="main"
+    hidden
+  >
+    <span aria-hidden="true">&larr;</span>
+    Back to main menu
+  </button>
+  
+
+  
+
+
+  <nav class="site-menu-nav site-menu-docs-nav" aria-label="Documentation mobile navigation">
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ul class="docs-nav-list">
+  
+  
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link is-active"
+    href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/"
+    aria-current="page"
+  >
+    The agent&#39;s GitHub token
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/nono/security/"
+    
+  >
+    What the pfb-claude nono profile grants
+  </a>
+</li>
+
+
+
+
+
+  
+</ul>
+
+
+
+
+  </nav>
+
+  
+
+
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="site-footer site-footer-compact">
+  <div class="site-footer-inner">
+    
+
+<div class="site-footer-info">
+
+<p class="site-footer-note">Released under the MIT license.</p>
+
+
+<p class="site-footer-copyright">&copy; 2026 PeopleForBikes</p>
+</div>
+
+
+<nav class="site-footer-links" aria-label="Footer links">
+  
+
+  
+  
+  
+  
+  
+  
+  <a
+    class="site-footer-link"
+    href="https://github.com/PeopleForBikes/ai-toolkit"
+    aria-label="GitHub"
+  >
+    
+    <span class="site-footer-link-mark" aria-hidden="true">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+
+    </span>
+    
+    
+  </a>
+  
+  
+</nav>
+
+
+  </div>
+</footer>
+
+
+</div>
+
+
+</div>
+
+    
+    
+    
+      <main id="main-content" class="site-main site-main-docs" tabindex="-1">
+        
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="docs-shell">
+  
+<aside
+  id="docs-sidebar"
+  class="docs-sidebar"
+  aria-label="nono profiles"
+>
+  
+
+  <nav class="docs-sidebar-nav" aria-label="nono profiles">
+    <p class="docs-sidebar-title">nono profiles</p>
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ul class="docs-nav-list">
+  
+  
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link is-active"
+    href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/"
+    aria-current="page"
+  >
+    The agent&#39;s GitHub token
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/nono/security/"
+    
+  >
+    What the pfb-claude nono profile grants
+  </a>
+</li>
+
+
+
+
+
+  
+</ul>
+
+
+
+
+  </nav>
+
+  
+
+
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="site-footer site-footer-compact">
+  <div class="site-footer-inner">
+    
+
+<div class="site-footer-info">
+
+<p class="site-footer-note">Released under the MIT license.</p>
+
+
+<p class="site-footer-copyright">&copy; 2026 PeopleForBikes</p>
+</div>
+
+
+<nav class="site-footer-links" aria-label="Footer links">
+  
+
+  
+  
+  
+  
+  
+  
+  <a
+    class="site-footer-link"
+    href="https://github.com/PeopleForBikes/ai-toolkit"
+    aria-label="GitHub"
+  >
+    
+    <span class="site-footer-link-mark" aria-hidden="true">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+
+    </span>
+    
+    
+  </a>
+  
+  
+</nav>
+
+
+  </div>
+</footer>
+
+
+</aside>
+
+
+  <div class="docs-stage">
+    <article class="docs-content content">
+      
+      
+
+
+
+
+
+
+
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol class="breadcrumbs-list">
+    <li class="breadcrumbs-item">
+      <a href="https://peopleforbikes.github.io/ai-toolkit/nono/">nono profiles</a>
+    </li>
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <li class="breadcrumbs-item" aria-current="page">
+      <span>The agent&#39;s GitHub token</span>
+    </li>
+  </ol>
+</nav>
+
+
+
+
+
+      
+
+      
+<header class="page-header">
+  <div class="docs-page-heading">
+  <h1>The agent&#39;s GitHub token</h1>
+  
+    
+    
+    
+    <div class="docs-page-heading-tools">
+      
+<div class="reader-width-toggle">
+  <button
+    class="reader-width-toggle-button"
+    type="button"
+    aria-label="Wide reading width"
+    title="Wide reading width"
+    aria-pressed="false"
+    data-reader-width-toggle
+    hidden
+  >
+    <span class="content-icon content-icon-md" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4l4 4" /><path d="M17 8l4 4l-4 4" /><path d="M3 12l18 0" /></svg>
+
+</span>
+  </button>
+</div>
+
+      
+    </div>
+    
+  </div>
+  
+
+  <p class="page-description">How to create, install and rotate the token the agent uses.</p>
+  
+
+</header>
+
+
+      
+
+
+
+      
+      
+      
+<details class="docs-toc-inline" data-devlab-toc>
+  <summary>On this page</summary>
+  <nav aria-label="On this page">
+    
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/#organization-members-a-fine-grained-token">
+        Organization members: a fine-grained token
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/#outside-contributors-a-classic-token">
+        Outside contributors: a classic token
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/#switching-from-a-classic-token">
+        Switching from a classic token
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/#rotating-the-token">
+        Rotating the token
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+  </nav>
+</details>
+
+
+
+      <p>The agent uses its own GitHub token, never yours. nono reads it from your login
+keychain, outside the sandbox, and adds it only to the GitHub API requests the
+profile allows: reading, GraphQL, and creating issues, pull requests, comments
+and reviews. Inside the sandbox, <code>GITHUB_TOKEN</code> holds a placeholder.</p>
+<p>Without the token, sessions still start, but <code>gh</code> is not logged in inside the
+sandbox: GitHub commands fail until the token exists. The line recommended in
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/adopting/">Adopting the skills in a project</a> makes the agent stop
+and ask you when that happens.</p>
+<p>The setup is only verified on macOS: the commands below that store the token use
+<code>security</code>, the command-line tool of the macOS keychain.</p>
+<p>Which token to create depends on whether you are a member of the PeopleForBikes
+organization on GitHub.</p>
+<h2 id="organization-members-a-fine-grained-token">Organization members: a fine-grained token<a class="zola-anchor" href="#organization-members-a-fine-grained-token" aria-label="Anchor link for: organization-members-a-fine-grained-token">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<ol>
+<li>
+<p>On GitHub, open <em>Settings → Developer settings → Personal access tokens →
+Fine-grained tokens</em> and select <em>Generate new token</em>.</p>
+</li>
+<li>
+<p>Choose <strong>PeopleForBikes</strong> as the resource owner, an expiry of <strong>90 days</strong>,
+and, under repository access, <strong>Only select repositories</strong>: the public
+repositories you work on.</p>
+</li>
+<li>
+<p>Give it these repository permissions, and no others:</p>
+<table><thead><tr><th>Permission</th><th>Access</th></tr></thead><tbody>
+<tr><td>Metadata</td><td>Read (forced)</td></tr>
+<tr><td>Contents</td><td>Read</td></tr>
+<tr><td>Issues</td><td>Read and write</td></tr>
+<tr><td>Pull requests</td><td>Read and write</td></tr>
+<tr><td>Actions</td><td>Read</td></tr>
+</tbody></table>
+<p>Leave every organization and account permission at <em>No access</em>.</p>
+</li>
+<li>
+<p>Generate it and request the organization's approval. An organization owner
+reviews the request; until it is approved, the token only reads public
+resources.</p>
+</li>
+<li>
+<p>Once it is approved, open the token's page on GitHub: it shows the
+permissions in force, and must show read and write access to issues and pull
+requests. Adding a repository or changing a permission later needs a new
+approval, and GitHub keeps applying the permissions approved before until
+then.</p>
+</li>
+<li>
+<p>Store it in the keychain; the command prompts for the token, so it stays out
+of your shell history:</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">security add-generic-password -s nono -a github_agent -w</span></span></code></pre></li>
+<li>
+<p>Install the profile and restart running sessions. When updating,
+<a rel="external" href="https://github.com/PeopleForBikes/ai-toolkit/blob/main/CONTRIBUTING.md#updating-your-clone">update your clone</a>
+of this repository first, then run <code>just install-nono-profiles force</code>.</p>
+</li>
+</ol>
+<p>GitHub itself limits what this token does, through the REST API and GraphQL
+alike: the agent reads code, issues, pull requests and CI logs, and opens,
+comments on and closes issues and pull requests, but cannot create a branch or a
+tag, commit or merge, even in a repository you administer, nor write to a
+repository PeopleForBikes does not own. See
+<a href="https://peopleforbikes.github.io/ai-toolkit/nono/security/#github">what the profile grants</a>.</p>
+<h2 id="outside-contributors-a-classic-token">Outside contributors: a classic token<a class="zola-anchor" href="#outside-contributors-a-classic-token" aria-label="Anchor link for: outside-contributors-a-classic-token">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p>Fine-grained tokens owned by PeopleForBikes are only available to organization
+members. Outside contributors create a classic token instead:</p>
+<ol>
+<li>
+<p>Create a classic personal access token (GitHub → Settings → Developer
+settings → Personal access tokens → Tokens (classic)) with only the
+<code>public_repo</code> and <code>read:org</code> scopes, and an expiry (90 days is a good
+default).</p>
+</li>
+<li>
+<p>Store it in the keychain; the command prompts for the token:</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">security add-generic-password -s nono -a github_agent -w</span></span></code></pre></li>
+<li>
+<p>Install the profile and restart running sessions. When updating,
+<a rel="external" href="https://github.com/PeopleForBikes/ai-toolkit/blob/main/CONTRIBUTING.md#updating-your-clone">update your clone</a>
+of this repository first, then run <code>just install-nono-profiles force</code>.</p>
+</li>
+</ol>
+<p>GitHub does not limit a classic token to PeopleForBikes: read
+<a href="https://peopleforbikes.github.io/ai-toolkit/nono/security/#known-gaps">its gaps</a>.</p>
+<h2 id="switching-from-a-classic-token">Switching from a classic token<a class="zola-anchor" href="#switching-from-a-classic-token" aria-label="Anchor link for: switching-from-a-classic-token">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p>Organization members who already use a classic token:</p>
+<ol>
+<li>
+<p>Create the fine-grained token as described above, and wait for its approval.</p>
+</li>
+<li>
+<p>Replace the token in the keychain; the command prompts for the new one:</p>
+<pre class="giallo" style="color-scheme: light dark; color: light-dark(#0E1116, #F0F3F6); background-color: light-dark(#FFFFFF, #0A0C10);" ><code data-lang="shellsession"><span class="giallo-l"><span style="color: light-dark(#023B95, #91CBFF);">security add-generic-password -U -s nono -a github_agent -w</span></span></code></pre></li>
+<li>
+<p>Start a new session, and check that <code>gh</code> works in it (for example
+<code>gh issue list</code>). This only shows that the token reads, which a pending or
+read-only token also does: check its page too, as in step 5 of the member
+steps above.</p>
+</li>
+<li>
+<p>Revoke the classic token on GitHub.</p>
+</li>
+</ol>
+<p>The profile and its installation do not change.</p>
+<h2 id="rotating-the-token">Rotating the token<a class="zola-anchor" href="#rotating-the-token" aria-label="Anchor link for: rotating-the-token">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p>To rotate either token, store the new one with
+<code>security add-generic-password -U -s nono -a github_agent -w</code> and start a new
+session. A new fine-grained token needs the organization's approval first.</p>
+
+
+      
+
+
+<footer class="docs-page-actions" aria-label="Page actions">
+  
+  <div class="docs-page-edit-links">
+    <a class="docs-page-edit-inline" href="https://github.com/PeopleForBikes/ai-toolkit/edit/main/docs/content/nono/github-token.md">Edit this page</a>
+    
+  </div>
+  
+  
+
+  
+</footer>
+
+
+
+
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<nav
+  class="docs-prev-next docs-prev-next-rail"
+  aria-label="Documentation pagination"
+>
+  
+
+  
+  
+  <a
+    class="docs-prev-next-link docs-prev-next-link-next"
+    href="https://peopleforbikes.github.io/ai-toolkit/nono/security/"
+    rel="next"
+    aria-label="Next: What the pfb-claude nono profile grants"
+    title="Next: What the pfb-claude nono profile grants"
+  >
+    <span class="content-icon content-icon-md docs-prev-next-chevron" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6" /></svg>
+</span>
+  </a>
+  
+</nav>
+
+
+
+
+
+      
+    </article>
+  </div>
+
+  
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+<aside class="docs-toc" data-devlab-toc aria-labelledby="docs-toc-title">
+  
+  <p class="docs-toc-title" id="docs-toc-title">On this page</p>
+
+  <nav class="docs-toc-nav" aria-label="On this page">
+    
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/#organization-members-a-fine-grained-token">
+        Organization members: a fine-grained token
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/#outside-contributors-a-classic-token">
+        Outside contributors: a classic token
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/#switching-from-a-classic-token">
+        Switching from a classic token
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/#rotating-the-token">
+        Rotating the token
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+  </nav>
+  
+
+  
+  <div class="docs-toc-actions">
+    <a class="docs-toc-edit" href="https://github.com/PeopleForBikes/ai-toolkit/edit/main/docs/content/nono/github-token.md">
+      <span>Edit this page</span>
+      <span class="content-icon content-icon-sm" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></svg>
+</span>
+    </a>
+  </div>
+  
+</aside>
+
+
+</div>
+
+        
+      </main>
+    
+
+    
+      
+    
+  </div>
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script
+  defer
+  src="https://peopleforbikes.github.io/ai-toolkit/js/search-init.js?h=e6a1709baa72e699e7c1"
+  data-search-sources="[&quot;https://peopleforbikes.github.io/ai-toolkit/elasticlunr.min.js?h=4f648b9e42abdef9c436&quot;,&quot;https://peopleforbikes.github.io/ai-toolkit/search_index.en.js&quot;,&quot;https://peopleforbikes.github.io/ai-toolkit/js/search.js?h=9e006883d11bd767dcf0&quot;]"
+></script>
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/theme.js?h=e226c663faee344933f4"></script>
+
+
+
+
+
+
+
+
+<script
+  defer
+  src="https://peopleforbikes.github.io/ai-toolkit/js/copy-button.js?h=0920d42e623eb6cd9d50"
+  data-copy-label="Copy"
+  data-copied-label="Copied"
+  data-copy-failed-label="Failed"
+  data-copy-success-message="Code copied to clipboard."
+  data-copy-error-message="Unable to copy code."
+></script>
+
+
+
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/content-overflow.js?h=edd4b9d331575b7c4173"></script>
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/docs-nav.js?h=ae3e7691116bb530aacf"></script>
+
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/toc.js?h=173137d04a1550cee310"></script>
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/reader-width.js?h=969edbac7f430a901dc8"></script>
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/site-menu.js?h=1af316591d70484e717a"></script>
+
+
+
+  
+  
+  
+</body>
+</html>

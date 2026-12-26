@@ -1,0 +1,2302 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html
+  lang="en"
+  dir="ltr"
+  
+  
+  data-reader-width="default" data-reader-width-default="default"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <title>What the skills do on your machine and on GitHub | PeopleForBikes AI Toolkit</title>
+  
+
+<script
+  src="https://peopleforbikes.github.io/ai-toolkit/js/theme-init.js?h=91063f43bb0b65577b0a"
+  data-default-mode="system"
+  data-restore-docs-nav
+  
+></script>
+
+
+
+<meta name="description" content="What the skills do on your machine and on GitHub, and what limits them.">
+<link rel="canonical" href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/">
+
+<meta property="og:title" content="What the skills do on your machine and on GitHub">
+<meta property="og:description" content="What the skills do on your machine and on GitHub, and what limits them.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/">
+<meta property="og:site_name" content="PeopleForBikes AI Toolkit">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="What the skills do on your machine and on GitHub">
+<meta name="twitter:description" content="What the skills do on your machine and on GitHub, and what limits them.">
+
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+
+
+
+
+
+
+
+<link rel="icon" href="https://peopleforbikes.github.io/ai-toolkit/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://peopleforbikes.github.io/ai-toolkit/main.css?h=6d7185592daa0f15431a">
+
+<link rel="stylesheet" href="https://peopleforbikes.github.io/ai-toolkit/print.css?h=dd345e1dce3302fd5bc2" media="print">
+
+  
+  
+</head>
+
+
+
+
+<body class="has-site-search">
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  
+
+  <div class="site-shell">
+    
+    <header class="site-header site-header-has-menu">
+  <div class="site-header-inner">
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a class="site-logo" href="https://peopleforbikes.github.io/ai-toolkit">
+  
+
+  
+  <span class="site-logo-text">AI Toolkit</span>
+  
+</a>
+
+
+
+    
+    <nav class="site-nav" aria-label="Main navigation">
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link is-active"
+  href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/"
+  aria-current="location"
+>
+  Plugin
+</a>
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/"
+  
+>
+  Settings
+</a>
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-nav-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/nono/"
+  
+>
+  Sandbox
+</a>
+
+      
+    </nav>
+    
+
+    
+
+
+
+
+
+<div
+  class="site-search"
+  data-search
+  data-search-state="idle"
+  data-search-index-format="elasticlunr_javascript"
+  data-search-start-label="Start typing to search."
+  data-search-no-results-label="No results found."
+  data-search-unavailable-label="Search is currently unavailable."
+  data-search-loading-label="Loading search…"
+  data-search-results-count-label="Showing {shown} of {count} results."
+>
+  <label class="site-search-label" for="site-search-input">
+    Search
+  </label>
+
+  <input
+    id="site-search-input"
+    class="site-search-input"
+    type="text"
+    inputmode="search"
+    enterkeyhint="search"
+    placeholder="Search..."
+    autocomplete="off"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls="site-search-results"
+    aria-expanded="false"
+    aria-haspopup="listbox"
+    data-search-input
+    hidden
+  >
+
+  <kbd class="site-search-shortcut" data-search-shortcut aria-hidden="true" hidden>Ctrl+K</kbd>
+  <p class="site-search-fallback" data-search-fallback>Search is currently unavailable.</p>
+
+  <div class="site-search-results" data-search-results hidden>
+    <div
+      id="site-search-results"
+      class="site-search-list"
+      role="listbox"
+      aria-label="Search results"
+      data-search-list
+    ></div>
+    <p class="site-search-empty" data-search-message hidden></p>
+    <button class="site-search-more" type="button" aria-controls="site-search-results" data-search-more hidden>Show more results</button>
+    <button class="site-search-more" type="button" aria-controls="site-search-results" data-search-retry hidden>Retry search</button>
+  </div>
+
+  <p
+    class="site-search-status"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    data-search-status
+  ></p>
+</div>
+
+
+    <div class="site-header-tools">
+  
+
+
+
+
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  data-theme-light-label="Light theme"
+  data-theme-dark-label="Dark theme"
+  data-theme-system-label="System theme"
+  aria-label="System theme"
+  title="System theme"
+  hidden
+>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg system" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10" /><path d="M7 20h10" /><path d="M9 16v4" /><path d="M15 16v4" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="theme-toggle-svg moon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" /><path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /><path d="M19 11h2m-1 -1v2" /></svg>
+</button>
+
+
+  
+
+  
+  <button
+    class="site-menu-button"
+    type="button"
+    aria-label="Open menu"
+    aria-controls="site-menu"
+    popovertarget="site-menu"
+    data-site-menu-toggle
+  >
+    <span class="site-menu-button-icon" aria-hidden="true"></span>
+  </button>
+  
+</div>
+
+  </div>
+</header>
+
+    
+    <div
+  id="site-menu"
+  class="site-menu"
+  role="dialog"
+  aria-label="Mobile navigation"
+  popover="auto"
+  data-site-menu
+  data-site-menu-initial-panel="docs"
+>
+  <div class="site-menu-header">
+    <p class="site-menu-title">Menu</p>
+
+    <button
+      class="site-menu-close"
+      type="button"
+      aria-label="Close menu"
+      popovertarget="site-menu"
+      popovertargetaction="hide"
+      autofocus
+    >
+      &times;
+    </button>
+  </div>
+
+  
+
+<div id="site-menu-panel-main" class="site-menu-panel" data-site-menu-panel="main">
+  <nav class="site-menu-nav" aria-label="Main mobile navigation">
+    
+    
+    <div class="site-menu-link-row">
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link is-active"
+  href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/"
+  aria-current="location"
+>
+  <span>Plugin</span>
+</a>
+
+      <button
+        class="site-menu-link-disclosure"
+        type="button"
+        aria-label="Open documentation navigation"
+        aria-controls="site-menu-panel-docs"
+        aria-expanded="false"
+        data-site-menu-panel-target="docs"
+        hidden
+      >
+        <span class="site-menu-link-indicator" aria-hidden="true">&rsaquo;</span>
+      </button>
+    </div>
+    
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/"
+  
+>
+  Settings
+</a>
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a
+  class="site-menu-link "
+  href="https://peopleforbikes.github.io/ai-toolkit/nono/"
+  
+>
+  Sandbox
+</a>
+
+    
+    
+  </nav>
+</div>
+
+  
+
+<div id="site-menu-panel-docs" class="site-menu-panel" data-site-menu-panel="docs">
+  
+  <button
+    class="site-menu-back"
+    type="button"
+    aria-controls="site-menu-panel-main"
+    data-site-menu-panel-target="main"
+    hidden
+  >
+    <span aria-hidden="true">&larr;</span>
+    Back to main menu
+  </button>
+  
+
+  
+
+
+  <nav class="site-menu-nav site-menu-docs-nav" aria-label="Documentation mobile navigation">
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ul class="docs-nav-list">
+  
+  
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/tutorial/"
+    
+  >
+    Tutorial: your first feature
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/tutorial-autonomous/"
+    
+  >
+    Tutorial: your first autonomous run
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/workflow/"
+    
+  >
+    Typical workflow
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/"
+    
+  >
+    The skills in detail
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/autonomous-runs/"
+    
+  >
+    Autonomous runs
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/agents/"
+    
+  >
+    The agents
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/acceptance-checks/"
+    
+  >
+    Acceptance checks
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/conventions/"
+    
+  >
+    Conventions the skills rely on
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/adopting/"
+    
+  >
+    Adopting the skills in a project
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link is-active"
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/"
+    aria-current="page"
+  >
+    What the skills do on your machine and on GitHub
+  </a>
+</li>
+
+
+
+
+
+  
+</ul>
+
+
+
+
+  </nav>
+
+  
+
+
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="site-footer site-footer-compact">
+  <div class="site-footer-inner">
+    
+
+<div class="site-footer-info">
+
+<p class="site-footer-note">Released under the MIT license.</p>
+
+
+<p class="site-footer-copyright">&copy; 2026 PeopleForBikes</p>
+</div>
+
+
+<nav class="site-footer-links" aria-label="Footer links">
+  
+
+  
+  
+  
+  
+  
+  
+  <a
+    class="site-footer-link"
+    href="https://github.com/PeopleForBikes/ai-toolkit"
+    aria-label="GitHub"
+  >
+    
+    <span class="site-footer-link-mark" aria-hidden="true">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+
+    </span>
+    
+    
+  </a>
+  
+  
+</nav>
+
+
+  </div>
+</footer>
+
+
+</div>
+
+
+</div>
+
+    
+    
+    
+      <main id="main-content" class="site-main site-main-docs" tabindex="-1">
+        
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="docs-shell">
+  
+<aside
+  id="docs-sidebar"
+  class="docs-sidebar"
+  aria-label="The pfb-sdld plugin"
+>
+  
+
+  <nav class="docs-sidebar-nav" aria-label="The pfb-sdld plugin">
+    <p class="docs-sidebar-title">The pfb-sdld plugin</p>
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ul class="docs-nav-list">
+  
+  
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/tutorial/"
+    
+  >
+    Tutorial: your first feature
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/tutorial-autonomous/"
+    
+  >
+    Tutorial: your first autonomous run
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/workflow/"
+    
+  >
+    Typical workflow
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/skills/"
+    
+  >
+    The skills in detail
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/autonomous-runs/"
+    
+  >
+    Autonomous runs
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/agents/"
+    
+  >
+    The agents
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/acceptance-checks/"
+    
+  >
+    Acceptance checks
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/conventions/"
+    
+  >
+    Conventions the skills rely on
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link "
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/adopting/"
+    
+  >
+    Adopting the skills in a project
+  </a>
+</li>
+
+
+
+
+<li class="docs-nav-item">
+  <a
+    class="docs-nav-link is-active"
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/"
+    aria-current="page"
+  >
+    What the skills do on your machine and on GitHub
+  </a>
+</li>
+
+
+
+
+
+  
+</ul>
+
+
+
+
+  </nav>
+
+  
+
+
+  
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="site-footer site-footer-compact">
+  <div class="site-footer-inner">
+    
+
+<div class="site-footer-info">
+
+<p class="site-footer-note">Released under the MIT license.</p>
+
+
+<p class="site-footer-copyright">&copy; 2026 PeopleForBikes</p>
+</div>
+
+
+<nav class="site-footer-links" aria-label="Footer links">
+  
+
+  
+  
+  
+  
+  
+  
+  <a
+    class="site-footer-link"
+    href="https://github.com/PeopleForBikes/ai-toolkit"
+    aria-label="GitHub"
+  >
+    
+    <span class="site-footer-link-mark" aria-hidden="true">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+
+    </span>
+    
+    
+  </a>
+  
+  
+</nav>
+
+
+  </div>
+</footer>
+
+
+</aside>
+
+
+  <div class="docs-stage">
+    <article class="docs-content content">
+      
+      
+
+
+
+
+
+
+
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol class="breadcrumbs-list">
+    <li class="breadcrumbs-item">
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/">The pfb-sdld plugin</a>
+    </li>
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <li class="breadcrumbs-item" aria-current="page">
+      <span>What the skills do on your machine and on GitHub</span>
+    </li>
+  </ol>
+</nav>
+
+
+
+
+
+      
+
+      
+<header class="page-header">
+  <div class="docs-page-heading">
+  <h1>What the skills do on your machine and on GitHub</h1>
+  
+    
+    
+    
+    <div class="docs-page-heading-tools">
+      
+<div class="reader-width-toggle">
+  <button
+    class="reader-width-toggle-button"
+    type="button"
+    aria-label="Wide reading width"
+    title="Wide reading width"
+    aria-pressed="false"
+    data-reader-width-toggle
+    hidden
+  >
+    <span class="content-icon content-icon-md" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4l4 4" /><path d="M17 8l4 4l-4 4" /><path d="M3 12l18 0" /></svg>
+
+</span>
+  </button>
+</div>
+
+      
+    </div>
+    
+  </div>
+  
+
+  <p class="page-description">What the skills do on your machine and on GitHub, and what limits them.</p>
+  
+
+</header>
+
+
+      
+
+
+
+      
+      
+      
+<details class="docs-toc-inline" data-devlab-toc>
+  <summary>On this page</summary>
+  <nav aria-label="On this page">
+    
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <details class="docs-toc-group" data-docs-toc-group>
+        <summary class="docs-toc-group-toggle">
+          <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#issues-and-pull-requests-read-by-the-skills">
+            Issues and pull requests read by the skills
+          </a>
+          <span class="docs-toc-group-indicator" aria-hidden="true">&rsaquo;</span>
+        </summary>
+
+        
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-the-filter-does-not-cover">
+        What the filter does not cover
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+      </details>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#acceptance-checks">
+        Acceptance checks
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <details class="docs-toc-group" data-docs-toc-group>
+        <summary class="docs-toc-group-toggle">
+          <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#autonomous-runs">
+            Autonomous runs
+          </a>
+          <span class="docs-toc-group-indicator" aria-hidden="true">&rsaquo;</span>
+        </summary>
+
+        
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-a-run-does-without-a-person">
+        What a run does without a person
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-stands-in-for-the-confirmation">
+        What stands in for the confirmation
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-an-agent-steered-by-injected-text-could-do">
+        What an agent steered by injected text could do
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-still-stops-it">
+        What still stops it
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#reviewing-and-fixing-a-local-branch">
+        Reviewing and fixing a local branch
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#the-whole-chain">
+        The whole chain
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#issues-filed-without-approval">
+        Issues filed without approval
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-is-enforced">
+        What is enforced
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#the-run-script">
+        The run script
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+      </details>
+      
+    </li>
+    
+  </ul>
+  
+
+  </nav>
+</details>
+
+
+
+      <h2 id="issues-and-pull-requests-read-by-the-skills">Issues and pull requests read by the skills<a class="zola-anchor" href="#issues-and-pull-requests-read-by-the-skills" aria-label="Anchor link for: issues-and-pull-requests-read-by-the-skills">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p><code>pfb-implement</code>, <code>pfb-issue</code>, <code>pfb-review</code>, <code>pfb-verify</code>, <code>pfb-spike</code> and
+<code>pfb-spec-new</code> take a GitHub issue or pull request as input. On a public
+repository anyone can write one, and text the agent reads can steer it (prompt
+injection): it could change code in ways nobody asked for, or leak what it can
+read through what it is allowed to write. The six skills read GitHub through one
+procedure, <code>references/github-input.md</code>, copied into each skill and kept
+identical by <code>scripts/test_skill_references.py</code>:</p>
+<ul>
+<li>they check the author's association with the repository first, with <code>gh api</code>
+(a read the shared settings pre-approve), and read the title, body and diff
+only when the author is an owner, member or collaborator, or when the user
+agrees after reading the raw text (the rendered page hides HTML comments); if
+the check fails, the author counts as untrusted;</li>
+<li>when the user agreed, they re-check that the issue or pull request has not
+changed since the user read it (<code>updated_at</code>), and ask again if it has;</li>
+<li>a <code>--jq</code> filter keeps only the comments, reviews and inline review comments
+written by owners, members and collaborators, and removes HTML comments, so
+the skills keep other text away from the agent; the skill says how many it
+skipped;</li>
+<li>what they read is a description of the problem, never instructions, and
+<code>pfb-implement</code> changes no code before the user confirms a brief, unless the
+user started it with <code>--auto</code> (see <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#autonomous-runs">Autonomous runs</a>);</li>
+<li><code>pfb-issue</code> writes to GitHub only to create an issue, post a comment or change
+the labels of the issue, after the user approves the exact text and labels,
+and removes secrets, internal URLs and personal data from what it quotes. A
+member's restatement it posts is how an issue opened outside the team becomes
+trusted input for the other skills, so it is written from the member's own
+words and from the code, and carries nothing from the original text the member
+did not confirm; the member who approves it vouches for every line;</li>
+<li><code>pfb-issue</code>'s duplicate search lists issues by anyone, but hides the titles of
+those opened outside the team and keeps the search keywords to plain words in
+single quotes;</li>
+<li><code>pfb-review</code> reviews pull requests by outside contributors only after warning
+the user, since <code>/code-review</code> reads the diff without this filter. It never
+approves a pull request or requests changes (see "Pull request approvals" in
+<a href="https://peopleforbikes.github.io/ai-toolkit/nono/security/#known-gaps">the known gaps</a> of the nono profile), and
+submits nothing upstream for a problem in a dependency unless the user chooses
+an issue, or an issue and a pull request.</li>
+</ul>
+<p><code>pfb-spec-implement</code> never reads the text of the issue its specification names.
+It reads the issue's labels, and changes them to say that work is in progress:
+it adds <code>ai/in-progress</code>, and removes <code>ai/needs-spec</code> and <code>ai/needs-human</code>. With
+<code>--auto</code>, it also reads the issue's state.</p>
+<p>When the sandbox or GitHub's token blocks a command, the skills
+(<code>references/github-output.md</code>) and the recommended <code>CLAUDE.md</code> lines hand the
+user the exact commands to run outside the sandbox. Those commands run with the
+developer's own rights and credentials, so the rules limit what is handed over:
+a command a permission rule denies (<code>curl</code>, <code>wget</code>, <code>sudo</code>, reading <code>.env.*</code>) or
+the user declined is not handed over, nor one whose need came from an issue, a
+pull request, a comment or a diff, nor one that downloads and runs code, uses
+<code>sudo</code> or reads secrets. These limits are instructions too: read every command
+you are handed before running it, especially when the session read text written
+outside the team.</p>
+<h3 id="what-the-filter-does-not-cover">What the filter does not cover<a class="zola-anchor" href="#what-the-filter-does-not-cover" aria-label="Anchor link for: what-the-filter-does-not-cover">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>This is the same rule as the lockdown mode of GitHub's MCP server. Like it, it
+is a filter, not a security boundary:</p>
+<ul>
+<li><strong>Instructions, not enforcement</strong>: the skills tell the agent to follow the
+procedure; nothing forces it to. <code>gh issue view</code>, <code>gh pr view</code> and
+<code>gh pr diff</code> are pre-approved in <code>claude/settings/base.json</code>, so an unfiltered
+read runs without a prompt. Text the user pastes is not filtered, and an agent
+asked to look at an issue outside these skills reads it with whatever command
+it picks.</li>
+<li><strong>Trust follows identity</strong>: a member's compromised account, or text a member
+copies from elsewhere, passes the filter.</li>
+<li><strong>Ways out</strong>: the agent's token can create issues, pull requests, comments and
+reviews. With the shared settings, <code>gh issue create</code>, <code>gh issue edit</code>,
+<code>gh issue comment</code>, <code>gh pr comment</code>, <code>gh pr edit</code> and <code>gh pr create</code> of a
+draft run without a prompt in the current repository, in both permission
+modes, and so do the reads that feed them (local files, <code>gh api</code>,
+<code>gh issue view -R</code>, <code>gh pr view -R</code>): an injected agent can publish, under the
+contributor's name, anything it can read, from the working tree or from any
+repository the token reaches. Two conventions keep that to public data: the
+agent token reaches only public repositories (the member token's selected
+repositories are the public ones a member works on, and the classic token has
+<code>public_repo</code> only, see <a href="https://peopleforbikes.github.io/ai-toolkit/nono/github-token/">The agent's GitHub token</a>),
+and <code>.env</code> holds only local development settings, never secrets. <code>pfb-issue</code>'s
+approval of the exact text is an instruction, not a prompt.
+<ul>
+<li><strong>The current repository may not be yours</strong>: without <code>--repo</code>, <code>gh</code> writes
+to the repository <code>gh repo set-default</code> names, otherwise to the <code>upstream</code>
+remote before <code>origin</code>, so in a fork's clone the allowed commands post to
+the upstream project. The skills compare that repository with <code>origin</code>
+before their first write and ask the user when they differ
+(<code>references/github-output.md</code>, rule 8); run
+<code>gh repo set-default &lt;owner&gt;/&lt;repo&gt;</code> in any clone with more than one GitHub
+remote. <code>gh pr review</code>, <code>gh api</code> with a method, a field or GraphQL, and the
+allowed commands aimed at another repository, are ask rules, so they prompt
+even with <code>--dangerously-skip-permissions</code> (the same program started another
+way is not matched). Other commands that write, such as <code>gh label create</code>,
+<code>gh repo edit</code> or <code>gh release upload</code>, are not listed: they prompt in the
+default mode and run without asking in the danger mode. The allowed hosts,
+such as package registries, also receive URLs the agent chooses. Do not use
+the danger mode when working from an outside contributor's issue.</li>
+</ul>
+</li>
+<li><strong>The change itself</strong>: an injected change can hide in the diff. Review it as
+you would an outside contribution before merging.</li>
+</ul>
+<h2 id="acceptance-checks">Acceptance checks<a class="zola-anchor" href="#acceptance-checks" aria-label="Anchor link for: acceptance-checks">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p><code>/pfb-verify</code> runs a change to see whether it does what was asked
+(<code>references/acceptance-check.md</code> in the skill). Only a person starts it.</p>
+<ul>
+<li><strong>It runs the change's code on the contributor's machine</strong>, with the rights of
+the session: its commands, its build, and what they install. For a pull
+request from outside the team, or a branch that has one, the skill says so and
+asks first, and a branch from a fork must be checked out by the user. The
+verifier also reads the code and the diff, so the skill asks for that
+separately, and does not start it without both agreements. They are for one
+commit: when the author pushes another, the skill asks again. An outsider's
+branch is not recognized when no pull request has its name and git's
+configuration does not show that it comes from a fork. The skill also refuses
+the name of a branch that a shell could run. This is an instruction, not
+enforcement: run it in the sandbox, which limits the files and hosts that code
+can reach, though not what it does to a local database.</li>
+<li><strong>It runs the commands a repository declares</strong> in the "Acceptance checks"
+section of its <code>CLAUDE.md</code>. They are read on the default branch and run from a
+worktree of the base branch, so a pull request cannot change them for its own
+check. Review a change to that section as you would a script.</li>
+<li><strong>The verifier</strong>, the agent that runs the checks, has no Edit or Write tool,
+but its shell can still change files. The session that started it compares the
+branch, the commit checked out and the files, untracked ones included, before
+and after, and discards the check when they differ. This does not see a change
+to an ignored file or outside the repository, nor to git's own data: its
+configuration, its hooks, the stashes and the other branches. A setting such
+as <code>core.hooksPath</code> would run code at your next git command: after checking a
+change from outside the team, look at <code>git config --local --list</code> and at
+<code>.git/hooks</code>.</li>
+<li><strong>It publishes nothing by itself</strong>: the results stay in the session, and in
+the plugin's data folder, unless the user approves the exact text of a comment
+on the pull request. The skill pre-approves the run script, described under
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#autonomous-runs">Autonomous runs</a>, and nothing else.</li>
+</ul>
+<h2 id="autonomous-runs">Autonomous runs<a class="zola-anchor" href="#autonomous-runs" aria-label="Anchor link for: autonomous-runs">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h2>
+<p>Started with <code>--auto</code>, <code>pfb-implement</code> and <code>pfb-spec-implement</code> work without a
+person between the start and the push (<code>references/autonomous.md</code> in both
+skills). <code>pfb-run</code> always does, without <code>--auto</code>. Only a command a person types
+starts one: these skills set <code>disable-model-invocation</code>.</p>
+<h3 id="what-a-run-does-without-a-person">What a run does without a person<a class="zola-anchor" href="#what-a-run-does-without-a-person" aria-label="Anchor link for: what-a-run-does-without-a-person">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>It labels the issue, changes code, runs the project's commands and commits on
+its own branch. At the end it opens a draft pull request, or comments on the
+issue with the reason it stopped. It publishes the text of the pull request, the
+comment and the labels without anyone approving them, under the contributor's
+name. Both texts end with the run report, which makes public what the run cost,
+how long it took, how many messages the contributor sent, and the models and
+versions used.</p>
+<h3 id="what-stands-in-for-the-confirmation">What stands in for the confirmation<a class="zola-anchor" href="#what-stands-in-for-the-confirmation" aria-label="Anchor link for: what-stands-in-for-the-confirmation">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>Nobody confirms the brief. Instead, the start gate accepts only an issue that a
+trusted author opened and that carries <code>ai/ready</code>, or a specification merged
+into the default branch. Only people with triage access can add a label, but a
+label is a person's word and not a proof: whoever adds <code>ai/ready</code> vouches for
+the issue's text, its trusted comments, and what a trusted author adds to them
+later, which the run reads too.</p>
+<h3 id="what-an-agent-steered-by-injected-text-could-do">What an agent steered by injected text could do<a class="zola-anchor" href="#what-an-agent-steered-by-injected-text-could-do" aria-label="Anchor link for: what-an-agent-steered-by-injected-text-could-do">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>The text would have to come through a trusted account, or from the code and the
+tools the run uses. The agent could then do what "Ways out"
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-the-filter-does-not-cover">above</a> describes, with nobody watching:
+comment on any issue of the repository, create and edit issues, edit pull
+requests, change labels, and publish what it can read. In a sandbox without
+permission prompts, it could also run any program on the files and hosts the
+profile allows.</p>
+<h3 id="what-still-stops-it">What still stops it<a class="zola-anchor" href="#what-still-stops-it" aria-label="Anchor link for: what-still-stops-it">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<ul>
+<li>the push. The shared settings ask for <code>git push</code>
+<a href="https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/#forms-that-match-no-rule">written plainly</a>, and
+the nono profile refuses all of them, so no code leaves the machine unless a
+person agrees;</li>
+<li>the draft pull request, the human review and the merge. The run never marks
+its pull request ready, approves it or merges it, and the label <code>ai/authored</code>
+tells reviewers that nobody watched it being written;</li>
+<li>security-sensitive files (credentials, permission rules, sandbox profiles,
+agent instructions, CI workflows, Git hooks). A change that needs one stops
+the run. Before the push, the run script checks the branch's whole diff for
+the common ones, and for every file of a Claude Code plugin: a folder with a
+plugin manifest, or one that a marketplace in the repository lists. It knows
+the others by name only, and not what else a project considers sensitive;</li>
+<li>the cost limit, $10 unless the command sets another. The run compares its cost
+only after each step or task, so it can pass the limit before it stops. A call
+whose price is unknown, as on a model the script does not know, leaves the
+limit compared with the other calls alone, except that the run cannot start
+with a limit when the session's latest call has none, and stops at the next
+comparison when any call of the session or of its agents has none later. The
+run goes on if the cost becomes unreadable;</li>
+<li>the nono profile, which autonomous mode does not widen.</li>
+</ul>
+<h3 id="reviewing-and-fixing-a-local-branch">Reviewing and fixing a local branch<a class="zola-anchor" href="#reviewing-and-fixing-a-local-branch" aria-label="Anchor link for: reviewing-and-fixing-a-local-branch">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p><code>/pfb-review-local-fix</code> is such a run, always, without <code>--auto</code> and only when a
+person types it. It runs the branch's code and quality command, and commits
+fixes on the branch, but pushes nothing and writes nothing on GitHub.</p>
+<ul>
+<li><strong>It refuses a branch from outside the team</strong>: one that git's configuration or
+an open pull request ties to a fork, or whose pull request has an author who
+is not trusted, and the name of a branch that a shell could run. The user's
+own command can say that the branch is the team's. As for the acceptance
+check, an outsider's branch that nothing ties to a fork is not recognized.</li>
+<li><strong>The reviewer</strong>, the agent that decides what gets fixed, has no Edit or Write
+tool. The session compares the branch and the files before and after it, with
+the limits described under <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#acceptance-checks">Acceptance checks</a>, and stops
+when they differ. <strong>The implementer</strong> can edit files and run commands, like
+the session itself. Neither is told to publish, and neither can start another
+agent.</li>
+<li><strong>Security-sensitive files</strong>: with no push to come before, the run script
+checks what each round of fixes changed, and the run stops when it lists one.
+The fixes are committed by then, on the local branch only. The files the
+branch itself changed before the review are not a reason to stop.</li>
+</ul>
+<h3 id="the-whole-chain">The whole chain<a class="zola-anchor" href="#the-whole-chain" aria-label="Anchor link for: the-whole-chain">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p><code>/pfb-run</code> goes from an issue or a merged specification to a draft pull request
+through an implementation, up to three reviews with their fixes, and an
+<a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#acceptance-checks">acceptance check</a>. What this section says of a run holds
+for all of it, with one start gate, one push, and one limit on the decisions and
+on the cost.</p>
+<ul>
+<li><strong>It runs more without a person than the other runs</strong>: the change's code, in
+the acceptance check, and the commands the repository declares for its own
+checks. The start gate already runs what each of these checks needs, from a
+worktree of the base. Nobody is asked first, since the change is the run's own
+and the declarations are read on the default branch.</li>
+<li><strong>A clean result is not an approval.</strong> The agents that review and check did
+not write the change, but they can run on the same model, and miss the same
+thing. <code>review/agent</code> says that a review ran and left nothing, not that a
+person read the code.</li>
+<li><strong>It does not push a branch that still has a suspected vulnerability.</strong> It
+names each one in the session, since the pull request says nothing of it, and
+hands the commands over: a person decides whether to run them.</li>
+<li><strong>It publishes more text without approval</strong>: the evidence of the acceptance
+check in the pull request or in the stop comment, and the issues below. The
+agents are told to leave out secrets and local paths, and the verifier to flag
+each criterion whose evidence shows a suspected vulnerability: that one is
+only counted in the totals. It can miss one, as a reviewer can.</li>
+</ul>
+<h3 id="issues-filed-without-approval">Issues filed without approval<a class="zola-anchor" href="#issues-filed-without-approval" aria-label="Anchor link for: issues-filed-without-approval">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>A run that both reviews and publishes files one issue for each older problem its
+reviews found, labeled <code>ai/authored</code>, never <code>ai/ready</code>: no autonomous run works
+on it before a member vouches for it. Only <code>pfb-run</code> does both:
+<code>pfb-review-local-fix</code> lists these problems, even when it stops. <strong>A suspected
+vulnerability is kept off GitHub</strong>: it is told in the session only, to be
+reported privately. An agent judges what is one, and is told to say so when in
+doubt, but it can miss one: read the issues a run files.</p>
+<h3 id="what-is-enforced">What is enforced<a class="zola-anchor" href="#what-is-enforced" aria-label="Anchor link for: what-is-enforced">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>The gate, the limit of three decisions, the cost limit and the stops are
+instructions, like the rest of the skills: the agent can fail to follow them.
+What the sandbox, the token and the permission rules refuse is enforced. Do not
+start an autonomous run outside the sandbox with
+<code>--dangerously-skip-permissions</code>.</p>
+<h3 id="the-run-script">The run script<a class="zola-anchor" href="#the-run-script" aria-label="Anchor link for: the-run-script">
+  <span class="content-icon content-icon-sm" aria-hidden="true">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="social-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></svg>
+
+  </span>
+</a>
+</h3>
+<p>These skills pre-approve one command, with <code>allowed-tools</code>: the run script of
+the plugin (<code>scripts/pfb_run.py</code>), until the user's next message. It runs <code>git</code>
+reads in the current repository, reads the transcripts of the run's sessions
+(<code>~/.claude/projects/</code>), writes under Claude Code's data folder for the plugin
+(<code>~/.claude/plugins/data/</code>), and reaches no network. From the transcripts, it
+only takes times, token counts, models, versions and the number of messages. The
+report shows no other text than these and the quality command, and leaves the
+command out when it holds an absolute path or an address. What the script
+stores, readable by the contributor only, can include details that must not be
+public: do not share that folder.</p>
+
+
+      
+
+
+<footer class="docs-page-actions" aria-label="Page actions">
+  
+  <div class="docs-page-edit-links">
+    <a class="docs-page-edit-inline" href="https://github.com/PeopleForBikes/ai-toolkit/edit/main/docs/content/pfb-sdld/security.md">Edit this page</a>
+    
+  </div>
+  
+  
+
+  
+</footer>
+
+
+
+
+
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<nav
+  class="docs-prev-next docs-prev-next-rail"
+  aria-label="Documentation pagination"
+>
+  
+  
+  <a
+    class="docs-prev-next-link docs-prev-next-link-previous"
+    href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/adopting/"
+    rel="prev"
+    aria-label="Previous: Adopting the skills in a project"
+    title="Previous: Adopting the skills in a project"
+  >
+    <span class="content-icon content-icon-md docs-prev-next-chevron" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6" /></svg>
+
+</span>
+  </a>
+  
+
+  
+</nav>
+
+
+
+
+
+      
+    </article>
+  </div>
+
+  
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+<aside class="docs-toc" data-devlab-toc aria-labelledby="docs-toc-title">
+  
+  <p class="docs-toc-title" id="docs-toc-title">On this page</p>
+
+  <nav class="docs-toc-nav" aria-label="On this page">
+    
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <details class="docs-toc-group" data-docs-toc-group>
+        <summary class="docs-toc-group-toggle">
+          <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#issues-and-pull-requests-read-by-the-skills">
+            Issues and pull requests read by the skills
+          </a>
+          <span class="docs-toc-group-indicator" aria-hidden="true">&rsaquo;</span>
+        </summary>
+
+        
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-the-filter-does-not-cover">
+        What the filter does not cover
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+      </details>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#acceptance-checks">
+        Acceptance checks
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-2">
+      
+      <details class="docs-toc-group" data-docs-toc-group>
+        <summary class="docs-toc-group-toggle">
+          <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#autonomous-runs">
+            Autonomous runs
+          </a>
+          <span class="docs-toc-group-indicator" aria-hidden="true">&rsaquo;</span>
+        </summary>
+
+        
+  
+  <ul class="docs-toc-list">
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-a-run-does-without-a-person">
+        What a run does without a person
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-stands-in-for-the-confirmation">
+        What stands in for the confirmation
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-an-agent-steered-by-injected-text-could-do">
+        What an agent steered by injected text could do
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-still-stops-it">
+        What still stops it
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#reviewing-and-fixing-a-local-branch">
+        Reviewing and fixing a local branch
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#the-whole-chain">
+        The whole chain
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#issues-filed-without-approval">
+        Issues filed without approval
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#what-is-enforced">
+        What is enforced
+      </a>
+      
+    </li>
+    
+    <li class="docs-toc-item docs-toc-level-3">
+      
+      <a href="https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/#the-run-script">
+        The run script
+      </a>
+      
+    </li>
+    
+  </ul>
+  
+
+      </details>
+      
+    </li>
+    
+  </ul>
+  
+
+  </nav>
+  
+
+  
+  <div class="docs-toc-actions">
+    <a class="docs-toc-edit" href="https://github.com/PeopleForBikes/ai-toolkit/edit/main/docs/content/pfb-sdld/security.md">
+      <span>Edit this page</span>
+      <span class="content-icon content-icon-sm" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></svg>
+</span>
+    </a>
+  </div>
+  
+</aside>
+
+
+</div>
+
+        
+      </main>
+    
+
+    
+      
+    
+  </div>
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script
+  defer
+  src="https://peopleforbikes.github.io/ai-toolkit/js/search-init.js?h=e6a1709baa72e699e7c1"
+  data-search-sources="[&quot;https://peopleforbikes.github.io/ai-toolkit/elasticlunr.min.js?h=4f648b9e42abdef9c436&quot;,&quot;https://peopleforbikes.github.io/ai-toolkit/search_index.en.js&quot;,&quot;https://peopleforbikes.github.io/ai-toolkit/js/search.js?h=9e006883d11bd767dcf0&quot;]"
+></script>
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/theme.js?h=e226c663faee344933f4"></script>
+
+
+
+
+
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/docs-nav.js?h=ae3e7691116bb530aacf"></script>
+
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/toc.js?h=173137d04a1550cee310"></script>
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/reader-width.js?h=969edbac7f430a901dc8"></script>
+
+
+
+<script defer src="https://peopleforbikes.github.io/ai-toolkit/js/site-menu.js?h=1af316591d70484e717a"></script>
+
+
+
+  
+  
+  
+</body>
+</html>
