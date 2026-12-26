@@ -178,8 +178,10 @@ profile allows.
 
 ### What still stops it
 
-- the push. The shared settings ask for every `git push`, and the nono profile
-  refuses all of them, so no code leaves the machine unless a person agrees;
+- the push. The shared settings ask for `git push`
+  [written plainly](@/claude-settings/security.md#forms-that-match-no-rule), and
+  the nono profile refuses all of them, so no code leaves the machine unless a
+  person agrees;
 - the draft pull request, the human review and the merge. The run never marks
   its pull request ready, approves it or merges it, and the label `ai/authored`
   tells reviewers that nobody watched it being written;

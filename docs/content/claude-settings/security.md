@@ -66,8 +66,8 @@ to GraphQL and to the creations listed in [GitHub](@/nono/security.md#github).
 
 ## Local Git steps
 
-These steps can be undone, and reach GitHub only through `git push`, which
-always asks.
+These steps can be undone, and reach GitHub only through `git push`, which asks
+when written [plainly](#forms-that-match-no-rule).
 
 | Command            | Asks for                                     | Because these forms                    |
 | :----------------- | :------------------------------------------- | :------------------------------------- |
@@ -136,7 +136,9 @@ trusted text. Delete any comment from your account that you did not expect.
 
 ## Commands that always ask
 
-These are hard to undo, or the skills do not need them:
+These are hard to undo, or the skills do not need them. They ask when written as
+below: [some other forms](#forms-that-match-no-rule), such as `git -C . push`,
+match no rule.
 
 - **Git**: `git push`, `git reset`, `git restore`, `git merge`, and
   `git checkout`, which also discards changes to files.
@@ -234,7 +236,8 @@ prompt. Review changes to those files as you would a script.
 
 These prompt in the default mode, but run with `--dangerously-skip-permissions`:
 
-- options before the subcommand: `git -C . diff .. .`, `git --no-pager diff`;
+- options before the subcommand: `git -C . push`, `git -C . diff .. .`,
+  `git --no-pager diff`;
 - `git stage -f`, which is `git add -f` under another name;
 - a variable assignment before the command, unless Claude Code knows it is safe:
   `GH_REPO=other/repo gh issue create …` matches neither the allow rule nor the
