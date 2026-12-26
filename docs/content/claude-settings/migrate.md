@@ -27,11 +27,15 @@ settings once, for everyone:
 Pulling this change deletes their copy of `.claude/settings.json`, with the
 shared rules and any rules of the project's own.
 
-- **To keep all these rules**, copy the file before pulling:
+- **To keep all these rules**, copy the file before pulling. `-n` keeps an
+  existing `.claude/settings.local.json`, which Git could not restore:
 
   ```console
-  cp .claude/settings.json .claude/settings.local.json
+  cp -n .claude/settings.json .claude/settings.local.json
   ```
+
+  If you already have that file, nothing is copied: add the rules you want to
+  keep to it by hand, before pulling.
 
 - **To keep only the shared rules**,
   [install the settings](@/claude-settings/install.md) after pulling.
