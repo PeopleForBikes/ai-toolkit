@@ -142,7 +142,10 @@ contributors' machines. Treat these as security-sensitive:
 - permission rules in `claude/settings/base.json` (a loose wildcard can allow
   destructive commands);
 - grants in `nono/profiles/` (file, network and port access);
-- skill instructions that make an agent run commands or write files.
+- skill instructions that make an agent run commands or write files;
+- the `security.md` pages in `docs/content/`, which people read to decide what
+  to allow. `pfb_run.py` does not recognize all of them by their path, so an
+  autonomous run must check for them itself.
 
 Never widen a permission or a sandbox grant without saying so explicitly and
 explaining why; document new nono grants in `docs/content/nono/security.md`.
