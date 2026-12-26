@@ -23,6 +23,7 @@ and this project adheres to
 - `SECURITY.md` holds the policy and a summary; what each resource grants is
   described in its documentation.
 - The documentation moved to `docs/content/`.
+- The documentation says who the toolkit is for, and what each skill needs.
 
 [unreleased]:
   https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.5.0...HEAD

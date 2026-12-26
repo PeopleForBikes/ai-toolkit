@@ -26,6 +26,22 @@ or later.
 Then try `/pfb-spec-new add a --version flag to the CLI`. To use the skills in a
 project of your own, read [Adopting the skills](@/pfb-sdld/adopting.md).
 
+## Can I use it on my project?
+
+Yes. The plugin is made for PeopleForBikes and suits our needs first, but no
+skill or agent requires a PeopleForBikes project. We build it so that others can
+use it too, without trying to make it fit everyone.
+
+- **What you need**: most skills work as is, and the others need some setup,
+  such as Python or a label.
+  [What each skill needs](@/pfb-sdld/adopting.md#what-each-skill-needs) lists
+  it.
+- **What you get by default**: the skills follow our conventions for
+  specifications, labels and pull requests, and no setting changes them. Read
+  [the conventions built into the skills](@/pfb-sdld/adopting.md#conventions-built-into-the-skills)
+  before you start. If they do not suit you, the plugin is under the MIT
+  license: fork it and make it yours.
+
 ## Skills
 
 | Skill                  | Purpose                                                                                                     |

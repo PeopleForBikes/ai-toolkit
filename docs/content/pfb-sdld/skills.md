@@ -201,7 +201,11 @@ review inline; start a new session before reviewing there.
 ```
 
 Checks a change's acceptance criteria by running the software; reports the
-evidence, fixes nothing. See
+evidence, fixes nothing. It works on any repository.
+
+A repository can also declare checks of its own, which is optional. For example,
+`brokenspoke-analyzer` declares `bna-bench`, which compares its results with
+those of the base branch. See
 [Acceptance checks](@/pfb-sdld/acceptance-checks.md).
 
 ## `pfb-run`

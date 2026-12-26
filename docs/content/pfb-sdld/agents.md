@@ -14,6 +14,9 @@ that started it. The plugin has three, in `plugins/pfb-sdld/agents/`:
 | [`reviewer`](#reviewer)       | Checks each finding of a review against the code, and sorts it | `/pfb-run`, `/pfb-review-local-fix` | No             |
 | [`verifier`](#verifier)       | Runs the software to check the acceptance criteria             | `/pfb-run`, `/pfb-verify`           | No             |
 
+They work on any project: each needs only
+[what its skill needs](@/pfb-sdld/adopting.md#what-each-skill-needs).
+
 **You do not start them yourself.** Each needs what its skill prepares for it,
 such as the findings, the base and the commit: run the skill instead.
 

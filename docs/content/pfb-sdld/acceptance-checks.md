@@ -4,13 +4,14 @@ description = "How /pfb-verify checks a change by running it, and how a reposito
 weight = 7
 +++
 
-A review reads a change; `/pfb-verify` runs it. Give it a branch or a pull
-request, or nothing for the current branch. It takes the acceptance criteria
-from the brief of the autonomous run that wrote the change, else from its
-specification, else from the issues it closes, and gives them to a verifier, an
-agent with a context of its own that did not write the change and is not told
-how its author reasoned. The verifier writes down the result it expects for each
-criterion, runs the software, and reports what it saw:
+A review reads a change; `/pfb-verify` runs it. It works on any repository, with
+nothing to declare first. Give it a branch or a pull request, or nothing for the
+current branch. It takes the acceptance criteria from the brief of the
+autonomous run that wrote the change, else from its specification, else from the
+issues it closes, and gives them to a verifier, an agent with a context of its
+own that did not write the change and is not told how its author reasoned. The
+verifier writes down the result it expects for each criterion, runs the
+software, and reports what it saw:
 
 - **passed**: it ran the software and saw what it expected. Reading the code, or
   the tests written with the change, is never enough;
@@ -23,9 +24,11 @@ The check runs the change's code on your machine: use the
 
 ## Checks of your own
 
-A repository can declare checks of its own, such as a comparison of its results
-with those of the base branch. Add a section with this exact heading to its
-`CLAUDE.md`, on the default branch:
+This part is optional: without it, `/pfb-verify` checks the acceptance criteria
+alone. A repository can declare checks of its own, such as a comparison of its
+results with those of the base branch. Add a section with this exact heading to
+its `CLAUDE.md`, on the default branch. This example is adapted from
+`brokenspoke-analyzer`, whose `bna-bench` check needs a database:
 
 ```markdown
 ## Acceptance checks

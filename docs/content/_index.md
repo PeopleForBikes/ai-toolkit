@@ -1,6 +1,6 @@
 +++
 title = "PeopleForBikes AI Toolkit"
-description = "The AI resources PeopleForBikes uses across its projects. Each one can be used on its own."
+description = "The AI resources PeopleForBikes uses across its projects, open to anyone who finds them useful. They suit our needs first, and each one can be used on its own."
 
 [extra.devlab.home]
 layout = "wide"
