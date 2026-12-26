@@ -37,23 +37,28 @@ your session only coordinates:
 <!-- prettier-ignore-start -->
 
 {% <devlab.diagram id="run" label="The agents during a run of /pfb-run"> %}
-flowchart LR
+flowchart TD
     session["Your session<br/>start gate"]
     implementer["implementer<br/>writes the change"]
     review["/code-review<br/>finds problems"]
     reviewer["reviewer<br/>sorts the findings"]
-    fix["implementer<br/>fixes them"]
+    fix["implementer<br/>fixes, then a new review"]
     verifier["verifier<br/>runs the software"]
     publish["Your session<br/>draft pull request"]
 
-    session --> implementer --> review --> reviewer
-    reviewer -- to fix --> fix --> review
+    session --> implementer
+    implementer --> review
+    review --> reviewer
+    reviewer -- to fix --> fix
     reviewer -- nothing to fix --> verifier
     verifier -- a criterion fails --> fix
     verifier -- done --> publish
 {% </devlab.diagram> %}
 
 <!-- prettier-ignore-end -->
+
+After each fix, the run goes back to `/code-review`, for at most three reviews
+in the whole run.
 
 ## `implementer`
 

@@ -126,7 +126,7 @@ The specification is now frozen: a later change gets a new one, or
 
 ## Next steps
 
-- [Typical workflow](@/pfb-sdld/workflow.md): the same path as a diagram, with
+- [Typical workflow](@/pfb-sdld/workflow.md): the same path as diagrams, with
   every branch.
 - [The skills in detail](@/pfb-sdld/skills.md): what each one does and asks.
 - [Your first autonomous run](@/pfb-sdld/tutorial-autonomous.md): the next
