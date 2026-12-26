@@ -45,8 +45,10 @@ identical by `scripts/test_skill_references.py`:
   submits nothing upstream for a problem in a dependency unless the user chooses
   an issue, or an issue and a pull request.
 
-`pfb-spec-implement` reads no issue, except with `--auto`: then it reads the
-state and the labels of the issue its specification names, and not its text.
+`pfb-spec-implement` never reads the text of the issue its specification names.
+It reads the issue's labels, and changes them to say that work is in progress:
+it adds `ai/in-progress`, and removes `ai/needs-spec` and `ai/needs-human`. With
+`--auto`, it also reads the issue's state.
 
 When the sandbox or GitHub's token blocks a command, the skills
 (`references/github-output.md`) and the recommended `CLAUDE.md` lines hand the
