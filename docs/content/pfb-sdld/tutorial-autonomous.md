@@ -22,9 +22,9 @@ You need what the first tutorial asks for, and:
   `ai/ready` above all: a run refuses an issue without it, and the skills never
   create a label;
 - the [sandbox](@/nono/_index.md#install) and the
-  [shared settings](@/claude-settings/_index.md#install), to leave the run
-  alone. Without them, stay nearby: Claude Code asks you before each command
-  your settings do not allow.
+  [shared settings](@/claude-settings/install.md), to leave the run alone.
+  Without them, stay nearby: Claude Code asks you before each command your
+  settings do not allow.
 
 ## 2. Write an issue an agent can act on
 

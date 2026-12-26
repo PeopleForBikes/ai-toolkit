@@ -29,11 +29,11 @@ footer_text = "PeopleForBikes"
 [extra.devlab.footer]
 note = "Released under the MIT license."
 links = [
-  { name = "GitHub", path = "https://github.com/PeopleForBikes/ai-toolkit", icon = "github" },
+    { name = "GitHub", path = "https://github.com/PeopleForBikes/ai-toolkit", icon = "github" },
 ]
 
 # One collection per section: each has its own sidebar.
-[extra.devlab.collections.skills]
+[extra.devlab.collections.plugin]
 section = "pfb-sdld/_index.md"
 
 [extra.devlab.collections.settings]
@@ -44,9 +44,9 @@ section = "nono/_index.md"
 
 [extra.devlab.navigation]
 links = [
-  { name = "Skills", collection = "skills" },
-  { name = "Settings", collection = "settings" },
-  { name = "Sandbox", collection = "nono" },
+    { name = "Plugin", collection = "plugin" },
+    { name = "Settings", collection = "settings" },
+    { name = "Sandbox", collection = "nono" },
 ]
 
 [extra.devlab.docs.page_actions]

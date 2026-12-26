@@ -15,7 +15,7 @@ actions = [
 [[extra.devlab.home.blocks]]
 type = "features"
 items = [
-  { title = "Agent skills", description = "pfb-sdld, a Claude Code plugin for a specification-driven workflow.", path = "@/pfb-sdld/_index.md" },
+  { title = "Plugin", description = "pfb-sdld, a Claude Code plugin for a specification-driven workflow.", path = "@/pfb-sdld/_index.md" },
   { title = "Claude Code settings", description = "Opt-in permission rules, merged into a contributor's own settings.", path = "@/claude-settings/_index.md" },
   { title = "nono profiles", description = "The sandbox profile used to run AI agents across our projects.", path = "@/nono/_index.md" },
 ]

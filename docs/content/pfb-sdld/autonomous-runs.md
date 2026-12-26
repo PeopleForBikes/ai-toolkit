@@ -99,10 +99,10 @@ cost of a run that searches often can be lower still.
 
 1. [Update your clone](https://github.com/PeopleForBikes/ai-toolkit/blob/main/CONTRIBUTING.md#updating-your-clone)
    of the AI toolkit, then synchronize the
-   [shared settings](@/claude-settings/_index.md) again from it with
-   `just sync-claude-settings <project> force`, which also drops your own
-   entries. Settings synchronized before keep asking for `gh issue comment`,
-   which a run that stops needs.
+   [shared settings](@/claude-settings/update.md#drop-the-retired-rules) again
+   from it with `just sync-claude-settings <project> force`, which also drops
+   your own entries. Settings synchronized before keep asking for
+   `gh issue comment`, which a run that stops needs.
 2. Start Claude Code in the sandbox without permission prompts, from the
    project. Otherwise the run waits at each command no rule allows, such as the
    project's quality command:

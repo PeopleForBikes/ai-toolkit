@@ -10,7 +10,8 @@ modules:
   - scripts/sync_claude_settings.py
   - justfile
   - .gitignore
-  - docs/content/claude-settings/_index.md
+  - docs/content/claude-settings/install.md
+  - docs/content/claude-settings/migrate.md
 related: []
 superseded_by:
 ---
@@ -58,8 +59,8 @@ Decided in #22, implemented in #23:
 - No PeopleForBikes repository commits Claude Code settings. Each project's
   `.gitignore` lists `**/.claude/settings.json` and
   `**/.claude/settings.local.json` (`.gitignore:4`,
-  `docs/content/claude-settings/_index.md`). The `**/` is needed: a pattern with
-  an inner slash is anchored to the `.gitignore`'s folder, so
+  `docs/content/claude-settings/install.md`). The `**/` is needed: a pattern
+  with an inner slash is anchored to the `.gitignore`'s folder, so
   `.claude/settings.json` alone missed `member/.claude/settings.json` in a
   scratch repository's `git check-ignore`.
 - A contributor who wants the shared rules runs
@@ -79,7 +80,7 @@ Consequences accepted with the decision:
 - Untracking a committed `.claude/settings.json` deletes it from other
   contributors' clones on their next pull (standard git behavior, raised in the
   review of #23 and not reproduced here). The migration note
-  (`docs/content/claude-settings/_index.md`) has them copy it to
+  (`docs/content/claude-settings/migrate.md`) has them copy it to
   `.claude/settings.local.json` first.
 
 ## Prevention
