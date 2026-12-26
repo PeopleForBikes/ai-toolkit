@@ -26,11 +26,11 @@ Examples of what to report:
 Before installing a resource, review what you are opting into. Each has a page
 with everything it grants and the gaps it leaves:
 
-| Resource             | What it lets an agent do                                                                  | Details                                           |
-| :------------------- | :---------------------------------------------------------------------------------------- | :------------------------------------------------ |
-| Claude Code settings | Run common `git` and `gh` commands without a prompt, some of which write to GitHub        | [Shared settings](claude/settings/security.md)    |
-| `pfb-sdld` plugin    | Read issues and pull requests, run a change's code, and work without a person if asked to | [Skills](plugins/pfb-sdld/docs/security.md)       |
-| nono profile         | Reach the listed files, hosts and ports, and use a GitHub token of its own                | [`pfb-claude` profile](nono/profiles/security.md) |
+| Resource             | What it lets an agent do                                                                  | Details                                                                                  |
+| :------------------- | :---------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| Claude Code settings | Run common `git` and `gh` commands without a prompt, some of which write to GitHub        | [Shared settings](https://peopleforbikes.github.io/ai-toolkit/claude-settings/security/) |
+| `pfb-sdld` plugin    | Read issues and pull requests, run a change's code, and work without a person if asked to | [Skills](https://peopleforbikes.github.io/ai-toolkit/pfb-sdld/security/)                 |
+| nono profile         | Reach the listed files, hosts and ports, and use a GitHub token of its own                | [`pfb-claude` profile](https://peopleforbikes.github.io/ai-toolkit/nono/security/)       |
 
 What to know before you start:
 

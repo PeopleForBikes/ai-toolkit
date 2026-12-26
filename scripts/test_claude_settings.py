@@ -4,7 +4,7 @@ Each test runs commands an agent writes against claude/settings/base.json and
 checks which rule decides them: the commands the pfb-sdld skills run on every
 change must not prompt, and the risky forms of the same commands must still
 ask. Loosening a rule must change this file too, so the change is reviewed as
-security-sensitive (see claude/settings/security.md).
+security-sensitive (see docs/content/claude-settings/security.md).
 
 The matcher models Claude Code's wildcard rules, as its permissions
 documentation states them, on one simple command as the agent writes it: ``*``

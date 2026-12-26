@@ -1,0 +1,53 @@
+# The documentation site: https://peopleforbikes.github.io/ai-toolkit/
+base_url = "https://peopleforbikes.github.io/ai-toolkit"
+title = "PeopleForBikes AI Toolkit"
+description = "The AI resources PeopleForBikes uses across its projects."
+theme = "devlab-theme"
+compile_sass = true
+build_search_index = true
+
+[search]
+index_format = "elasticlunr_javascript"
+include_title = true
+include_description = true
+include_content = true
+
+[markdown]
+insert_anchor_links = "right"
+
+[markdown.highlighting]
+light_theme = "github-light-high-contrast"
+dark_theme = "github-dark-high-contrast"
+
+[link_checker]
+internal_level = "error"
+
+[extra.devlab.brand]
+logo_text = "AI Toolkit"
+footer_text = "PeopleForBikes"
+
+[extra.devlab.footer]
+note = "Released under the MIT license."
+links = [
+  { name = "GitHub", path = "https://github.com/PeopleForBikes/ai-toolkit", icon = "github" },
+]
+
+# One collection per section: each has its own sidebar.
+[extra.devlab.collections.skills]
+section = "pfb-sdld/_index.md"
+
+[extra.devlab.collections.settings]
+section = "claude-settings/_index.md"
+
+[extra.devlab.collections.nono]
+section = "nono/_index.md"
+
+[extra.devlab.navigation]
+links = [
+  { name = "Skills", collection = "skills" },
+  { name = "Settings", collection = "settings" },
+  { name = "Sandbox", collection = "nono" },
+]
+
+[extra.devlab.docs.page_actions]
+edit_url = "https://github.com/PeopleForBikes/ai-toolkit/edit/main/docs/content/"

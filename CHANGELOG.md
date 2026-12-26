@@ -15,12 +15,14 @@ and this project adheres to
   from skills.
 - A tutorial follows a first feature from an idea to a merged pull request.
 - A second tutorial follows a first autonomous run.
+- The documentation is published as a website.
 
 ### Changed
 
 - The README is an overview; each resource has its own documentation.
 - `SECURITY.md` holds the policy and a summary; what each resource grants is
-  described next to it.
+  described in its documentation.
+- The documentation moved to `docs/content/`.
 
 [unreleased]:
   https://github.com/PeopleForBikes/ai-toolkit/compare/pfb-sdld--v1.5.0...HEAD

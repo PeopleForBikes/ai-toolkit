@@ -13,15 +13,22 @@ Refer to them for general principles.
 - [Node.js] (for `npx`, used by the Markdown linters)
 - [Claude Code] (for `claude plugin validate`)
 - [nono] (for `nono profile validate`)
+- [Zola] 0.23.6+ (only to build or preview the documentation site)
 
 ## Layout
 
 ```text
 ai-toolkit/
 ├── .claude-plugin/marketplace.json   # marketplace "pfb-plugins"
-├── .github/workflows/ci.yaml         # runs `just ci`
+├── .github/workflows/
+│   ├── ci.yaml                       # runs `just ci`
+│   └── docs.yaml                     # builds and publishes the site
+├── docs/                             # documentation site (Zola)
+│   ├── zola.toml
+│   ├── content/                      # pages, one folder per resource
+│   └── themes/devlab-theme/          # copy of the theme, not edited
 ├── plugins/pfb-sdld/
-│   ├── README.md · docs/             # documentation of the plugin
+│   ├── README.md                     # overview
 │   ├── .claude-plugin/plugin.json
 │   ├── agents/                       # reviewer, implementer, verifier
 │   ├── scripts/pfb_run.py            # record and report of autonomous runs
@@ -39,10 +46,10 @@ ai-toolkit/
 │       ├── pfb-spec-update/
 │       └── pfb-learning/             # SKILL.md + assets/learning-template.md
 ├── claude/settings/
-│   ├── README.md · security.md       # documentation of the settings
+│   ├── README.md                     # overview
 │   └── base.json                     # opt-in shared permission rules
 ├── nono/profiles/
-│   ├── README.md · *.md              # documentation of the profile
+│   ├── README.md                     # overview
 │   └── pfb-claude.json               # organization-wide sandbox profile
 ├── scripts/                          # settings merge, profile install, tests
 ├── justfile
@@ -67,10 +74,11 @@ specific.
      rules belong in each contributor's own settings, never in a committed file.
    - **nono profiles** live in `nono/profiles/`. Explain any new grant in the
      pull request and in
-     [the profile's security page](nono/profiles/security.md).
+     [the profile's security page](https://peopleforbikes.github.io/ai-toolkit/nono/security/).
 3. Try it locally (see [Local development](#local-development)).
-4. Update the documentation next to what you changed. The root `README.md` stays
-   an overview: a short description and a link, no details.
+4. Update the documentation in `docs/content/` (see
+   [Documentation](#documentation)). The `README.md` files stay overviews: a
+   short description and a link, no details.
 5. Run `just fmt-md` and `just ci` before committing.
 6. If the change should reach users, bump `version` in the plugin's
    `.claude-plugin/plugin.json` and the marketplace `metadata.version`.
@@ -146,6 +154,26 @@ skills and their token cost:
 claude --plugin-dir ./plugins/pfb-sdld plugin details pfb-sdld
 ```
 
+### Documentation
+
+The pages in `docs/content/` are published with [Zola] at
+<https://peopleforbikes.github.io/ai-toolkit/> when a change reaches `main`. To
+preview them:
+
+```console
+just serve-docs
+```
+
+- Link to another page with `@/pfb-sdld/skills.md#pfb-issue`: Zola checks these
+  links, and `just build-docs` fails when one is broken. They do not work when
+  the file is read on GitHub.
+- Link to any other file of the repository with its GitHub URL.
+- `just lint-spellcheck` checks the spelling. Add the names and terms it does
+  not know to `pfb-words.txt`.
+
+[`docs/themes/README.md`](docs/themes/README.md) says where the theme comes from
+and how to update it.
+
 ## Updating your clone
 
 The nono profile and the shared settings are copied from your clone of this
@@ -213,3 +241,4 @@ too.
 [nono]: https://nono.sh/
 [pricing page]: https://platform.claude.com/docs/en/about-claude/pricing
 [python]: https://www.python.org/
+[zola]: https://www.getzola.org/

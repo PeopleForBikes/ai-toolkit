@@ -1,0 +1,22 @@
+name: docs
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+  push:
+    branches:
+      - main
+
+permissions:
+  # The deploy job of the shared workflow pushes the site to `gh-pages`, on
+  # main only. Its lint and build jobs reduce this to `contents: read`.
+  contents: write
+
+jobs:
+  docs:
+    uses: PeopleForBikes/.github/.github/workflows/docs-zola.yml@main
+    with:
+      build-dir: docs
